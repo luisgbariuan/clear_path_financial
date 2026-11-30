@@ -2,3 +2,4 @@
 streamlit==1.67.0
 pydantic==2.14.4
 PyYAML==6.0.4
+anthropic==2.15.0

@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 2 (deterministic checks on fixed claims). Architecture,
+> **Status:** Stage 3a (AI reading layer: segmentation, extraction, quote verification). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -22,14 +22,37 @@ decision.
 | `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
 | `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
 | `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
+| `clearpath/llm.py` | The only place the app calls Claude: per-step model config, structured output, error handling, recordings |
+| `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
+| `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
+| `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
+| `clearpath/pipeline.py` | `review_text()` / `review_asset()`: segment → extract → check, flagging incomplete reviews |
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 3 regulatory rules (simplified from real law) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
+| `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |
+| `tests/recordings/` | Recorded model responses, replayed by the tests (offline, free, deterministic) |
 | `tests/` | Pytest suite |
 
-## How a review works (Stage 2)
+## How a review works
+
+```
+pasted text ──► segment (Claude Haiku labels line ranges; code cuts the text)
+asset ────────► extract (Claude Opus reads ONLY the ad → claims with exact quotes)
+              ──► verify every quote in code (exact → normalized → fuzzy; one repair retry)
+                    unverifiable → claim dropped, review marked INCOMPLETE (never "no issue")
+              ──► checks (below)
+```
+
+| Step | Model | Effort |
+|---|---|---|
+| Segmentation | `claude-haiku-5-5` | low |
+| Claim extraction | `claude-opus-5-5` (server-side refusal fallback on) | medium |
+| Quote repair | `claude-haiku-5-5` | low |
+
+### Checks
 
 ```
 asset + claims ──► resolve offer version by campaign date ──► for each claim:
@@ -57,7 +80,8 @@ pip install -r requirements-dev.txt
 
 cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then edit values
 streamlit run streamlit_app.py
-pytest
+pytest                                   # offline: model calls replay from tests/recordings
+CLEARPATH_RECORD=1 pytest tests/test_live.py   # re-record against the live API (needs ANTHROPIC_API_KEY)
 ```
 
 ## Configuration

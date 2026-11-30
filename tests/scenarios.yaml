@@ -6,6 +6,8 @@
 #                  as [rule_id, aspect, claim_id, outcome, request_type]
 # expect_no_issue: results that must be present with outcome no_issue
 #                  as [rule_id, aspect, claim_id]
+# live_optional:   expected results that may be absent when claims are extracted by the
+#                  model (test_live.py), as [rule_id, aspect, outcome, request_type]
 #
 # Defaults: channel landing_page, complete asset, CARD-MAIN, campaign 2026-12-01 (v1).
 
@@ -265,6 +267,8 @@ scenarios:
     expect:
       - [CP-APPROVAL-LANGUAGE, approval, c1, finding, null]
       - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
+    live_optional:  # the model may read "guaranteed" as a status; the finding is what matters
+      - [CP-SUBSTANTIATION, substantiation, needs_evidence, substantiation]
 
   - name: fee claim on a product with no fee facts
     offer_id: MORTGAGE-PREQUAL
@@ -274,6 +278,6 @@ scenarios:
       - {claim_type: fee, fee_kind: any, description: No closing costs, value: {min: 0, max: 0, unit: usd}, quote: No closing costs., section_id: p1}
       - {claim_type: credit_check, negated: true, description: Soft credit check only, quote: no impact to your credit score, section_id: p1}
     expect:
-      - [CP-SUBSTANTIATION, fees, c1, needs_evidence, substantiation]
+      - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
     expect_no_issue:
       - [CP-SUBSTANTIATION, fact, c2]

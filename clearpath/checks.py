@@ -305,7 +305,7 @@ def _no_fees(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult:
     fields = ctx.ref.field_map.all_fees.get(ctx.offer.product, [])
     if not fields:
         return _result(
-            rule, CheckType.VALUE, "fees", Outcome.NEEDS_EVIDENCE,
+            rule, CheckType.VALUE, "substantiation", Outcome.NEEDS_EVIDENCE,
             f"The catalog lists no fees for {ctx.offer.label}, so a no-fees claim can't be verified.",
             claim, request_type=RequestType.SUBSTANTIATION,
             suggestion=f'Provide the fee schedule supporting "{claim.quote}", or remove the claim.',
@@ -417,9 +417,12 @@ def _approval_scope(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult
             return _result(rule, CheckType.SCOPE, "approval", Outcome.NO_ISSUE,
                            "This offer has no stage limit to compare against.", claim)
         ref = f"{ctx.offer.label} · stage_reached"
+        why = f"this product only reaches {limit.value}"
     else:
         limit = ProcessStage(spec.stage_limit)
         ref = f"{rule.rule_id} · stage_limit"
+        why = (f"ClearPath policy allows status language only up to {limit.value}"
+               + (" unless the offer is a firm offer of credit" if spec.unless_firm_offer else ""))
     if spec.unless_firm_offer and terms.firm_offer:
         return _result(rule, CheckType.SCOPE, "approval", Outcome.NO_ISSUE,
                        "The offer is a firm offer of credit.", claim, offer_ref=f"{ctx.offer.label} · firm_offer")
@@ -428,8 +431,8 @@ def _approval_scope(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult
                        f"Claims {claim.stage.value}, within {limit.value}.", claim, offer_ref=ref)
     return _result(
         rule, CheckType.SCOPE, "approval", Outcome.FINDING,
-        f"The ad says the consumer has reached {claim.stage.value}, but this product only reaches "
-        f"{limit.value}.", claim, offer_ref=ref, expected=f"no further than {limit.value}",
+        f"The ad says the consumer has reached {claim.stage.value}, but {why}.",
+        claim, offer_ref=ref, expected=f"no further than {limit.value}",
         suggestion=f'Replace "{claim.quote}" with {limit.value} language, e.g. "See what you may qualify for." '
                    f"It is not an approval or a commitment to lend.",
     )

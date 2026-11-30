@@ -1,0 +1,133 @@
+"""Find a model's quote in the source text, with code (D-013).
+
+This is the system's independent check that evidence exists: a quote the
+model returns is only trusted once it's found in the text the reviewer
+supplied. Three tiers, strictest first:
+
+  exact       the quote appears character for character
+  normalized  it appears after folding Unicode forms, dashes, quotes,
+              whitespace, and case ("19.99%-27.99%" vs "19.99%–27.99%")
+  fuzzy       a close match (similarity >= 0.9) whose numbers are
+              IDENTICAL, so "17.99%" can never match "19.99%"
+
+Callers always store the matched span from the SOURCE, never the model's
+version, so what a reviewer sees is real text.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+from enum import StrEnum
+
+FUZZY_THRESHOLD = 0.9
+_DASHES = "‐‑‒–—―−"
+_SINGLE_QUOTES = "‘’‚‛′"
+_DOUBLE_QUOTES = "“”„‟″"
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+class MatchTier(StrEnum):
+    EXACT = "exact"
+    NORMALIZED = "normalized"
+    FUZZY = "fuzzy"
+
+
+@dataclass(frozen=True)
+class Match:
+    tier: MatchTier
+    start: int  # offsets into the ORIGINAL text
+    end: int
+    text: str  # the original span: what gets stored and shown
+
+
+def _fold_char(ch: str) -> str:
+    ch = unicodedata.normalize("NFKC", ch)
+    if ch in _DASHES:
+        return "-"
+    if ch in _SINGLE_QUOTES:
+        return "'"
+    if ch in _DOUBLE_QUOTES:
+        return '"'
+    return ch.casefold()
+
+
+def normalize(text: str) -> tuple[str, list[int]]:
+    """Fold the text and keep, for each folded character, its original index.
+
+    Runs of whitespace become one space. The index map lets a match found in
+    the folded text be cut out of the original text exactly.
+    """
+    out: list[str] = []
+    index: list[int] = []
+    for i, ch in enumerate(text):
+        if ch.isspace():
+            if out and out[-1] == " ":
+                continue
+            out.append(" ")
+            index.append(i)
+            continue
+        for folded in _fold_char(ch):
+            out.append(folded)
+            index.append(i)
+    return "".join(out), index
+
+
+def _numbers(text: str) -> list[str]:
+    return [n.replace(",", "") for n in _NUMBER.findall(text)]
+
+
+def _span(text: str, index: list[int], start: int, end: int) -> tuple[int, int]:
+    """Map a [start, end) range in folded text back to the original text."""
+    return index[start], index[end - 1] + 1
+
+
+def locate(quote: str, text: str) -> Match | None:
+    """Find `quote` in `text`, or return None."""
+    quote = quote.strip()
+    if not quote:
+        return None
+
+    pos = text.find(quote)
+    if pos >= 0:
+        return Match(MatchTier.EXACT, pos, pos + len(quote), quote)
+
+    norm_text, index = normalize(text)
+    norm_quote, _ = normalize(quote)
+    norm_quote = norm_quote.strip()
+    pos = norm_text.find(norm_quote)
+    if pos >= 0:
+        start, end = _span(text, index, pos, pos + len(norm_quote))
+        return Match(MatchTier.NORMALIZED, start, end, text[start:end])
+
+    return _fuzzy(norm_quote, norm_text, index, text)
+
+
+def _fuzzy(norm_quote: str, norm_text: str, index: list[int], text: str) -> Match | None:
+    """Best window of similar length; accepted only if its numbers match exactly."""
+    n = len(norm_quote)
+    if n == 0 or not norm_text:
+        return None
+    want_numbers = _numbers(norm_quote)
+    best: tuple[float, int, int] | None = None
+    # Try windows a little shorter and longer than the quote, starting at each
+    # word boundary. Ad copy is short, so this brute force is cheap.
+    starts = [0] + [i + 1 for i, ch in enumerate(norm_text) if ch == " "]
+    for start in starts:
+        for length in range(max(1, n - n // 10 - 2), n + n // 10 + 3):
+            end = min(len(norm_text), start + length)
+            window = norm_text[start:end]
+            ratio = SequenceMatcher(None, norm_quote, window, autojunk=False).ratio()
+            if best is None or ratio > best[0]:
+                best = (ratio, start, end)
+    if best is None or best[0] < FUZZY_THRESHOLD:
+        return None
+    _, start, end = best
+    while end > start and norm_text[end - 1] == " ":
+        end -= 1
+    if _numbers(norm_text[start:end]) != want_numbers:
+        return None  # never let a fuzzy match change a number
+    o_start, o_end = _span(text, index, start, end)
+    return Match(MatchTier.FUZZY, o_start, o_end, text[o_start:o_end])
