@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Secrets: never commit. Copy .streamlit/secrets.toml.example instead.
+.streamlit/secrets.toml
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Private working notes: kept local, never committed.
+CLAUDE.md
+DECISIONS.md
