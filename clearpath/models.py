@@ -334,8 +334,8 @@ class ClaimType(StrEnum):
     PROMO_APR = "promo_apr"
     ONGOING_APR = "ongoing_apr"
     FEE = "fee"
-    APPROVAL_STATUS = "approval_status"
-    APPROVAL_ODDS = "approval_odds"
+    APPROVAL_STATUS = "approval_status"  # asserts a status the consumer HAS ("you're pre-approved")
+    APPROVAL_ODDS = "approval_odds"  # how likely approval is ("guaranteed" = 100 percent)
     DECISION_TIME = "decision_time"  # how fast a rate check / decision happens
     FUNDING_TIME = "funding_time"  # how fast money arrives
     CREDIT_CHECK = "credit_check"
@@ -349,6 +349,32 @@ class Source(Model):
     citation: str  # e.g. "12 CFR 1026.16(g)(4)"
     url: str | None = None
     accessed: date | None = None
+
+
+class ScopeSpec(Model):
+    """How this rule's scope check treats approval claims. Data, not code."""
+
+    # The highest process stage an ad may claim: "offer" means the offer's own
+    # stage_reached (e.g. prequalification); a stage name sets a fixed ceiling.
+    stage_limit: Literal["offer"] | ProcessStage
+    unless_firm_offer: bool = False  # a firm offer of credit lifts the ceiling
+    forbid_guarantee: bool = False  # approval odds of 100% ("guaranteed") are a finding
+
+
+class DisclosureSpec(Model):
+    """What a triggering claim must have nearby. Data, not code (check C)."""
+
+    # Words required in the same phrase as each listing, when the offer marks
+    # the promotion introductory, e.g. Reg Z 1026.16(g)(3) "intro".
+    label_words: list[str] = []
+    require_duration: bool = False  # the promo period must be stated
+    # Claims that must appear in the same paragraph as the FIRST listing,
+    # e.g. the ongoing APR after a promotion ends (1026.16(g)(4)).
+    companion_claim_types: list[ClaimType] = []
+    proximity: Literal["paragraph"] = "paragraph"
+
+
+_APPROVAL_CLAIMS = {ClaimType.APPROVAL_STATUS, ClaimType.APPROVAL_ODDS}
 
 
 class PolicyRule(Model):
@@ -366,6 +392,8 @@ class PolicyRule(Model):
     # The catch-all: any claim no other rule covers is routed here and comes
     # back as "needs evidence", so an unrecognized promise can't skip review.
     fallback: bool = False
+    scope: ScopeSpec | None = None  # required when the scope check covers approval claims
+    disclosure: DisclosureSpec | None = None  # required iff the rule runs check C
 
     def applies(self, product: Product, claim_type: ClaimType, channel: Channel | None) -> bool:
         return (
@@ -387,6 +415,16 @@ class PolicyRule(Model):
             s.url and s.accessed for s in self.sources
         ):
             raise ValueError("regulatory rules need a source url and access date")
+        return self
+
+    @model_validator(mode="after")
+    def _specs_match_checks(self) -> PolicyRule:
+        runs_disclosure = CheckType.DISCLOSURE in self.checks
+        if runs_disclosure != (self.disclosure is not None):
+            raise ValueError(f"{self.rule_id}: a disclosure spec is required iff the rule runs the disclosure check")
+        needs_scope = CheckType.SCOPE in self.checks and _APPROVAL_CLAIMS & set(self.trigger_claim_types)
+        if needs_scope and self.scope is None:
+            raise ValueError(f"{self.rule_id}: scope checks on approval claims need a scope spec")
         return self
 
 
@@ -491,7 +529,10 @@ class Claim(Model):
 
     claim_id: str = Field(description="c1, c2, ... in reading order.")
     claim_type: ClaimType = Field(
-        description="What kind of promise this is. decision_time = how fast a rate check or "
+        description="What kind of promise this is. approval_status = the ad says the consumer "
+        'ALREADY HAS a status ("you\'re pre-approved", "your mortgage is approved"); '
+        'approval_odds = how likely or possible approval is ("get approved", "90% odds"; '
+        '"guaranteed approval" = value 100 percent). decision_time = how fast a rate check or '
         "decision happens; funding_time = how fast money arrives. Use other when nothing fits."
     )
     description: str = Field(
@@ -545,3 +586,94 @@ class Claim(Model):
     @classmethod
     def _empty_is_unknown(cls, v: object) -> object:
         return _empty_value_to_none(v)
+
+
+# --------------------------------------------------------------------------
+# 5. Claim -> offer field map (which offer fact a claim is compared against)
+# --------------------------------------------------------------------------
+
+TERMS_BY_PRODUCT: dict[Product, type[Model]] = {
+    Product.CREDIT_CARD: CardTerms,
+    Product.PERSONAL_LOAN: LoanTerms,
+    Product.MORTGAGE_PREQUAL: PrequalTerms,
+}
+
+
+class FieldMapping(Model):
+    """One row of the map: claims like this are compared with that offer field.
+
+    Numeric fields are compared with the generic range comparator. Non-numeric
+    facts use `expect`: the claim is supported only if the field equals it
+    (e.g. "you can transfer a balance" needs balance_transfers_allowed == true).
+    """
+
+    product: Product
+    claim_type: ClaimType
+    fee_kind: FeeKind | None = None
+    applies_to: TransactionType | None = None  # None = regardless of transaction type
+    default_scope: bool = False  # use this row when the claim doesn't say what it applies to
+    field: str  # attribute name on the product's terms
+    unit: Unit | None = None  # unit of a plain-number field (ranges carry their own)
+    expect: bool | str | None = None
+
+
+class ClaimFieldMap(Model):
+    map_version: str
+    mappings: list[FieldMapping]
+    # Fields a "no fees" (fee_kind=any) claim is compared against, per product.
+    all_fees: dict[Product, list[str]]
+
+    @model_validator(mode="after")
+    def _fields_exist(self) -> ClaimFieldMap:
+        named = [(m.product, m.field) for m in self.mappings]
+        named += [(p, f) for p, fields in self.all_fees.items() for f in fields]
+        for product, field in named:
+            if field not in TERMS_BY_PRODUCT[product].model_fields:
+                raise ValueError(f"{product} terms have no field {field!r}")
+        return self
+
+
+# --------------------------------------------------------------------------
+# 6. Check results
+# --------------------------------------------------------------------------
+
+
+class Outcome(StrEnum):
+    """The brief's three outcomes for one applicable check."""
+
+    FINDING = "finding"  # the supplied text proves a problem
+    NO_ISSUE = "no_issue"  # this check ran and found nothing (not "compliant")
+    NEEDS_EVIDENCE = "needs_evidence"  # the supplied text can't settle it
+
+
+class RequestType(StrEnum):
+    """What a needs-evidence result asks for, and of whom."""
+
+    MISSING_MATERIAL = "missing_material"  # submitter: send the full asset
+    SUBSTANTIATION = "substantiation"  # submitter: send proof of the claim
+    PLACEMENT = "placement"  # reviewer: judge the layout / prominence
+    OFFER_INFO = "offer_info"  # submitter: confirm offer version or date
+    CLARIFICATION = "clarification"  # submitter: say what the promise covers
+
+
+class CheckResult(Model):
+    rule_id: str
+    rule_kind: RuleKind
+    check: CheckType
+    aspect: str  # which part of the check, e.g. "rate", "scope", "intro_label", "follow_on_terms"
+    outcome: Outcome
+    request_type: RequestType | None = None
+    claim_id: str | None = None
+    quote: str | None = None  # the triggering words, exactly as in the ad
+    section_id: str | None = None
+    offer_ref: str | None = None  # e.g. "CARD-MAIN v1 · promos[intro-purchases].applies_to"
+    expected: str | None = None  # the fact the claim was compared with
+    message: str
+    suggestion: str | None = None  # a short revision or a specific evidence request
+    sections_checked: list[str] = []  # for disclosure results: where we looked
+
+    @model_validator(mode="after")
+    def _request_type_iff_needs_evidence(self) -> CheckResult:
+        if (self.outcome is Outcome.NEEDS_EVIDENCE) != (self.request_type is not None):
+            raise ValueError("request_type is required for needs_evidence, and only for it")
+        return self

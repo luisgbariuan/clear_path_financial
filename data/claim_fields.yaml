@@ -1,0 +1,38 @@
+# Which offer fact each kind of claim is compared against (checks A and B).
+# Adding a product, fee, or fact means adding a row here, not new code.
+#   field:          attribute on the product's terms in offers.yaml
+#   applies_to:     only for claims about this transaction type
+#   default_scope:  use this row when the claim doesn't say what it applies to
+#   unit:           unit of a plain-number field (ranges carry their own unit)
+#   expect:         for non-numeric facts, the value that supports the claim
+# Claims with no matching row have no catalog fact -> "needs evidence".
+# Promotional APRs are matched against the offer's promos list in code.
+
+map_version: "2026-11-30"
+
+mappings:
+  # Credit card
+  - {product: credit_card, claim_type: ongoing_apr, applies_to: purchases, default_scope: true, field: purchase_apr}
+  - {product: credit_card, claim_type: ongoing_apr, applies_to: balance_transfers, field: balance_transfer_apr}
+  - {product: credit_card, claim_type: ongoing_apr, applies_to: cash_advances, field: cash_advance_apr}
+  - {product: credit_card, claim_type: fee, fee_kind: annual, field: annual_fee_usd, unit: usd}
+  - {product: credit_card, claim_type: fee, fee_kind: balance_transfer, field: balance_transfer_fee_pct, unit: percent}
+  - {product: credit_card, claim_type: benefit, applies_to: balance_transfers, field: balance_transfers_allowed, expect: true}
+
+  # Personal loan
+  - {product: personal_loan, claim_type: ongoing_apr, field: apr}
+  - {product: personal_loan, claim_type: fee, fee_kind: application, field: application_fee_usd, unit: usd}
+  - {product: personal_loan, claim_type: fee, fee_kind: origination, field: origination_fee_pct}
+  - {product: personal_loan, claim_type: fee, fee_kind: prepayment, field: prepayment_penalty, expect: false}
+  - {product: personal_loan, claim_type: loan_amount, field: amount_usd}
+  - {product: personal_loan, claim_type: loan_term, field: term_months}
+  - {product: personal_loan, claim_type: funding_time, field: funding_time}
+
+  # Mortgage prequalification
+  - {product: mortgage_prequal, claim_type: credit_check, field: credit_check, expect: soft}
+
+# "No fees" claims are compared against every fee the product has.
+all_fees:
+  credit_card: [annual_fee_usd, balance_transfer_fee_pct]
+  personal_loan: [application_fee_usd, origination_fee_pct]
+  mortgage_prequal: []
