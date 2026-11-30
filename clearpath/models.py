@@ -14,7 +14,6 @@ like "19.99 == 19.99" are exact.
 
 from __future__ import annotations
 
-import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
@@ -141,8 +140,22 @@ class TimeRange(Range):
 
 SectionId = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
 
-# A blank line (possibly containing whitespace) separates paragraphs.
-_PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n")
+PARAGRAPH_SEPARATOR = " "  # Unicode's explicit paragraph separator
+
+
+def has_paragraph_break(text: str) -> bool:
+    """True if `text` contains more than one paragraph.
+
+    A paragraph break is a blank (or whitespace-only) line between content, or
+    U+2029. str.splitlines() recognizes every line-ending convention (\\n,
+    \\r\\n, \\r, U+2028, NEL, ...), so Windows and old-Mac text can't hide a break.
+    The text itself is only inspected, never rewritten: quote matching later
+    needs the original characters.
+    """
+    if PARAGRAPH_SEPARATOR in text.strip():
+        return True
+    lines = text.strip().splitlines()
+    return any(not line.strip() for line in lines)
 
 
 class Section(Model):
@@ -160,7 +173,7 @@ class Section(Model):
 
     @model_validator(mode="after")
     def _single_paragraph(self) -> Section:
-        if _PARAGRAPH_BREAK.search(self.text.strip()):
+        if has_paragraph_break(self.text):
             raise ValueError(
                 f"section {self.id!r} contains more than one paragraph; "
                 "split it into one section per paragraph"

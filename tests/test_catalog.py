@@ -374,3 +374,39 @@ def test_loan_must_state_whether_fee_is_deducted():
     del data["origination_fee_deducted_from_proceeds"]
     with pytest.raises(ValidationError, match="origination_fee_deducted_from_proceeds"):
         LoanTerms.model_validate(data)
+
+
+# -- review fix 5: paragraph breaks in every line-ending convention --------
+
+TWO = (PROMO_PARAGRAPH, FOLLOW_ON_PARAGRAPH)
+
+
+@pytest.mark.parametrize(
+    "separator",
+    [
+        "\r\n\r\n",  # Windows
+        "\r\n  \r\n",  # Windows, whitespace-only blank line
+        "\r\r",  # classic Mac
+        "\n\r\n",  # mixed endings
+        "  ",  # Unicode line separators
+        "\x85\x85",  # NEL (next line)
+        " ",  # Unicode paragraph separator on its own
+    ],
+)
+def test_paragraph_break_detected_in_any_line_ending(separator):
+    with pytest.raises(ValidationError, match="more than one paragraph"):
+        Section(id="p1", role="body", text=separator.join(TWO))
+
+
+@pytest.mark.parametrize("line_break", ["\r\n", "\r", "\n", " "])
+def test_single_line_break_is_still_one_paragraph(line_break):
+    Section(id="p1", role="body", text=line_break.join(TWO))
+
+
+def test_original_text_is_preserved_for_quote_matching():
+    text = "Pay 0% intro APR\r\non new purchases.\r\n"
+    assert Section(id="p1", role="body", text=text).text == text
+
+
+def test_leading_and_trailing_blank_lines_are_not_a_paragraph_break():
+    Section(id="p1", role="body", text="\r\n\r\n" + PROMO_PARAGRAPH + "\r\n\r\n")
