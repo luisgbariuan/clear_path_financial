@@ -1,0 +1,2 @@
+# Runtime dependencies (what Streamlit Community Cloud installs). Pin exact versions.
+streamlit==1.67.0
