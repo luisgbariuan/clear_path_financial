@@ -54,7 +54,7 @@ ad text.
 |---|---|
 | Source | ClearPath Marketing Policy (synthetic) |
 | Inspired by | FTC Policy Statement on Deception (1983), https://www.ftc.gov/legal-library/browse/ftc-policy-statement-deception, accessed 2026-11-30. Real-world contrast: Discover Personal Loans says funds can be sent "as soon as the next business day", with stated conditions (https://www.discover.com/personal-loans/, accessed 2026-11-30). |
-| Encoded | A funding-time, approval-odds, credit-check, or benefit claim with no matching catalog fact produces a request for evidence, not a finding that the claim is false. This is also the **fallback rule**: any claim no other rule covers, including unrecognized ("other") claims, is routed here, so nothing extracted can bypass review. |
+| Encoded | A decision-time, funding-time, approval-odds, credit-check, or benefit claim with no matching catalog fact produces a request for evidence, not a finding that the claim is false. This is also the **fallback rule**: any claim no other rule covers, including unrecognized ("other") claims, is routed here, so nothing extracted can bypass review. |
 
 ### CP-APPROVAL-LANGUAGE: No "guaranteed" or "pre-approved" unless it's a firm offer
 

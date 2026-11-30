@@ -61,6 +61,11 @@ rules:
       - citation: Official interpretation, comments 16(g)-2, 16(g)-3, 16(g)-4, 16(g)-5
         url: https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-16/
         accessed: 2026-11-30
+    disclosure:
+      label_words: [intro, introductory]   # (g)(3), comment 16(g)-2
+      require_duration: true               # (g)(4)(i): when the promotion ends
+      companion_claim_types: [ongoing_apr] # (g)(4)(ii): the APR that applies after
+      proximity: paragraph                 # comment 16(g)-3 safe harbor
 
   - rule_id: REG-MORTGAGE-APPROVAL
     kind: regulatory
@@ -83,15 +88,18 @@ rules:
       - citation: CFPB, "What's the difference between a prequalification letter and a preapproval letter?"
         url: https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-pre-qualification-and-pre-approval-en-127/
         accessed: 2026-11-30
+    scope:
+      stage_limit: offer        # no further than the offer's stage_reached
+      forbid_guarantee: true    # "guaranteed approval" misstates likelihood
 
   - rule_id: CP-SUBSTANTIATION
     kind: internal
     title: Speed, odds, and performance claims need substantiation on file
     checks: [value]
     applies_to_products: [credit_card, personal_loan, mortgage_prequal]
-    trigger_claim_types: [funding_time, approval_odds, credit_check, benefit, other]
+    trigger_claim_types: [decision_time, funding_time, approval_odds, credit_check, benefit, other]
     trigger: >-
-      The ad promises how fast something happens, how likely approval is, what
+      The ad promises how fast a decision or funding happens, how likely approval is, what
       kind of credit check is used, or another benefit. Also the catch-all for
       any claim no other rule covers, including unrecognized ("other") claims.
     required_evidence: >-
@@ -130,3 +138,7 @@ rules:
       - citation: 15 U.S.C. 1681a(l) (FCRA definition of a firm offer of credit)
         url: https://www.govinfo.gov/link/uscode/15/1681a?link-type=html
         accessed: 2026-11-30
+    scope:
+      stage_limit: prequalification   # "pre-approved" or "approved" status claims are findings...
+      unless_firm_offer: true         # ...unless the offer is a firm offer of credit
+      forbid_guarantee: true

@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 1 (data models, offer catalog, policy list). Architecture,
+> **Status:** Stage 2 (deterministic checks on fixed claims). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -20,10 +20,31 @@ decision.
 | `streamlit_app.py` | App entry point (password-gated) |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
 | `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
+| `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
+| `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
-| `data/policies.yaml` | Policy list: 3 regulatory rules (simplified from real law) and 2 internal ClearPath rules (synthetic) |
+| `data/policies.yaml` | Policy list: 3 regulatory rules (simplified from real law) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
+| `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
+| `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
 | `tests/` | Pytest suite |
+
+## How a review works (Stage 2)
+
+```
+asset + claims ──► resolve offer version by campaign date ──► for each claim:
+                     (or "needs info")                          rules_for(product, claim type)
+                                                                  └─ run each rule's checks
+                                                                       A value / B scope / C disclosure
+                ──► dedupe ──► sort (findings → needs evidence → no issue; regulatory first)
+```
+
+Each result is one of the three outcomes: **finding**, **no issue on this
+check**, or **needs evidence**. Needs evidence carries a request type:
+missing material, substantiation, placement, offer info, or clarification.
+Results cite the offer field compared (e.g. `CARD-MAIN v1 · promos[intro-purchases].applies_to`),
+the expected fact, and a suggested revision built from offer facts. A claim
+that no rule covers still gets a result through the fallback rule.
 
 ## Local setup
 

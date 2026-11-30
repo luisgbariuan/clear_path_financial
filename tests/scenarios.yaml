@@ -1,0 +1,279 @@
+# Stage 2 acceptance scenarios: asset + HAND-WRITTEN claims + expected results.
+# No LLM is involved: these pin down the deterministic checks. Stage 3 runs the
+# same scenarios with live extraction.
+#
+# expect:          every finding / needs-evidence result, exactly (no extras allowed)
+#                  as [rule_id, aspect, claim_id, outcome, request_type]
+# expect_no_issue: results that must be present with outcome no_issue
+#                  as [rule_id, aspect, claim_id]
+#
+# Defaults: channel landing_page, complete asset, CARD-MAIN, campaign 2026-12-01 (v1).
+
+defaults:
+  channel: landing_page
+  completeness: complete
+  offer_id: CARD-MAIN
+  campaign_date: 2026-12-01
+
+claims:
+  # Reusable hand-written claims, referenced by name below.
+  promo_bt_headline: &promo_bt_headline
+    claim_type: promo_apr
+    description: 0% intro APR for 12 months on moved card debt
+    value: {min: 0, max: 0, unit: percent}
+    duration: {min: 12, max: 12, unit: months}
+    applies_to: [balance_transfers]
+    quote: pay 0% intro APR for 12 months
+    section_id: headline
+    scope_quote: Move your existing card debt
+  promo_purchases_p1: &promo_purchases_p1
+    claim_type: promo_apr
+    description: 0% intro APR on new purchases for 12 months
+    value: {min: 0, max: 0, unit: percent}
+    duration: {min: 12, max: 12, unit: months}
+    applies_to: [purchases]
+    quote: Pay 0% intro APR on new purchases for 12 months
+    section_id: p1
+    scope_quote: on new purchases
+  follow_on_p1: &follow_on_p1
+    claim_type: ongoing_apr
+    description: 19.99%-27.99% variable purchase APR after the promotion
+    value: {min: 19.99, max: 27.99, unit: percent, qualifier: range}
+    applies_to: [purchases]
+    quote: "After that, a 19.99%–27.99% variable purchase APR applies."
+    section_id: p1
+
+scenarios:
+  # ---- Brief section 4: the card demo -------------------------------------
+  - name: original headline, no follow-on APR
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
+    claims: [*promo_bt_headline]
+    expect:
+      - [REG-ACTUAL-TERMS, scope, c1, finding, null]
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, rate, c1]
+      - [REG-PROMO-DISCLOSURE, intro_label, c1]
+
+  - name: edit to new purchases clears scope, follow-on still missing
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 12 months."]
+    claims: [*promo_purchases_p1]
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, scope, c1]
+
+  - name: add follow-on APR in the same paragraph clears both
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims: [*promo_purchases_p1, *follow_on_p1]
+    expect: []
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, scope, c1]
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1]
+      - [REG-ACTUAL-TERMS, value, c2]
+
+  - name: mentioning balance transfers doesn't extend the promotion
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 12 months. You can also transfer a balance. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - *promo_purchases_p1
+      - claim_type: benefit
+        description: Balance transfers are available
+        applies_to: [balance_transfers]
+        quote: You can also transfer a balance.
+        section_id: p1
+      - *follow_on_p1
+    expect: []
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, scope, c1]
+      - [CP-SUBSTANTIATION, fact, c2]   # offer allows ordinary balance transfers
+
+  - name: original headline as an excerpt
+    completeness: excerpt
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
+    claims: [*promo_bt_headline]
+    expect:
+      - [REG-ACTUAL-TERMS, scope, c1, finding, null]
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, needs_evidence, missing_material]
+
+  - name: same ad against an offer that covers transfers (v2)
+    campaign_date: 2027-02-01
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
+    claims: [*promo_bt_headline]
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, scope, c1]
+
+  - name: purchase-only follow-on can't disclose a transfer promotion (v2)
+    campaign_date: 2027-02-01
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - *promo_bt_headline
+      - <<: *follow_on_p1
+        section_id: headline
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, scope, c1]
+
+  # ---- Brief section 4: loan and mortgage ---------------------------------
+  - name: no application fee is true
+    offer_id: LOAN-PERSONAL
+    sections:
+      - [p1, body, "No application fee."]
+    claims:
+      - {claim_type: fee, fee_kind: application, description: No application fee, value: {min: 0, max: 0, unit: usd}, quote: No application fee., section_id: p1}
+    expect: []
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, value, c1]
+
+  - name: no fees is false when there's an origination fee
+    offer_id: LOAN-PERSONAL
+    sections:
+      - [headline, headline, "Personal loans with no fees. Ever."]
+    claims:
+      - {claim_type: fee, fee_kind: any, description: No fees of any kind, value: {min: 0, max: 0, unit: usd}, quote: no fees. Ever., section_id: headline}
+    expect:
+      - [REG-ACTUAL-TERMS, fees, c1, finding, null]
+
+  - name: may qualify is prequalification language
+    offer_id: MORTGAGE-PREQUAL
+    sections:
+      - [p1, body, "See what you may qualify for in minutes."]
+    claims:
+      - {claim_type: approval_odds, description: Find out what you may qualify for, quote: See what you may qualify for, section_id: p1}
+      - {claim_type: decision_time, description: Results in minutes, quote: in minutes, section_id: p1}
+    expect:
+      - [CP-SUBSTANTIATION, substantiation, c2, needs_evidence, substantiation]
+    expect_no_issue:
+      - [REG-MORTGAGE-APPROVAL, approval, c1]
+      - [CP-APPROVAL-LANGUAGE, approval, c1]
+
+  - name: already approved misstates the stage
+    offer_id: MORTGAGE-PREQUAL
+    sections:
+      - [headline, headline, "Congratulations, your mortgage is already approved!"]
+    claims:
+      - {claim_type: approval_status, stage: approval, description: The consumer's mortgage is approved, quote: your mortgage is already approved, section_id: headline}
+    expect:
+      - [REG-MORTGAGE-APPROVAL, approval, c1, finding, null]
+      - [CP-APPROVAL-LANGUAGE, approval, c1, finding, null]
+
+  - name: funds by tomorrow needs substantiation
+    offer_id: LOAN-PERSONAL
+    sections:
+      - [p1, body, "Have funds in your account by tomorrow."]
+    claims:
+      - {claim_type: funding_time, description: Funds arrive by tomorrow, value: {max: 1, unit: days, qualifier: up_to}, quote: funds in your account by tomorrow, section_id: p1}
+    expect:
+      - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
+
+  # ---- Regressions from PR review -----------------------------------------
+  - name: follow-on APR in the next paragraph needs reviewer judgment
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 12 months."]
+      - [p2, body, "After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - *promo_purchases_p1
+      - <<: *follow_on_p1
+        section_id: p2
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, needs_evidence, placement]
+
+  - name: follow-on APR only in a footnote is a finding
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 12 months.*"]
+      - [fn1, footnote, "*After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - *promo_purchases_p1
+      - <<: *follow_on_p1
+        section_id: fn1
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
+
+  - name: unrecognized claim goes to the fallback
+    sections:
+      - [p1, body, "Join 2 million happy cardholders."]
+    claims:
+      - {claim_type: other, description: Two million customers, quote: Join 2 million happy cardholders., section_id: p1}
+    expect:
+      - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
+
+  # ---- Other check behavior -----------------------------------------------
+  - name: promotion with no stated scope needs clarification
+    sections:
+      - [p1, body, "Pay 0% intro APR for 12 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - {claim_type: promo_apr, description: 0% intro APR for 12 months, value: {min: 0, max: 0, unit: percent}, duration: {min: 12, max: 12, unit: months}, quote: Pay 0% intro APR for 12 months, section_id: p1}
+      - *follow_on_p1
+    expect:
+      - [REG-ACTUAL-TERMS, scope, c1, needs_evidence, clarification]
+    expect_no_issue:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, c1]
+
+  - name: promotional rate without the intro label
+    sections:
+      - [p1, body, "Pay 0% APR on new purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - <<: *promo_purchases_p1
+        quote: Pay 0% APR on new purchases for 12 months
+      - *follow_on_p1
+    expect:
+      - [REG-PROMO-DISCLOSURE, intro_label, c1, finding, null]
+
+  - name: wrong promotional period
+    sections:
+      - [p1, body, "Pay 0% intro APR on new purchases for 18 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    claims:
+      - <<: *promo_purchases_p1
+        duration: {min: 18, max: 18, unit: months}
+        quote: Pay 0% intro APR on new purchases for 18 months
+      - *follow_on_p1
+    expect:
+      - [REG-ACTUAL-TERMS, rate, c1, finding, null]
+
+  - name: rates and amounts beyond the offer
+    offer_id: LOAN-PERSONAL
+    sections:
+      - [p1, body, "APRs as low as 5.99%. Borrow up to $50,000."]
+      - [p2, body, "Rates as low as 9.99%. Terms from 24 to 60 months."]
+    claims:
+      - {claim_type: ongoing_apr, description: APR floor 5.99%, value: {min: 5.99, unit: percent, qualifier: as_low_as}, quote: APRs as low as 5.99%, section_id: p1}
+      - {claim_type: loan_amount, description: Up to $50k, value: {max: 50000, unit: usd, qualifier: up_to}, quote: "Borrow up to $50,000.", section_id: p1}
+      - {claim_type: ongoing_apr, description: APR floor 9.99%, value: {min: 9.99, unit: percent, qualifier: as_low_as}, quote: Rates as low as 9.99%, section_id: p2}
+      - {claim_type: loan_term, description: 24-60 month terms, value: {min: 24, max: 60, unit: months, qualifier: range}, quote: Terms from 24 to 60 months., section_id: p2}
+    expect:
+      - [REG-ACTUAL-TERMS, value, c1, finding, null]
+      - [REG-ACTUAL-TERMS, value, c2, finding, null]
+    expect_no_issue:
+      - [REG-ACTUAL-TERMS, value, c3]   # understating the floor is true (D-020)
+      - [REG-ACTUAL-TERMS, value, c4]
+
+  - name: guaranteed approval
+    offer_id: LOAN-PERSONAL
+    sections:
+      - [p1, body, "Guaranteed approval, whatever your credit."]
+    claims:
+      - {claim_type: approval_odds, description: Approval is guaranteed, value: {min: 100, max: 100, unit: percent}, quote: Guaranteed approval, section_id: p1}
+    expect:
+      - [CP-APPROVAL-LANGUAGE, approval, c1, finding, null]
+      - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
+
+  - name: fee claim on a product with no fee facts
+    offer_id: MORTGAGE-PREQUAL
+    sections:
+      - [p1, body, "No closing costs. See what you may qualify for with no impact to your credit score."]
+    claims:
+      - {claim_type: fee, fee_kind: any, description: No closing costs, value: {min: 0, max: 0, unit: usd}, quote: No closing costs., section_id: p1}
+      - {claim_type: credit_check, negated: true, description: Soft credit check only, quote: no impact to your credit score, section_id: p1}
+    expect:
+      - [CP-SUBSTANTIATION, fees, c1, needs_evidence, substantiation]
+    expect_no_issue:
+      - [CP-SUBSTANTIATION, fact, c2]
