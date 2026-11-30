@@ -43,14 +43,17 @@ rules:
     required_evidence: >-
       (1) The word "intro" or "introductory" in the same phrase as each listing
       of an introductory rate. (2) When the promotion ends and the APR that
-      applies afterward, in the same section as the first listing of the
+      applies afterward, in the same paragraph as the first listing of the
       promotional rate. A footnote never counts.
     scope_note: >-
-      Same section is the regulatory safe harbor. An adjacent section is left to
-      reviewer judgment. Plain text can't establish visual prominence, so which
-      listing is "first" by type size is a reviewer question. An excerpt can't
-      prove a disclosure is missing elsewhere. Envelopes and linked banner ads
-      are excluded by (g)(5) and out of scope.
+      The same paragraph is the regulatory safe harbor. Each asset section is
+      exactly one paragraph, so paragraph boundaries are preserved. Placement
+      outcomes: same paragraph = no issue; only in a footnote = finding;
+      anywhere else in the asset (next paragraph, same block, sidebar) =
+      reviewer judgment; nowhere = finding for a complete asset, needs evidence
+      for an excerpt. Plain text can't establish visual prominence, so which
+      listing is "first" by type size is a reviewer question. Envelopes and
+      linked banner ads are excluded by (g)(5) and out of scope.
     sources:
       - citation: 12 CFR 1026.16(g)(3)-(4)
         url: https://www.consumerfinance.gov/rules-policy/regulations/1026/16/
@@ -86,13 +89,20 @@ rules:
     title: Speed, odds, and performance claims need substantiation on file
     checks: [value]
     applies_to_products: [credit_card, personal_loan, mortgage_prequal]
-    trigger_claim_types: [funding_time, approval_odds, benefit]
-    trigger: The ad promises how fast something happens, how likely approval is, or another measurable benefit.
+    trigger_claim_types: [funding_time, approval_odds, credit_check, benefit, other]
+    trigger: >-
+      The ad promises how fast something happens, how likely approval is, what
+      kind of credit check is used, or another benefit. Also the catch-all for
+      any claim no other rule covers, including unrecognized ("other") claims.
     required_evidence: >-
       A matching fact in the offer catalog. If none exists, the reviewer must
       request substantiation from the submitter. The tool does not decide the
       claim is false.
-    scope_note: Fictional ClearPath policy. Unrecognized promises fall here as "needs evidence".
+    scope_note: >-
+      Fictional ClearPath policy. As the fallback rule, it guarantees that no
+      extracted claim leaves review without an outcome: anything unrecognized
+      or uncovered comes back as "needs evidence".
+    fallback: true
     sources:
       - citation: ClearPath Marketing Policy CP-SUBSTANTIATION (synthetic)
       - citation: Inspired by the FTC Policy Statement on Deception (1983)

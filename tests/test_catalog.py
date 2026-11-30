@@ -19,11 +19,15 @@ from clearpath.models import (
     CardTerms,
     Claim,
     ClaimType,
+    LoanTerms,
     Offer,
     OfferCatalog,
+    PolicyList,
+    Product,
     Promo,
     Range,
     RuleKind,
+    Section,
     TransactionType,
     Value,
 )
@@ -154,7 +158,7 @@ def test_card_rejects_transfer_promo_when_transfers_not_allowed():
     )
     with pytest.raises(ValidationError, match="balance transfers are not allowed"):
         CardTerms(
-            purchase_apr=Range(min=19.99, max=27.99, unit="percent"),
+            purchase_apr={"min": 19.99, "max": 27.99, "unit": "percent"},
             apr_is_variable=True,
             promos=[promo],
             balance_transfers_allowed=False,
@@ -223,3 +227,150 @@ def test_claim_keeps_missing_values_unknown():
 def test_claim_value_rejects_inverted_range():
     with pytest.raises(ValidationError, match="greater than max"):
         Value(min=10, max=5, unit="percent")
+
+
+# -- review fix 1: paragraph boundaries are preserved ----------------------
+
+PROMO_PARAGRAPH = "Pay 0% intro APR on new purchases for 12 months."
+FOLLOW_ON_PARAGRAPH = "After that, a 19.99%-27.99% variable purchase APR applies."
+
+
+@pytest.mark.parametrize("separator", ["\n\n", "\n   \n", "\n\t\n\n"])
+def test_section_rejects_multiple_paragraphs(separator):
+    with pytest.raises(ValidationError, match="more than one paragraph"):
+        Section(id="p1", role="body", text=PROMO_PARAGRAPH + separator + FOLLOW_ON_PARAGRAPH)
+
+
+def test_section_allows_line_breaks_within_a_paragraph():
+    section = Section(id="p1", role="body", text="Pay 0% intro APR\non new purchases.")
+    assert "\n" in section.text
+
+
+def test_multi_paragraph_block_keeps_promo_and_disclosure_in_separate_paragraphs():
+    """Regression: a two-paragraph block must not count as 'same paragraph'.
+
+    The promo and its follow-on APR sit in consecutive paragraphs of one body
+    block. They have to arrive as two sections, so the disclosure check sees
+    that the follow-on APR is NOT in the promo's paragraph (reviewer judgment,
+    not the safe harbor).
+    """
+    asset = Asset(
+        asset_id="regression-multi-paragraph", title="Two-paragraph body block",
+        channel="landing_page", completeness="complete", offer_id="CARD-MAIN",
+        campaign_date=date(2026, 12, 1),
+        sections=[
+            {"id": "p1", "role": "body", "text": PROMO_PARAGRAPH},
+            {"id": "p2", "role": "body", "text": FOLLOW_ON_PARAGRAPH},
+        ],
+    )
+    promo_section = next(s for s in asset.sections if "intro APR" in s.text)
+    assert "variable purchase APR" not in promo_section.text
+    assert asset.section("p2").role == promo_section.role  # same block, different paragraph
+
+
+def test_promo_rule_uses_same_paragraph_safe_harbor(policies):
+    rule = policies.rule("REG-PROMO-DISCLOSURE")
+    assert "same paragraph" in rule.required_evidence
+    assert "reviewer judgment" in rule.scope_note
+    assert "same section" not in (rule.required_evidence + rule.scope_note)
+
+
+# -- review fix 2: unknown claims cannot bypass review ---------------------
+
+
+def test_other_claims_route_to_substantiation(policies):
+    for product in Product:
+        rules = policies.rules_for(product, ClaimType.OTHER)
+        assert [r.rule_id for r in rules] == ["CP-SUBSTANTIATION"]
+
+
+@pytest.mark.parametrize("product", list(Product))
+@pytest.mark.parametrize("claim_type", list(ClaimType))
+def test_every_claim_has_at_least_one_rule(policies, product, claim_type):
+    assert policies.rules_for(product, claim_type), f"{product}/{claim_type} has no rule"
+
+
+def test_uncovered_claim_falls_back_instead_of_passing(policies):
+    # No specific rule covers a fee claim in a mortgage-prequal ad
+    # (e.g. "no closing costs"), so it must reach the fallback.
+    rules = policies.rules_for(Product.MORTGAGE_PREQUAL, ClaimType.FEE)
+    assert [r.rule_id for r in rules] == [policies.fallback.rule_id]
+
+
+def _policy_data(**changes):
+    data = load_policies().model_dump(mode="json")
+    for rule in data["rules"]:
+        rule.update(changes.get(rule["rule_id"], {}))
+    return data
+
+
+def test_policy_list_requires_a_fallback():
+    with pytest.raises(ValidationError, match="exactly one fallback rule, found 0"):
+        PolicyList.model_validate(_policy_data(**{"CP-SUBSTANTIATION": {"fallback": False}}))
+
+
+def test_policy_list_rejects_two_fallbacks():
+    with pytest.raises(ValidationError, match="exactly one fallback rule, found 2"):
+        PolicyList.model_validate(_policy_data(**{"CP-APPROVAL-LANGUAGE": {"fallback": True}}))
+
+
+def test_fallback_must_cover_every_product_and_other_claims():
+    narrowed = {"CP-SUBSTANTIATION": {"applies_to_products": ["credit_card"]}}
+    with pytest.raises(ValidationError, match="must apply to every product"):
+        PolicyList.model_validate(_policy_data(**narrowed))
+    no_other = {"CP-SUBSTANTIATION": {"trigger_claim_types": ["funding_time"]}}
+    with pytest.raises(ValidationError, match="must trigger on 'other' claims"):
+        PolicyList.model_validate(_policy_data(**no_other))
+
+
+# -- review fix 3: offer fields only accept compatible units ---------------
+
+
+def _loan_terms(**overrides):
+    loan = resolve_offer(load_catalog(), "LOAN-PERSONAL", date(2026, 12, 1))
+    return loan.terms.model_dump(mode="json") | overrides
+
+
+@pytest.mark.parametrize(
+    ("field", "bad_unit"),
+    [
+        ("apr", "usd"),
+        ("origination_fee_pct", "months"),
+        ("amount_usd", "percent"),
+        ("term_months", "days"),
+        ("funding_time", "percent"),
+        ("funding_time", "months"),
+    ],
+)
+def test_loan_fields_reject_incompatible_units(field, bad_unit):
+    with pytest.raises(ValidationError):
+        LoanTerms.model_validate(_loan_terms(**{field: {"min": 1, "max": 2, "unit": bad_unit}}))
+
+
+@pytest.mark.parametrize("unit", ["hours", "days", "business_days"])
+def test_funding_time_accepts_time_units(unit):
+    terms = LoanTerms.model_validate(_loan_terms(funding_time={"min": 1, "max": 2, "unit": unit}))
+    assert terms.funding_time.unit == unit
+
+
+@pytest.mark.parametrize("field", ["purchase_apr", "balance_transfer_apr", "cash_advance_apr"])
+def test_card_aprs_must_be_percent(field):
+    card = resolve_offer(load_catalog(), "CARD-MAIN", date(2026, 12, 1))
+    data = card.terms.model_dump(mode="json") | {field: {"min": 1, "max": 2, "unit": "usd"}}
+    with pytest.raises(ValidationError):
+        CardTerms.model_validate(data)
+
+
+# -- review fix 4: origination fee is deducted from proceeds ---------------
+
+
+def test_loan_origination_fee_is_deducted_from_proceeds(catalog):
+    loan = resolve_offer(catalog, "LOAN-PERSONAL", date(2026, 12, 1))
+    assert loan.terms.origination_fee_deducted_from_proceeds is True
+
+
+def test_loan_must_state_whether_fee_is_deducted():
+    data = _loan_terms()
+    del data["origination_fee_deducted_from_proceeds"]
+    with pytest.raises(ValidationError, match="origination_fee_deducted_from_proceeds"):
+        LoanTerms.model_validate(data)

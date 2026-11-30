@@ -61,6 +61,8 @@ offers:
       annual_fee_usd: 0
 
   # Personal loan: has an origination fee but NO application fee.
+  # The origination fee is deducted from the loan proceeds (and included in
+  # the APR), so the borrower receives less than the amount borrowed.
   # There is deliberately no funding-time fact, so speed claims need evidence.
   - offer_id: LOAN-PERSONAL
     version: 1
@@ -70,6 +72,7 @@ offers:
       product: personal_loan
       apr: {min: 7.99, max: 29.99, unit: percent}
       origination_fee_pct: {min: 1, max: 6, unit: percent}
+      origination_fee_deducted_from_proceeds: true
       application_fee_usd: 0
       prepayment_penalty: false
       amount_usd: {min: 2000, max: 40000, unit: usd}

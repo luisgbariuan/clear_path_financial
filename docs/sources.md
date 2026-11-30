@@ -31,7 +31,7 @@ ad text.
 | Links | https://www.consumerfinance.gov/rules-policy/regulations/1026/16/ · https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-16/ |
 | Accessed | 2026-11-30 |
 | Key text | (g)(3): "intro" or "introductory" must be "in immediate proximity to each listing" of an introductory rate. Comment 16(g)-2: using it in the same phrase is deemed immediate proximity. (g)(4): when the promotion ends and the rate that applies afterward must appear "in a prominent location closely proximate to the first listing." Comment 16(g)-3: the same paragraph as the first listing is deemed closely proximate, and "Information disclosed in a footnote will not be considered" closely proximate. Comment 16(g)-5: the post-promotional rate may be a range. |
-| Encoded | Check C. A promo APR claim must have "intro" in the same phrase, and the promo period plus the post-promo APR in the same section as the first listing. A disclosure only in a `footnote` section is a finding. A disclosure in an adjacent section goes to reviewer judgment. |
+| Encoded | Check C. A promo APR claim must have "intro" in the same phrase, and the promo period plus the post-promo APR in the **same paragraph** as the first listing. Paragraph boundaries are preserved because every asset section is exactly one paragraph; multi-paragraph sections are rejected. Placement outcomes: same paragraph → no issue; only in a footnote → finding; anywhere else in the asset (e.g. the next paragraph of the same block) → reviewer judgment; absent → finding for a complete asset, needs evidence for an excerpt. |
 | Not encoded | Visual prominence and type size, which comment 16(g)-4 uses to identify the "first listing" (a reviewer question). The (g)(5) exclusions for envelopes and linked banner ads. Deferred-interest offers under 1026.16(h). Comment 16(h)-1 confirms that a true 0% APR offer is a promotional rate under (g), not deferred interest. |
 
 ### REG-MORTGAGE-APPROVAL: Don't misstate approval status or likelihood
@@ -54,7 +54,7 @@ ad text.
 |---|---|
 | Source | ClearPath Marketing Policy (synthetic) |
 | Inspired by | FTC Policy Statement on Deception (1983), https://www.ftc.gov/legal-library/browse/ftc-policy-statement-deception, accessed 2026-11-30. Real-world contrast: Discover Personal Loans says funds can be sent "as soon as the next business day", with stated conditions (https://www.discover.com/personal-loans/, accessed 2026-11-30). |
-| Encoded | A funding-time, approval-odds, or benefit claim with no matching catalog fact produces a request for evidence, not a finding that the claim is false. |
+| Encoded | A funding-time, approval-odds, credit-check, or benefit claim with no matching catalog fact produces a request for evidence, not a finding that the claim is false. This is also the **fallback rule**: any claim no other rule covers, including unrecognized ("other") claims, is routed here, so nothing extracted can bypass review. |
 
 ### CP-APPROVAL-LANGUAGE: No "guaranteed" or "pre-approved" unless it's a firm offer
 

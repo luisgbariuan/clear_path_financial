@@ -14,6 +14,7 @@ like "19.99 == 19.99" are exact.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
@@ -85,8 +86,12 @@ class Unit(StrEnum):
     PERCENT = "percent"
     USD = "usd"
     MONTHS = "months"
+    HOURS = "hours"
     DAYS = "days"
     BUSINESS_DAYS = "business_days"
+
+
+TIME_UNITS = (Unit.HOURS, Unit.DAYS, Unit.BUSINESS_DAYS)
 
 
 class Qualifier(StrEnum):
@@ -112,17 +117,55 @@ class Range(Model):
         return self
 
 
+# Offer fields use unit-specific ranges, so an APR can't be entered in dollars
+# or a loan term in days. The unit is still written explicitly in the YAML.
+class PercentRange(Range):
+    unit: Literal[Unit.PERCENT]
+
+
+class UsdRange(Range):
+    unit: Literal[Unit.USD]
+
+
+class MonthsRange(Range):
+    unit: Literal[Unit.MONTHS]
+
+
+class TimeRange(Range):
+    unit: Literal[Unit.HOURS, Unit.DAYS, Unit.BUSINESS_DAYS]
+
+
 # --------------------------------------------------------------------------
 # 1. Assets
 # --------------------------------------------------------------------------
 
 SectionId = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")]
 
+# A blank line (possibly containing whitespace) separates paragraphs.
+_PARAGRAPH_BREAK = re.compile(r"\n[ \t]*\n")
+
 
 class Section(Model):
+    """One paragraph of an asset, with its role.
+
+    A section is never more than one paragraph. Reg Z's promotional-rate safe
+    harbor (comment 16(g)-3) is "the same paragraph", so the disclosure check
+    must be able to tell paragraphs apart. Multi-paragraph blocks are split
+    into consecutive sections that share a role.
+    """
+
     id: SectionId
     role: SectionRole
     text: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _single_paragraph(self) -> Section:
+        if _PARAGRAPH_BREAK.search(self.text.strip()):
+            raise ValueError(
+                f"section {self.id!r} contains more than one paragraph; "
+                "split it into one section per paragraph"
+            )
+        return self
 
 
 class Asset(Model):
@@ -164,13 +207,13 @@ class Promo(Model):
 
 class CardTerms(Model):
     product: Literal[Product.CREDIT_CARD] = Product.CREDIT_CARD
-    purchase_apr: Range
+    purchase_apr: PercentRange
     apr_is_variable: bool
     promos: list[Promo] = []
     balance_transfers_allowed: bool
-    balance_transfer_apr: Range | None = None
+    balance_transfer_apr: PercentRange | None = None
     balance_transfer_fee_pct: Decimal | None = Field(default=None, ge=0)
-    cash_advance_apr: Range | None = None
+    cash_advance_apr: PercentRange | None = None
     annual_fee_usd: Decimal = Field(ge=0)
     firm_offer: bool = False  # a prescreened "firm offer of credit" (FCRA)
 
@@ -190,13 +233,16 @@ class CardTerms(Model):
 
 class LoanTerms(Model):
     product: Literal[Product.PERSONAL_LOAN] = Product.PERSONAL_LOAN
-    apr: Range
-    origination_fee_pct: Range
+    apr: PercentRange
+    origination_fee_pct: PercentRange
+    # True: the fee comes out of the loan, so the borrower receives less than
+    # the amount borrowed (e.g. $10,000 loan, 5% fee -> $9,500 deposited).
+    origination_fee_deducted_from_proceeds: bool
     application_fee_usd: Decimal = Field(ge=0)
     prepayment_penalty: bool
-    amount_usd: Range
-    term_months: Range
-    funding_time: Range | None = None  # None = no substantiated funding-time claim
+    amount_usd: UsdRange
+    term_months: MonthsRange
+    funding_time: TimeRange | None = None  # None = no substantiated funding-time claim
     firm_offer: bool = False
 
 
@@ -303,6 +349,20 @@ class PolicyRule(Model):
     required_evidence: str
     scope_note: str  # limits: what this rule does not or cannot decide
     sources: list[Source] = Field(min_length=1)
+    # The catch-all: any claim no other rule covers is routed here and comes
+    # back as "needs evidence", so an unrecognized promise can't skip review.
+    fallback: bool = False
+
+    def applies(self, product: Product, claim_type: ClaimType, channel: Channel | None) -> bool:
+        return (
+            product in self.applies_to_products
+            and claim_type in self.trigger_claim_types
+            and (
+                self.applies_to_channels is None
+                or channel is None
+                or channel in self.applies_to_channels
+            )
+        )
 
     @model_validator(mode="after")
     def _prefix_matches_kind(self) -> PolicyRule:
@@ -328,8 +388,31 @@ class PolicyList(Model):
             raise ValueError(f"duplicate rule ids: {dupes}")
         return self
 
+    @model_validator(mode="after")
+    def _one_universal_fallback(self) -> PolicyList:
+        fallbacks = [r for r in self.rules if r.fallback]
+        if len(fallbacks) != 1:
+            raise ValueError(f"expected exactly one fallback rule, found {len(fallbacks)}")
+        fb = fallbacks[0]
+        if set(fb.applies_to_products) != set(Product) or fb.applies_to_channels is not None:
+            raise ValueError(f"fallback rule {fb.rule_id} must apply to every product and channel")
+        if ClaimType.OTHER not in fb.trigger_claim_types:
+            raise ValueError(f"fallback rule {fb.rule_id} must trigger on 'other' claims")
+        return self
+
     def rule(self, rule_id: str) -> PolicyRule:
         return next(r for r in self.rules if r.rule_id == rule_id)
+
+    @property
+    def fallback(self) -> PolicyRule:
+        return next(r for r in self.rules if r.fallback)
+
+    def rules_for(
+        self, product: Product, claim_type: ClaimType, channel: Channel | None = None
+    ) -> list[PolicyRule]:
+        """Rules that apply to a claim. Never empty: uncovered claims get the fallback."""
+        matched = [r for r in self.rules if r.applies(product, claim_type, channel)]
+        return matched or [self.fallback]
 
 
 # --------------------------------------------------------------------------
