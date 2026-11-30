@@ -5,13 +5,25 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 0 (skeleton, password gate, deploy check). Architecture,
+> **Status:** Stage 1 (data models, offer catalog, policy list). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
 
-- Deployed app: _TBD (Stage 0 deploy)_
+- Deployed app: https://clearpathfinancial-b2prxkvvwgowldvqfat69u.streamlit.app/ (password-protected)
 - Repository: https://github.com/luisgbariuan/clear_path_financial
+
+## Project layout
+
+| Path | What it holds |
+|---|---|
+| `streamlit_app.py` | App entry point (password-gated) |
+| `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
+| `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
+| `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
+| `data/policies.yaml` | Policy list: 3 regulatory rules (simplified from real law) and 2 internal ClearPath rules (synthetic) |
+| `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
+| `tests/` | Pytest suite |
 
 ## Local setup
 

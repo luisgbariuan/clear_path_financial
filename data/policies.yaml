@@ -1,0 +1,132 @@
+# ClearPath marketing compliance policy list.
+#
+# Two kinds of rule:
+#   regulatory: derived from real federal regulations, simplified and scoped
+#               to what can be checked from ad text. Not legal advice.
+#   internal:   fictional ClearPath house rules, often stricter than the law.
+# Offer facts (rates, fees, scope) live in offers.yaml, not here.
+# Full source notes: docs/sources.md
+
+policy_version: "2026-11-30"
+
+rules:
+  - rule_id: REG-ACTUAL-TERMS
+    kind: regulatory
+    title: Advertised terms must actually be available
+    checks: [value, scope]
+    applies_to_products: [credit_card, personal_loan]
+    trigger_claim_types: [promo_apr, ongoing_apr, fee, loan_amount, loan_term]
+    trigger: The ad states a specific credit term (rate, fee, amount, term, or what a rate applies to).
+    required_evidence: >-
+      The stated value, range, and scope must match the offer version in effect
+      on the campaign date. "As low as" must equal the offer's floor; "up to"
+      must not exceed its ceiling; a promo must cover the transaction type the
+      ad says it covers.
+    scope_note: >-
+      Compares against offer facts only. It cannot judge whether a term is
+      available "in practice" to a meaningful share of applicants.
+    sources:
+      - citation: 12 CFR 1026.16(a) (open-end credit advertising)
+        url: https://www.consumerfinance.gov/rules-policy/regulations/1026/16/
+        accessed: 2026-11-30
+      - citation: 12 CFR 1026.24(a) (closed-end credit advertising)
+        url: https://www.consumerfinance.gov/rules-policy/regulations/1026/24/
+        accessed: 2026-11-30
+
+  - rule_id: REG-PROMO-DISCLOSURE
+    kind: regulatory
+    title: Promotional APRs need their companion disclosures nearby
+    checks: [disclosure]
+    applies_to_products: [credit_card]
+    trigger_claim_types: [promo_apr]
+    trigger: The ad states a promotional or introductory APR.
+    required_evidence: >-
+      (1) The word "intro" or "introductory" in the same phrase as each listing
+      of an introductory rate. (2) When the promotion ends and the APR that
+      applies afterward, in the same paragraph as the first listing of the
+      promotional rate. A footnote never counts.
+    scope_note: >-
+      The same paragraph is the regulatory safe harbor. Each asset section is
+      exactly one paragraph, so paragraph boundaries are preserved. Placement
+      outcomes: same paragraph = no issue; only in a footnote = finding;
+      anywhere else in the asset (next paragraph, same block, sidebar) =
+      reviewer judgment; nowhere = finding for a complete asset, needs evidence
+      for an excerpt. Plain text can't establish visual prominence, so which
+      listing is "first" by type size is a reviewer question. Envelopes and
+      linked banner ads are excluded by (g)(5) and out of scope.
+    sources:
+      - citation: 12 CFR 1026.16(g)(3)-(4)
+        url: https://www.consumerfinance.gov/rules-policy/regulations/1026/16/
+        accessed: 2026-11-30
+      - citation: Official interpretation, comments 16(g)-2, 16(g)-3, 16(g)-4, 16(g)-5
+        url: https://www.consumerfinance.gov/rules-policy/regulations/1026/interp-16/
+        accessed: 2026-11-30
+
+  - rule_id: REG-MORTGAGE-APPROVAL
+    kind: regulatory
+    title: Don't misstate a consumer's approval status or likelihood
+    checks: [scope]
+    applies_to_products: [mortgage_prequal]
+    trigger_claim_types: [approval_status, approval_odds]
+    trigger: The ad describes how far the consumer has gotten in the mortgage process or how likely they are to get a loan.
+    required_evidence: >-
+      The stage the ad claims (e.g. "approved") must not exceed the stage the
+      product actually reaches (prequalification).
+    scope_note: >-
+      Applies because ClearPath is assumed to be a non-bank under FTC
+      jurisdiction. If it were a bank, the same claim would still be flagged
+      under UDAAP deception, with a different citation.
+    sources:
+      - citation: 12 CFR 1014.3(q) (Regulation N, Mortgage Acts and Practices - Advertising)
+        url: https://www.ecfr.gov/current/title-12/section-1014.3
+        accessed: 2026-11-30
+      - citation: CFPB, "What's the difference between a prequalification letter and a preapproval letter?"
+        url: https://www.consumerfinance.gov/ask-cfpb/what-is-the-difference-between-pre-qualification-and-pre-approval-en-127/
+        accessed: 2026-11-30
+
+  - rule_id: CP-SUBSTANTIATION
+    kind: internal
+    title: Speed, odds, and performance claims need substantiation on file
+    checks: [value]
+    applies_to_products: [credit_card, personal_loan, mortgage_prequal]
+    trigger_claim_types: [funding_time, approval_odds, credit_check, benefit, other]
+    trigger: >-
+      The ad promises how fast something happens, how likely approval is, what
+      kind of credit check is used, or another benefit. Also the catch-all for
+      any claim no other rule covers, including unrecognized ("other") claims.
+    required_evidence: >-
+      A matching fact in the offer catalog. If none exists, the reviewer must
+      request substantiation from the submitter. The tool does not decide the
+      claim is false.
+    scope_note: >-
+      Fictional ClearPath policy. As the fallback rule, it guarantees that no
+      extracted claim leaves review without an outcome: anything unrecognized
+      or uncovered comes back as "needs evidence".
+    fallback: true
+    sources:
+      - citation: ClearPath Marketing Policy CP-SUBSTANTIATION (synthetic)
+      - citation: Inspired by the FTC Policy Statement on Deception (1983)
+        url: https://www.ftc.gov/legal-library/browse/ftc-policy-statement-deception
+        accessed: 2026-11-30
+
+  - rule_id: CP-APPROVAL-LANGUAGE
+    kind: internal
+    title: No "guaranteed" or "pre-approved" language unless it's a firm offer
+    checks: [scope]
+    applies_to_products: [credit_card, personal_loan, mortgage_prequal]
+    trigger_claim_types: [approval_status, approval_odds]
+    trigger: The ad says or implies the consumer is guaranteed, pre-approved, or already approved.
+    required_evidence: >-
+      The offer must be a firm offer of credit (firm_offer: true). No current
+      ClearPath offer is, so such language is always a finding.
+    scope_note: >-
+      Fictional ClearPath policy. Stricter than the law, which allows
+      "pre-approved" for genuine prescreened firm offers.
+    sources:
+      - citation: ClearPath Marketing Policy CP-APPROVAL-LANGUAGE (synthetic)
+      - citation: Inspired by FTC v. Credit Karma (final order, Jan 2023)
+        url: https://www.ftc.gov/legal-library/browse/cases-proceedings/2023138-credit-karma-llc
+        accessed: 2026-11-30
+      - citation: 15 U.S.C. 1681a(l) (FCRA definition of a firm offer of credit)
+        url: https://www.govinfo.gov/link/uscode/15/1681a?link-type=html
+        accessed: 2026-11-30
