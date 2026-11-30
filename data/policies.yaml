@@ -89,9 +89,9 @@ rules:
     title: Speed, odds, and performance claims need substantiation on file
     checks: [value]
     applies_to_products: [credit_card, personal_loan, mortgage_prequal]
-    trigger_claim_types: [funding_time, approval_odds, credit_check, benefit, other]
+    trigger_claim_types: [decision_time, funding_time, approval_odds, credit_check, benefit, other]
     trigger: >-
-      The ad promises how fast something happens, how likely approval is, what
+      The ad promises how fast a decision or funding happens, how likely approval is, what
       kind of credit check is used, or another benefit. Also the catch-all for
       any claim no other rule covers, including unrecognized ("other") claims.
     required_evidence: >-

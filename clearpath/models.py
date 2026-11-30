@@ -19,7 +19,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Model(BaseModel):
@@ -336,7 +336,8 @@ class ClaimType(StrEnum):
     FEE = "fee"
     APPROVAL_STATUS = "approval_status"
     APPROVAL_ODDS = "approval_odds"
-    FUNDING_TIME = "funding_time"
+    DECISION_TIME = "decision_time"  # how fast a rate check / decision happens
+    FUNDING_TIME = "funding_time"  # how fast money arrives
     CREDIT_CHECK = "credit_check"
     LOAN_AMOUNT = "loan_amount"
     LOAN_TERM = "loan_term"
@@ -447,10 +448,14 @@ class FeeKind(StrEnum):
 class Value(Model):
     """A stated number. Missing parts stay None: unknown is never guessed."""
 
-    min: Decimal | None = Field(default=None, ge=0)
-    max: Decimal | None = Field(default=None, ge=0)
-    unit: Unit | None = None
-    qualifier: Qualifier = Qualifier.EXACT
+    min: Decimal | None = Field(default=None, ge=0, description="Lower bound, or the single value. Null if the ad gives none.")
+    max: Decimal | None = Field(default=None, ge=0, description="Upper bound, or the single value. Null if the ad gives none.")
+    unit: Unit | None = Field(default=None, description="Unit of the number as stated in the ad.")
+    qualifier: Qualifier = Field(
+        default=Qualifier.EXACT,
+        description='How to read the number: "as low as"/"from" -> as_low_as; "up to"/"by" -> up_to; '
+        "a stated range -> range; otherwise exact.",
+    )
 
     @model_validator(mode="after")
     def _ordered(self) -> Value:
@@ -458,7 +463,23 @@ class Value(Model):
             raise ValueError(f"min ({self.min}) is greater than max ({self.max})")
         return self
 
+    @property
+    def is_empty(self) -> bool:
+        return self.min is None and self.max is None and self.unit is None
 
+
+def _empty_value_to_none(v: object) -> object:
+    """An empty value object ({} or all-null) means "unknown": store it as None."""
+    if isinstance(v, dict) and all(v.get(k) is None for k in ("min", "max", "unit")):
+        return None
+    if isinstance(v, Value) and v.is_empty:
+        return None
+    return v
+
+
+# Field descriptions below are part of the contract: they are emitted into the
+# JSON schema that the extraction model receives, so they define how the model
+# must fill each field. Keep them precise.
 class Claim(Model):
     """One promise the ad makes, as a relation: what applies to what, when.
 
@@ -468,17 +489,59 @@ class Claim(Model):
         applies_to=[balance_transfers], scope_quote="Move your existing card debt"
     """
 
-    claim_id: str
-    claim_type: ClaimType
-    description: str  # plain-English summary; the only content for "other"
-    value: Value | None = None
-    duration: Value | None = None
-    fee_kind: FeeKind | None = None
-    applies_to: list[TransactionType] = []  # empty = the ad doesn't say
-    stage: ProcessStage | None = None  # for approval-status claims
-    conditions: list[str] = []  # qualifiers like "for qualified applicants"
-    negated: bool = False  # "not a commitment to lend"
-    implied: bool = False  # communicated by net impression, not stated literally
-    quote: str = Field(min_length=1)  # exact words from the ad
-    section_id: str
-    scope_quote: str | None = None  # the words that establish applies_to/stage
+    claim_id: str = Field(description="c1, c2, ... in reading order.")
+    claim_type: ClaimType = Field(
+        description="What kind of promise this is. decision_time = how fast a rate check or "
+        "decision happens; funding_time = how fast money arrives. Use other when nothing fits."
+    )
+    description: str = Field(
+        description="One plain-English sentence summarizing the promise. For other, this is "
+        "the only content, so make it specific."
+    )
+    value: Value | None = Field(
+        default=None,
+        description="The number the promise states (rate, fee, amount, time). Null if none. "
+        '"No X fee" is value 0 usd (do NOT also set negated).',
+    )
+    duration: Value | None = Field(
+        default=None, description="How long the promise lasts, e.g. a promo period of 12 months. Null if not stated."
+    )
+    fee_kind: FeeKind | None = Field(
+        default=None, description='For fee claims: which fee. "No fees" (all fees) -> any.'
+    )
+    applies_to: list[TransactionType] = Field(
+        default=[],
+        description="Transaction types the ad ties to THIS claim. Empty if the ad doesn't say. "
+        "Never attach a rate to a transaction type just because both are mentioned.",
+    )
+    stage: ProcessStage | None = Field(
+        default=None,
+        description='For approval claims: the stage the ad says the consumer has reached or '
+        'will reach ("may qualify" -> prequalification, "approved" -> approval).',
+    )
+    conditions: list[str] = Field(
+        default=[], description='Qualifiers attached to the promise, e.g. "for qualified applicants".'
+    )
+    negated: bool = Field(
+        default=False,
+        description='True only when the ad DENIES the promise, e.g. "not a commitment to lend", '
+        '"won\'t affect your credit score". Not for "no X fee" (use value 0).',
+    )
+    implied: bool = Field(
+        default=False, description="True if communicated by net impression rather than stated literally."
+    )
+    quote: str = Field(
+        min_length=1,
+        description="The exact words from the ad, character for character: the shortest span that carries the claim.",
+    )
+    section_id: str = Field(description="The id of the section the quote comes from.")
+    scope_quote: str | None = Field(
+        default=None,
+        description="The exact words that establish applies_to or stage, possibly in another "
+        "section. Null if the ad doesn't say.",
+    )
+
+    @field_validator("value", "duration", mode="before")
+    @classmethod
+    def _empty_is_unknown(cls, v: object) -> object:
+        return _empty_value_to_none(v)

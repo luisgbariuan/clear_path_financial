@@ -410,3 +410,40 @@ def test_original_text_is_preserved_for_quote_matching():
 
 def test_leading_and_trailing_blank_lines_are_not_a_paragraph_break():
     Section(id="p1", role="body", text="\r\n\r\n" + PROMO_PARAGRAPH + "\r\n\r\n")
+
+
+# -- extraction-spike fixes ------------------------------------------------
+
+
+@pytest.mark.parametrize("empty", [{}, {"min": None, "max": None, "unit": None}, {"qualifier": "exact"}])
+def test_empty_value_object_means_unknown(empty):
+    claim = Claim(
+        claim_id="c1", claim_type="other", description="Decisions in minutes",
+        value=empty, duration=empty, quote="in minutes", section_id="p1",
+    )
+    assert claim.value is None and claim.duration is None
+
+
+def test_partial_value_is_kept():
+    claim = Claim(
+        claim_id="c1", claim_type="ongoing_apr", description="APRs as low as 7.99%",
+        value={"min": 7.99, "unit": "percent", "qualifier": "as_low_as"},
+        quote="APRs as low as 7.99%", section_id="p1",
+    )
+    assert claim.value.min == Decimal("7.99") and claim.value.max is None
+
+
+def test_decision_time_routes_to_substantiation(policies):
+    for product in Product:
+        rules = policies.rules_for(product, ClaimType.DECISION_TIME)
+        assert [r.rule_id for r in rules] == ["CP-SUBSTANTIATION"]
+
+
+def test_claim_schema_tells_the_model_the_negation_convention():
+    """Field descriptions are sent to the extraction model as part of the schema."""
+    props = Claim.model_json_schema()["properties"]
+    assert "Not for \"no X fee\"" in props["negated"]["description"]
+    assert "value 0 usd" in props["value"]["description"]
+    assert "decision_time" in props["claim_type"]["description"]
+    undocumented = [name for name, spec in props.items() if not spec.get("description")]
+    assert undocumented == []
