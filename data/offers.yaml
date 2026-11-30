@@ -1,0 +1,100 @@
+# ClearPath Financial offer catalog: approved offer facts.
+# ClearPath and every name, number, and term below are synthetic.
+# Rates and fees are percents unless the field name says _usd.
+# A new version is added (never edited in place) when terms change.
+
+catalog_version: "2026-11-30"
+
+offers:
+  # Main credit card, version 1: the intro APR covers PURCHASES ONLY.
+  # Balance transfers are allowed, but at the standard APR (no promo rate).
+  - offer_id: CARD-MAIN
+    version: 1
+    name: ClearPath Everyday Card
+    valid_from: 2026-01-01
+    valid_to: 2026-12-31
+    terms:
+      product: credit_card
+      purchase_apr: {min: 19.99, max: 27.99, unit: percent}
+      apr_is_variable: true
+      promos:
+        - promo_id: intro-purchases
+          apr: 0
+          duration_months: 12
+          applies_to: [purchases]
+          introductory: true
+          eligibility: Purchases made in the first 12 months after account opening
+      balance_transfers_allowed: true
+      balance_transfer_apr: {min: 19.99, max: 27.99, unit: percent}
+      balance_transfer_fee_pct: 3
+      cash_advance_apr: {min: 29.99, max: 29.99, unit: percent}
+      annual_fee_usd: 0
+
+  # Main credit card, version 2: the same intro APR now ALSO covers balance
+  # transfers made within 60 days of opening. Used to test that changing the
+  # offer (not the ad) clears a scope finding.
+  - offer_id: CARD-MAIN
+    version: 2
+    name: ClearPath Everyday Card
+    valid_from: 2027-01-01
+    terms:
+      product: credit_card
+      purchase_apr: {min: 19.99, max: 27.99, unit: percent}
+      apr_is_variable: true
+      promos:
+        - promo_id: intro-purchases
+          apr: 0
+          duration_months: 12
+          applies_to: [purchases]
+          introductory: true
+          eligibility: Purchases made in the first 12 months after account opening
+        - promo_id: intro-balance-transfers
+          apr: 0
+          duration_months: 12
+          applies_to: [balance_transfers]
+          introductory: true
+          eligibility: Balance transfers made within 60 days of account opening
+      balance_transfers_allowed: true
+      balance_transfer_apr: {min: 19.99, max: 27.99, unit: percent}
+      balance_transfer_fee_pct: 3
+      cash_advance_apr: {min: 29.99, max: 29.99, unit: percent}
+      annual_fee_usd: 0
+
+  # Personal loan: has an origination fee but NO application fee.
+  # There is deliberately no funding-time fact, so speed claims need evidence.
+  - offer_id: LOAN-PERSONAL
+    version: 1
+    name: ClearPath Personal Loan
+    valid_from: 2026-01-01
+    terms:
+      product: personal_loan
+      apr: {min: 7.99, max: 29.99, unit: percent}
+      origination_fee_pct: {min: 1, max: 6, unit: percent}
+      application_fee_usd: 0
+      prepayment_penalty: false
+      amount_usd: {min: 2000, max: 40000, unit: usd}
+      term_months: {min: 24, max: 60, unit: months}
+
+  # Mortgage prequalification: states exactly what the preliminary
+  # assessment establishes and what still requires underwriting.
+  - offer_id: MORTGAGE-PREQUAL
+    version: 1
+    name: ClearPath Mortgage Prequalification
+    valid_from: 2026-01-01
+    terms:
+      product: mortgage_prequal
+      stage_reached: prequalification
+      estimate_basis: Self-reported income, assets, and debts, plus a soft credit check
+      credit_check: soft
+      establishes:
+        - An estimated loan amount the consumer may qualify for
+        - An estimated interest rate range, based on the stated assumptions
+      does_not_establish:
+        - A loan offer, approval, or commitment to lend
+        - A locked interest rate
+      requires_underwriting:
+        - Verification of income and employment
+        - Verification of assets
+        - Property appraisal
+        - Title review
+        - Full credit review with a hard credit inquiry
