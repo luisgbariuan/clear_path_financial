@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import streamlit as st
 
-from app.common import SESSION_LIMIT
+from app.common import SESSION_LIMIT, restart_control
 from clearpath.auth import read_secret
 
 st.title("ClearPath Compliance Review", icon=":material/verified_user:")
+if st.session_state.pop("restarted", False):
+    st.success("The demo was restarted: the sample ads are back in the queue and the audit log is empty.",
+               icon=":material/restart_alt:")
 st.markdown(
     "Checks marketing ads for ClearPath's cards, loans, and mortgages **before** they go live: it compares "
     "every claim with the approved offer and the advertising rules, explains each problem, and suggests a fix. "
@@ -37,8 +40,10 @@ with st.expander("How it works", icon=":material/info:"):
         "3. **AI reads the whole ad** for anything misleading no rule covers. It must cite the offer, and the "
         "tool checks its citations; anything it can't back up is shown only as a *possible issue*.\n"
         "4. **A person decides.** Clean ads arrive *ready to approve*; the rest get a full review.")
-notes = ["Shared demo: anyone with the password sees the same queue, and everything resets when the app restarts.",
+notes = ["Shared demo: anyone with the password sees the same queue. It starts with a few sample ads.",
          f"Each person gets {SESSION_LIMIT} new AI checks per session; the sample ads are free and instant."]
 if read_secret("ANTHROPIC_API_KEY") is None:
     notes.append("No AI key is configured here, so only the sample ads can be checked.")
 st.caption(" ".join(notes))
+with st.popover("Restart the demo", icon=":material/restart_alt:"):
+    restart_control("home")

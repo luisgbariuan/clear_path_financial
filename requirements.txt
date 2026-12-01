@@ -5,6 +5,7 @@ PyYAML==6.0.4
 anthropic==2.15.0
 # File ingestion (Stage 4)
 pypdf==7.2.0
+pypdfium2==5.15.2  # draws PDF pages as pictures, to show the original beside its text
 python-docx==1.2.0
 python-pptx==1.0.2
 openpyxl==3.1.5

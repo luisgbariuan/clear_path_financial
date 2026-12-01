@@ -6,8 +6,8 @@ import hashlib
 
 import streamlit as st
 
-from app.common import ago, md, me, page_header, preview, reference, result_badges, show_ad, show_results, store, \
-    suggest_fix
+from app.common import about, ago, md, me, page_header, preview, reference, result_badges, show_ad, show_results, \
+    store, suggest_fix
 from clearpath import view
 from clearpath.workflow import STATUS_LABELS, Status, WorkflowError
 
@@ -26,9 +26,9 @@ def open_ad(sub_id: str | None) -> None:
 def facts(sub) -> str:
     """Who sent it, what it is for, and how long it has waited."""
     asset = sub.item.asset
-    about = f"{asset.offer_id} · {asset.channel.value.replace('_', ' ')} · " if asset else ""
+    what = f"{about(asset.offer_id, asset.channel)} · " if asset else ""
     waiting = f" · waiting {ago(sub.updated_at)}" if sub.status in (Status.FAST_LANE, Status.NEEDS_REVIEW) else ""
-    return f"{about}from {sub.submitter} · version {sub.revision}{waiting}"
+    return f"{what}from {sub.submitter} · version {sub.revision}{waiting}"
 
 
 def ad_row(sub) -> None:

@@ -50,6 +50,9 @@ SCANNED_PAGE_MIN_CHARS = 20  # a PDF page with fewer non-space characters is tre
 
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
                ".gif": "image/gif", ".webp": "image/webp"}
+_OOXML = "application/vnd.openxmlformats-officedocument."
+OFFICE_TYPES = {".docx": _OOXML + "wordprocessingml.document", ".pptx": _OOXML + "presentationml.presentation",
+                ".xlsx": _OOXML + "spreadsheetml.sheet"}
 AUDIO_VIDEO = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
 
 # Spreadsheet columns, matched case-insensitively ("Ad copy" -> "ad_copy").
@@ -76,7 +79,7 @@ class Document(Model):
     notes: list[str] = []  # what the converter couldn't read, for the reviewer
     warnings: list[str] = []  # what a person must look at before approving (sends the ad to full review)
     visual_notes: list[str] = []  # the model's notes on layout and prominence: unverified hints
-    original: bytes | None = None  # the image or PDF a transcription came from, to show side by side
+    original: bytes | None = None  # the file as uploaded, to show beside the text read from it
     media_type: str | None = None
 
 
@@ -171,7 +174,8 @@ class _Reader:
             shown = "; ".join(f'"{h[:120]}{"…" if len(h) > 120 else ""}"' for h in hidden[:3])
             warnings.append(f"This page has text a visitor can't see ({len(hidden)} hidden block"
                             f"{'s' * (len(hidden) != 1)}). It was left out of the check: {shown}")
-        self._add(Document(name=name, format=_fmt(name), fidelity=Fidelity.EXACT, text=text, warnings=warnings))
+        self._add(Document(name=name, format=_fmt(name), fidelity=Fidelity.EXACT, text=text, warnings=warnings,
+                           original=_decode(data).encode(), media_type="text/html"))
 
     def _eml(self, name: str, data: bytes, depth: int = 0) -> None:
         msg = BytesParser(policy=policy.default).parsebytes(data)
@@ -182,8 +186,14 @@ class _Reader:
         subject = str(msg["subject"] or "").strip()
         text = "\n\n".join(t for t in (f"Subject: {subject}" if subject else "", body.strip()) if t)
         attachments = [p for p in msg.iter_attachments() if p.get_filename()]
+        try:  # the version a mail app shows, kept for the reviewer to look at
+            shown = msg.get_body(preferencelist=("html",))
+            original = shown.get_content().encode() if shown else None
+        except (LookupError, UnicodeError):  # an odd encoding: the email is still read, just not shown
+            original = None
         if text.strip() or not attachments:
-            self._add(Document(name=name, format="eml", fidelity=Fidelity.EXACT, text=text))
+            self._add(Document(name=name, format="eml", fidelity=Fidelity.EXACT, text=text, original=original,
+                               media_type="text/html" if original else None))
         for part in attachments:
             child = f"{name} / {part.get_filename()}"
             if depth >= 1:  # an email attached to an email attached to an email: stop
@@ -209,7 +219,8 @@ class _Reader:
         notes = []
         if any(str(part.partname) == "/word/footnotes.xml" for part in document.part.package.iter_parts()):
             notes.append("This Word file may contain footnotes, which aren't read. Check them by hand.")
-        self._add(Document(name=name, format="docx", fidelity=Fidelity.EXACT, text=_paragraphs(blocks), notes=notes))
+        self._add(Document(name=name, format="docx", fidelity=Fidelity.EXACT, text=_paragraphs(blocks), notes=notes,
+                           original=data, media_type=OFFICE_TYPES[".docx"]))
 
     def _pptx(self, name: str, data: bytes) -> None:
         from pptx import Presentation
@@ -226,7 +237,8 @@ class _Reader:
                 elif _shape_type(shape) == 13:  # a picture
                     pictures = True
         notes = ["Pictures inside slides aren't read. Check any text in them by hand."] if pictures else []
-        self._add(Document(name=name, format="pptx", fidelity=Fidelity.EXACT, text=_paragraphs(blocks), notes=notes))
+        self._add(Document(name=name, format="pptx", fidelity=Fidelity.EXACT, text=_paragraphs(blocks), notes=notes,
+                           original=data, media_type=OFFICE_TYPES[".pptx"]))
 
     # -- PDF: exact pages, transcribed scanned pages ---------------------------------------------
 
@@ -261,7 +273,7 @@ class _Reader:
         self._add(Document(
             name=name, format="pdf", fidelity=Fidelity.TRANSCRIBED if scanned else Fidelity.EXACT,
             text=_paragraphs(pages), transcribed_pages=scanned, visual_notes=visual,
-            original=data if scanned else None, media_type="application/pdf" if scanned else None))
+            original=data, media_type="application/pdf"))
 
     # -- transcribed: images -------------------------------------------------------------------
 
@@ -301,11 +313,11 @@ class _Reader:
 
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
         try:
-            self._rows(name, [list(row) for row in book.worksheets[0].iter_rows(values_only=True)])
+            self._rows(name, [list(row) for row in book.worksheets[0].iter_rows(values_only=True)], data)
         finally:
             book.close()
 
-    def _rows(self, name: str, rows: list[list]) -> None:
+    def _rows(self, name: str, rows: list[list], workbook: bytes | None = None) -> None:
         """One ad per row. The header row names the copy column and optional metadata columns."""
         if not rows:
             self.problems.append(f"{name}: the sheet is empty.")
@@ -329,7 +341,8 @@ class _Reader:
 
             overrides = {field: get(col) for field, col in meta_cols.items() if get(col)}
             self._add(Document(name=f"{name} row {number}", format=fmt, fidelity=Fidelity.EXACT,
-                               text=get(copy_col), overrides=overrides))
+                               text=get(copy_col), overrides=overrides, original=workbook,
+                               media_type=OFFICE_TYPES[".xlsx"] if workbook else None))
 
 
 # -- helpers ----------------------------------------------------------------------------------------

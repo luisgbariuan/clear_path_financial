@@ -184,6 +184,30 @@ def test_a_refused_upload_says_why():
     assert any("no copy column" in w.value for w in at.warning)
 
 
+def test_the_uploaded_file_is_shown_above_the_text_read_from_it():
+    at = _check_sample(_signed_in(), "Landing page (HTML)")
+    [original] = [e for e in at.expander if e.label.startswith("Original")]
+    assert "ad" in original.label and original.proto.expanded  # open on the page where you upload
+    [frame] = at.get("iframe")
+    assert frame.proto.src.startswith("data:text/html;charset=utf-8;base64,")  # never the page as app HTML
+    _button(at, "new-ad").click().run()
+    _check_sample(at, "PDF")
+    assert any(e.label.startswith("Original") and "pdf" in e.label for e in at.expander)
+
+
+def test_a_file_the_browser_cannot_show_is_offered_as_a_download():
+    at = _check_sample(_signed_in(), "Word document")
+    [button] = at.get("download_button")
+    assert "Download the original" in button.proto.label and "docx" in button.proto.label
+    assert not any(e.label.startswith("Original") for e in at.expander)
+
+
+def test_channel_is_marked_optional():
+    at = _signed_in()
+    assert at.selectbox(key="new-channel").label == "Channel (optional)"
+    assert "Other / not specified" in at.selectbox(key="new-channel").options
+
+
 def test_an_uncached_request_is_incomplete_not_clean():
     at = _signed_in()
     at.text_area(key="new-text").input("A brand-new ad nobody has recorded.").run()
@@ -199,6 +223,20 @@ def test_pre_checks_are_not_logged():
     log = reviewer.dataframe[0].value
     assert set(log["Action"]) == {"submitted", "routed"}  # only the seeded submissions
     assert "Demo marketer" in set(log["Who"]) and len(log) == 28
+
+
+def test_restart_puts_the_demo_back_and_keeps_the_sign_in():
+    at = _check_sample(_signed_in())
+    next(b for b in at.button if b.key and b.key.endswith("-submit")).click().run()
+    assert at.success[0].value.startswith("Submitted")
+    _button(at, "restart-Submitter").click().run()
+    assert not at.exception, at.exception
+    assert any("restarted" in s.value for s in at.success)
+    assert not at.text_input  # still signed in: no password form
+    _button(at, "go-reviewer").click().run()  # back on the home page, with no side chosen
+    at.switch_page("app/audit.py").run()
+    log = at.dataframe[0].value
+    assert set(log["Action"]) == {"submitted", "routed"} and len(log) == 28  # only the seeded submissions
 
 
 # -- reviewer: the queue ----------------------------------------------------------------------------

@@ -12,8 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import streamlit as st
 
-from app.common import SAMPLES, count_live_review, counted_use, details_inputs, edit_ad, live_allowed, llm, md, me, \
-    page_header, preview, reference, result_badges, show_ad, show_results, store, suggest_fix
+from app.common import SAMPLES, about, count_live_review, counted_use, details_inputs, edit_ad, live_allowed, llm, md, \
+    me, page_header, preview, reference, result_badges, show_ad, show_results, store, suggest_fix
 from clearpath import view
 from clearpath.demo import SAMPLE_DEFAULTS
 from clearpath.ingest import IMAGE_TYPES, Document, ingest
@@ -180,8 +180,7 @@ def list_view() -> None:
         with st.container(border=True, key=f"card-draft-{item.id}"):
             left, right = st.columns([6, 1], vertical_alignment="center")
             left.markdown(f"**{md(item.name)}** &nbsp; {result_badges(item.latest)}")
-            left.caption(f"{item.defaults.offer_id} · {item.defaults.channel.value.replace('_', ' ')} · "
-                         f"{md(preview(item, 140))}")
+            left.caption(f"{about(item.defaults.offer_id, item.defaults.channel)} · {md(preview(item, 140))}")
             right.button("Open", key=f"open-draft-{item.id}", on_click=open_draft, args=(item.id,),
                          use_container_width=True)
 
@@ -199,7 +198,7 @@ def detail_view(item: view.WorkItem) -> None:
     left, right = st.columns([5, 6], gap="large")
     with left:
         if run is None:
-            st.text(item.doc.text)
+            show_ad(item, original_open=True)
             if st.button("Check", type="primary", key=f"{key}-first"):
                 check(item)
                 st.rerun()
@@ -211,7 +210,7 @@ def detail_view(item: view.WorkItem) -> None:
                 view.add_revision(item, new_run.model_copy(update={"notes": item.runs[0].notes}))
                 st.rerun()
         else:
-            show_ad(item)
+            show_ad(item, original_open=True)
         if run is not None:
             with st.container(border=True, key=f"card-submit-{key}"):
                 if open_problems:

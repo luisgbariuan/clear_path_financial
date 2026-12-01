@@ -105,6 +105,29 @@ def test_image_is_transcribed_and_labeled():
     assert doc.visual_notes and llm.calls == ["transcribe"]
 
 
+def test_every_file_a_browser_or_an_office_app_opens_is_kept_as_uploaded():
+    """The reviewer is shown the file itself, beside the text read from it."""
+    kinds = {"ad.html": "text/html", "ad.pdf": "application/pdf", "ad.docx": ingest_mod.OFFICE_TYPES[".docx"],
+             "ad.pptx": ingest_mod.OFFICE_TYPES[".pptx"]}
+    for name, kind in kinds.items():
+        [doc] = _one(name).documents
+        assert doc.media_type == kind and doc.original == (SAMPLES / name).read_bytes(), name
+    rows = _one("variations.xlsx").documents
+    assert all(d.original == (SAMPLES / "variations.xlsx").read_bytes() for d in rows)  # each row: its workbook
+    [pasted] = ingest([("ad.txt", b"0% intro APR for 12 months.")], FakeLLM()).documents
+    assert pasted.original is None  # plain text is its own original
+
+
+def test_an_email_keeps_the_version_a_mail_app_shows():
+    pack = SAMPLES.parent / "demo-uploads"
+    email, attachment = ingest([("mail.eml", (pack / "02-card-email-with-attachment.eml").read_bytes())],
+                               FakeLLM()).documents
+    assert email.media_type == "text/html" and b"<html" in email.original.lower()
+    assert attachment.media_type == ingest_mod.OFFICE_TYPES[".docx"] and attachment.original[:2] == b"PK"
+    plain_only, _ = _one("campaign.eml").documents
+    assert plain_only.original is None  # no HTML version: the text shown is the email
+
+
 def test_scanned_pdf_pages_are_transcribed_and_text_pages_are_not():
     llm = FakeLLM(transcribe=[TRANSCRIBED])
     [scanned] = _one("ad-scanned.pdf", llm=llm).documents
