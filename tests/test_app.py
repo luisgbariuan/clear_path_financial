@@ -17,7 +17,7 @@ from streamlit.testing.v1 import AppTest
 APP = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
 EDIT_1 = "Pay 0% intro APR on new purchases for 12 months."
 EDIT_2 = EDIT_1 + " After that, a 19.99%–27.99% variable purchase APR applies."
-DEMO = "The brief's demo: an affiliate card headline"
+DEMO = "Card demo: an affiliate card headline"
 
 
 @pytest.fixture(autouse=True)
@@ -102,7 +102,7 @@ def test_signing_in_opens_the_home_page_then_the_chosen_side():
 # -- submitter: pre-check -------------------------------------------------------------------------
 
 
-def test_brief_card_sequence_edit_and_check_again():
+def test_card_demo_sequence_edit_and_check_again():
     at = _check_sample(_signed_in())
     assert "2 problems to fix" in at.error[0].value
     _edit(at, "draft-card-demo-v1", "headline", EDIT_1)
@@ -223,3 +223,29 @@ def test_submit_request_changes_revise_resubmit_approve():
     reviewer.selectbox(key="audit-ad").select("card-demo-2").run()
     steps = list(reversed(reviewer.dataframe[0].value["Action"]))
     assert steps == ["submitted", "routed", "changes requested", "resubmitted", "routed", "approved"]
+
+
+def test_the_demo_script_runs_entirely_from_the_cache():
+    """docs/demo.md, step by step, with no API key: any uncached step would fail here."""
+    marketer = _check_sample(_signed_in())
+    assert "2 problems to fix" in marketer.error[0].value
+    _edit(marketer, "draft-card-demo-v1", "headline", EDIT_1)
+    _edit(marketer, "draft-card-demo-v2", "headline", EDIT_2)
+    assert "Nothing found" in marketer.success[0].value
+    _button(marketer, "draft-card-demo-v3-submit").click().run()
+    assert "⚡ Ready to approve" in marketer.success[0].value
+
+    reviewer = _signed_in("Reviewer")
+    reviewer.radio(key="queue-filter").set_value("fast_lane").run()
+    _button(reviewer, "approve-card-demo-2").click().run()  # the ad just submitted
+    reviewer.radio(key="queue-filter").set_value("needs_review").run()
+    _button(reviewer, "open-card-demo").click().run()
+    _button(reviewer, "queue-card-demo-v1-draft").click().run()
+    assert "Suggested fix" in _text(reviewer)
+    _button(reviewer, "queue-card-demo-v1-use").click().run()
+    assert "Suggested wording (checked by the tool)" in reviewer.text_area[0].value
+    _button(reviewer, "changes-card-demo").click().run()
+    assert "back to Demo marketer" in reviewer.success[0].value
+    reviewer.switch_page("app/audit.py").run()
+    assert "changes requested" in set(reviewer.dataframe[0].value["Action"])
+    assert not any("failed" in e.value for e in [*reviewer.error, *marketer.error])

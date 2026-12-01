@@ -1,0 +1,74 @@
+# Demo script (about 7 minutes)
+
+Everything below uses sample ads, which come from cached results: instant and
+free. If the app has been asleep, the first page takes about a minute to wake
+up.
+
+## 1. The problem and the idea (30 s)
+
+ClearPath's compliance team reviews marketing in Excel and email. Every ad is
+read in full against the offer terms and the rules, and corrections go back
+and forth by email. This tool does three things:
+- it checks each ad automatically against the approved offer and the rules,
+  and explains every problem with the exact words, the rule, and the offer
+  fact;
+- it lets marketers check before they submit;
+- it gives the team one queue, where clean ads are ready to approve in one
+  click and every decision is logged.
+
+## 2. A marketer checks an ad (2 min)
+
+1. Sign in, then **I'm submitting an ad**.
+2. **Try a sample** → "Card demo: an affiliate card headline" →
+   **Check**.
+   - **2 problems to fix.** The headline offers 0% on "existing card debt"
+     (balance transfers), but the promotion covers purchases only. And the
+     APR after the promotion isn't stated.
+   - The problem words are highlighted in the ad. **Why?** shows the rule
+     and the offer fact behind each problem.
+3. **✏️ Edit**: change the headline to `Pay 0% intro APR on new purchases for
+   12 months.` → **Check this version** → 1 fixed, 1 still open.
+4. Edit again and add `After that, a 19.99%–27.99% variable purchase APR
+   applies.` in the same box → **Check this version** → nothing found.
+5. **Submit for review**. It arrives **ready to approve**.
+
+## 3. The compliance reviewer (2.5 min)
+
+1. Home → **I'm reviewing ads**. The queue was seeded with 14 sample ads.
+2. **⚡ Ready to approve**: nothing was found on these. Read the preview, then
+   **Approve** in one click. (The ad you just submitted is here too.)
+3. **📥 Needs a full review**: open "Card demo: affiliate card headline"
+   (the seeded copy, which still has both problems).
+   - Press **✨ Fix it for me**. The AI drafts new wording, and the draft is
+     **re-checked like any ad** before it's shown. **Add to my message**.
+   - **Request changes**. The message lists both problems and the checked
+     wording.
+   - (Optional: **Confirm** or **Dismiss** a problem first. A dismissal needs
+     a reason and is logged.)
+4. **Audit log**: every step, with the offer, policy, and model versions in
+   force. **Download the CSV**.
+
+## 4. Can it be trusted? (1.5 min)
+
+- **Three tiers, and a person decides:**
+  1. Rule findings are checked entirely in code.
+  2. AI findings are shown only if code verified the offer facts they cite.
+  3. Anything else is a *possible issue*.
+- **It never says "compliant".** "What was checked" lists what it can't
+  check (visual prominence, out-of-scope rules).
+- **Results** (README and `data/eval/results/`). On 36 labeled ads, the tool
+  caught every required issue on dev, and 6 of 7 on the blind holdout run.
+  The blind run exposed a real bug, now fixed. A single AI prompt caught as
+  much, but it called a true claim false, and none of its answers are
+  checked. The tool's value is trust and workflow, not raw recall.
+
+## 5. If asked
+
+- **Other formats:** upload a PDF, Word, PowerPoint, email, image, or
+  spreadsheet. Images are transcribed and labeled as transcribed.
+- **What I'd do next:**
+  - narrow the rule that keeps the AI from overruling a rule's "no issue"
+    (the holdout miss);
+  - teach the rules more offer facts, so more fixes can be verified;
+  - add a database and single sign-on for production;
+  - run a real timing study with the compliance team.

@@ -1,4 +1,4 @@
-# The brief's card demo, pre-sectioned (no segmentation): an affiliate page
+# The card demo, pre-sectioned (no segmentation): an affiliate page
 # headline that offers 0% intro APR on "existing card debt" (balance
 # transfers), while the approved promotion covers purchases only.
 #
@@ -10,7 +10,7 @@
 #      in the same paragraph and re-review: both clear.
 #   4. (Alternative) keep the original copy and change the campaign date to
 #      2027-02-01: offer v2 covers transfers, so the scope finding clears.
-name: "Brief demo: affiliate card headline"
+name: "Card demo: affiliate card headline"
 asset_id: card-demo
 title: Affiliate card headline
 channel: affiliate

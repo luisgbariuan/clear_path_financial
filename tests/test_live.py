@@ -169,7 +169,7 @@ def test_spreadsheet_rows_from_upload_to_review(llm, ref):
 
 
 # -- Stage 5b: verified rewrites ------------------------------------------------------------
-# Every ad with findings among the samples. The brief's demo must pass; for the
+# Every ad with findings among the samples. The card demo must pass; for the
 # rest the test pins the invariants (a passing draft re-reviews clean; a failed
 # one falls back to the template) and the recorded outcome, which feeds the eval.
 
@@ -189,7 +189,7 @@ def _sample_doc(file, index=0):
 
 
 REWRITE_CASES = {
-    "brief demo": lambda llm, ref: review_asset(view.load_preset(SAMPLES / "card-demo.yaml").asset, llm, ref),
+    "card demo": lambda llm, ref: review_asset(view.load_preset(SAMPLES / "card-demo.yaml").asset, llm, ref),
     "ad.txt (footnoted follow-on APR)": _sample_doc("ad.txt"),
     "campaign.eml (approval subject, cash back)": _sample_doc("campaign.eml"),
     "row aff-02 (transfer promo)": "aff-02",
@@ -197,7 +197,7 @@ REWRITE_CASES = {
     "row em-02 (5.99%, no fees)": "em-02",
     "row lp-02 (already approved)": "lp-02",
 }
-REWRITE_EXPECT = {"brief demo": "passed"}
+REWRITE_EXPECT = {"card demo": "passed"}
 
 
 @pytest.mark.parametrize("case", list(REWRITE_CASES))

@@ -47,7 +47,7 @@ claims:
     section_id: p1
 
 scenarios:
-  # ---- Brief section 4: the card demo -------------------------------------
+  # ---- The card demo ---------------------------------------------------------
   - name: original headline, no follow-on APR
     sections:
       - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
@@ -131,7 +131,7 @@ scenarios:
     expect_no_issue:
       - [REG-ACTUAL-TERMS, scope, c1]
 
-  # ---- Brief section 4: loan and mortgage ---------------------------------
+  # ---- Loan and mortgage -----------------------------------------------------
   - name: no application fee is true
     offer_id: LOAN-PERSONAL
     sections:

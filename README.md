@@ -1,52 +1,37 @@
 # ClearPath Compliance Review
 
-A marketing compliance reviewer for ClearPath Financial (fictional). It checks
-campaign copy for personal loans, credit cards, and mortgage prequalification
-against approved offers and advertising rules. A human reviewer makes the final
-decision.
+A tool that helps ClearPath Financial's compliance team review marketing faster,
+without lowering the bar. ClearPath is a fictional national consumer-finance
+lender (cards, personal loans, mortgage prequalification) that markets through
+its own channels and affiliates; today its compliance team reviews everything
+in Excel and email.
 
-> **Status:** Stage 8 (baseline and evaluation). Architecture,
-> assumptions, and results will be documented here as stages land.
+The tool checks every ad against the approved offer terms and the advertising
+rules, explains each problem with the exact words, the rule, and the offer
+fact, drafts a fix that is itself re-checked, and runs the team's queue, where
+clean ads are ready to approve in one click and every decision is logged.
+**A person makes every decision.**
 
-## Links
+## Try it
 
-- Deployed app: https://clearpathfinancial-b2prxkvvwgowldvqfat69u.streamlit.app/ (password-protected)
-- Repository: https://github.com/luisgbariuan/clear_path_financial
+- **App:** https://clearpathfinancial-b2prxkvvwgowldvqfat69u.streamlit.app/
+  (the password is shared separately). If the app has been asleep, the first
+  visit takes about a minute to wake it.
+- **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on sample ads
+  (cached: instant and free).
+- **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
-## Project layout
+## How it raises the team's throughput
 
-| Path | What it holds |
+Throughput is roughly *(how many ads need a full review) × (reviewer time per
+round) × (rounds per ad)*. The tool works on all three:
+
+| Lever | How |
 |---|---|
-| `streamlit_app.py` | Entry point: password gate, role picker, page navigation |
-| `app/` | One file per page (`check.py`, `mine.py`, `queue.py`, `audit.py`) plus shared drawing helpers (`common.py`). Pages only draw; the logic is in `clearpath/` |
-| `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit / approve, the append-only audit log and its CSV, queue statistics |
-| `clearpath/demo.py` | Seeds the shared queue with the sample ads at startup (from cached reviews, no cost) |
-| `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
-| `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
-| `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
-| `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
-| `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
-| `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
-| `clearpath/llm.py` | The only place the app calls Claude: per-step model config, structured output, error handling, recordings |
-| `clearpath/ingest.py` | Uploaded files → ad text: exact readers (txt, md, html, eml, docx, pptx, PDF, csv, xlsx) and transcription for images and scanned PDF pages; batch intake and size limits |
-| `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
-| `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
-| `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
-| `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 |
-| `clearpath/pipeline.py` | `review_document()` / `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
-| `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
-| `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
-| `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
-| `samples/` | `card-demo.yaml` (the brief's demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
-| `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
-| `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |
-| `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline |
-| `clearpath/dataset.py` | Loads the dataset and validates every label against its ad and the offer facts; fingerprints the holdout |
-| `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
-| `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
-| `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |
-| `recordings/` | Recorded model responses: replayed by the tests (offline, free, deterministic) and served by the app as cached results for identical requests |
-| `tests/` | Pytest suite |
+| Fewer ads need a full read | Clean ads arrive **ready to approve**: a person approves them in one click. On the evaluation set, 14 of 16 ads with nothing wrong arrived that way, and no ad with a problem did after the fix described below. |
+| Less time per round | Every problem comes with the exact words, the rule, the offer fact, and a suggested fix. Material arrives as it already exists: PDF, Word, PowerPoint, email with attachments, images, spreadsheets of variations. |
+| Fewer rounds | Marketers **check before submitting** and see exactly what compliance will see. Change requests are one clear message, and **fixes are re-checked** before anyone sees them. |
+| Less coordination | One shared queue with statuses replaces the spreadsheet; the **audit log** replaces the email trail, recording who decided what under which offer, rule, and model versions. |
 
 ## How a review works
 
@@ -140,6 +125,132 @@ evidence. Code checks every piece of it:
   opinion. If the open review fails, the review is marked incomplete.
 - AI-written fixes are kept only if every number in them is on the offer sheet.
 
+## Results
+
+Measured on the labeled dataset in `data/eval/`: 36 synthetic ads, 12
+families × 3, in 9 formats. The tool and a **single-prompt baseline** (one
+Opus 5.5 call with the same ad, offer facts, and rules, and no checks) are
+scored the same way:
+- a result counts as a catch if it points at the labeled words with the
+  right kind (problem or question);
+- a problem raised on a true claim is a false alarm, and anything else
+  unlabeled also counts against.
+
+Full reports are in `data/eval/results/`, and
+`python -m clearpath.evaluate` reproduces them offline from the recordings.
+
+| | Tool | Single prompt |
+|---|---|---|
+| **Holdout, blind run** (12 ads, frozen configuration, run once) | 6/7 problems · 1/1 question · 0 false alarms | 7/7 · 1/1 · 0 |
+| Holdout, rerun after fixing the bug it found (not an unseen test) | 7/7 · 1/1 · 0 | 7/7 · 1/1 · 0 |
+| Development (24 ads) | 12/12 · 3/3 · 0 false alarms on true claims · 2 unlabeled questions (precision 88%) | 12/12 · 3/3 · **1 false alarm on a true claim** (precision 94%) |
+| Ads with nothing to find that arrived "ready to approve" (dev + holdout) | 14 of 16 | — |
+| Median wait / model cost per ad (dev) | 7.7 s / $0.039 | 3.2 s / $0.010 |
+| Suggested fixes that passed re-review (dev) | 8 of 10 (2 fell back to the template) | — |
+
+**What this says, plainly:**
+- **On catching problems, a single good prompt is a strong baseline.** With
+  the offer facts and rules in its prompt, it caught as much as the tool on
+  this small synthetic set.
+- **The tool's advantages are about trust and workflow, not raw recall:**
+  - every result is tied to the exact words, a rule, and an offer fact that
+    code checked;
+  - it never called a true claim a problem (the baseline did: "as low as
+    9.99%", which ClearPath policy allows);
+  - clean ads are routed to one-click approval;
+  - fixes are re-checked before anyone sees them;
+  - everything is logged.
+- **The blind holdout found a real bug.** "Prequalify with no credit check"
+  passed tier 1 because the "no" was ignored when comparing with a
+  non-numeric offer fact (`credit_check: soft`). The AI caught it, but its
+  catch was demoted because a rule had passed the same words (the
+  no-override rule), so the ad went to "ready to approve". The negation is
+  fixed and covered by regression tests. The general weakness remains: one
+  wrong "no issue" from a rule can hide a right answer from the AI. Narrowing
+  that rule (block only when the rule answered the *same* question) is the
+  first next step.
+- **Rewrites fall back when the honest fix needs a sentence the rules can't
+  verify** (e.g. "the fee is deducted from the amount you receive"). That
+  is safe by design, but it limits automation.
+- **Limits of the evidence:**
+  - 36 synthetic ads written by the same agent that built the tool;
+  - the user reviewed the 12 holdout labels; the 24 dev labels were not
+    reviewed by a person;
+  - model answers vary from run to run, and the reports replay one recorded
+    run;
+  - the reviewer-time study is ready to run (`docs/timing/`) but needs a
+    reviewer's time; its result isn't in yet.
+
+## Assumptions
+
+- **ClearPath is a non-bank consumer-finance company.** So the FTC Act and
+  Regulation N (mortgage advertising) apply alongside Regulation Z and UDAAP.
+  If it were a bank, the same claims would be flagged under UDAAP with a
+  different citation.
+- **Everything is synthetic:** the offer terms (`data/offers.yaml`), the two
+  internal ClearPath rules, the sample ads, and the evaluation set. The four
+  regulatory rules are simplified from real law; `docs/sources.md` gives
+  each provision, link, and access date, and lists what is deliberately out
+  of scope (the app lists it too, on every review).
+- **The reviewer says which offer, channel, and date an ad is for.** The AI
+  never guesses; a wrong offer would silently change every check.
+- **One shared demo.** Roles are self-declared and the queue, decisions, and
+  audit log live in memory, resetting when the app restarts. Production would
+  use single sign-on and a database.
+
+## Key design decisions
+
+- **AI reads, code decides what counts as evidence.**
+  - AI extracts the ad's claims (quotes are verified in code), and rules
+    check them against the offer.
+  - A second AI pass looks for anything misleading no rule describes, but its
+    finding is shown as verified only if code confirms the offer facts it
+    cites. Otherwise it's a *possible issue*.
+  - The AI can add problems; it can never clear one.
+- **"No fact" is not "wrong".** If the offer sheet says nothing about a claim
+  ("funds by tomorrow"), the tool asks for proof instead of calling it false.
+- **It never says "compliant".** Each review lists what was checked and what
+  wasn't.
+- **Failures are loud.** A quote that can't be found, or an AI step that
+  fails, marks the review incomplete. It never quietly passes.
+- **Reproducible.** Every model answer used by the tests, the samples, and the
+  evaluation is recorded. Identical requests replay offline, and the app
+  serves them as cached results.
+
+## Limitations and next steps
+
+- **A rule's "no issue" can hide the AI's correct catch on the same words.**
+  This caused the one blind-holdout miss. Next: block the AI only when the
+  rule answered the same question.
+- **Rules only verify facts they have a mapping for.** So some honest fixes
+  fall back to templates, and a few harmless sentences still get "proof
+  needed". Next: teach the rules more qualitative offer facts.
+- **The evaluation is small and synthetic** (36 ads, written by the same
+  agent that built the tool). Next: a real timing study with the compliance
+  team (`docs/timing/`), and real historical ads.
+- **Not covered:** visual prominence, triggering-term disclosures, fair
+  lending, state rules (see `docs/sources.md`).
+
+## How it was built
+
+In twelve reviewed pull requests, each with a goal, exit criteria, and a
+review before the next began:
+
+| PR | Stage |
+|---|---|
+| #1 | Skeleton, password gate, deployment |
+| #2 | Data models, offer catalog, policy list, sources |
+| #3 | Deterministic checks (value, scope, disclosure) |
+| #4 | AI reading: segmentation, claim extraction, quote verification |
+| #5 | Judgment tiers: AI open review with code-verified citations |
+| #6 | File ingestion: any common format, batch intake |
+| #7 | The review screen |
+| #8 | Verified rewrites |
+| #9 | Team workflow: queue, fast lane, decisions, audit log |
+| #10 | A simpler UI |
+| #11 | Evaluation dataset |
+| #12 | Single-prompt baseline and evaluation |
+
 ## Using the app
 
 Sign in with the shared password. The home page explains the tool in two
@@ -202,10 +313,9 @@ review as any ad.
    the template fixes, labeled as such.
 
 Drafts ("✨ Fix it for me") are on demand and never applied automatically. A
-submitter can **Use this version**; a reviewer can **Add to my message**. On the recorded
-samples, 7 of 7 drafts passed on the first try.
+submitter can **Use this version**; a reviewer can **Add to my message**.
 
-**The brief's demo** (I'm submitting an ad → Try a sample → "The brief's demo"; edit with ✏️ Edit):
+**The card demo** (I'm submitting an ad → Try a sample → "Card demo"; edit with ✏️ Edit):
 
 | Step | Change | Result |
 |---|---|---|
@@ -225,60 +335,43 @@ samples, 7 of 7 drafts passed on the first try.
   Roles are self-declared; production would use the company's single sign-on
   and a database.
 
-## Results
+## Project layout
 
-Measured on the labeled dataset in `data/eval/`: 36 synthetic ads, 12
-families × 3, in 9 formats. The tool and a **single-prompt baseline** (one
-Opus 5.5 call with the same ad, offer facts, and rules, and no checks) are
-scored the same way:
-- a result counts as a catch if it points at the labeled words with the
-  right kind (problem or question);
-- a problem raised on a true claim is a false alarm, and anything else
-  unlabeled also counts against.
-
-Full reports are in `data/eval/results/`, and
-`python -m clearpath.evaluate` reproduces them offline from the recordings.
-
-| | Tool | Single prompt |
-|---|---|---|
-| **Holdout, blind run** (12 ads, frozen configuration, run once) | 6/7 problems · 1/1 question · 0 false alarms | 7/7 · 1/1 · 0 |
-| Holdout, rerun after fixing the bug it found (not an unseen test) | 7/7 · 1/1 · 0 | 7/7 · 1/1 · 0 |
-| Development (24 ads) | 12/12 · 3/3 · 0 false alarms on true claims · 2 unlabeled questions (precision 88%) | 12/12 · 3/3 · **1 false alarm on a true claim** (precision 94%) |
-| Ads with nothing to find that arrived "ready to approve" (dev + holdout) | 14 of 16 | — |
-| Median wait / model cost per ad (dev) | 7.7 s / $0.039 | 3.2 s / $0.010 |
-| Suggested fixes that passed re-review (dev) | 8 of 10 (2 fell back to the template) | — |
-
-**What this says, plainly:**
-- **On catching problems, a single good prompt is a strong baseline.** With
-  the offer facts and rules in its prompt, it caught as much as the tool on
-  this small synthetic set.
-- **The tool's advantages are about trust and workflow, not raw recall:**
-  - every result is tied to the exact words, a rule, and an offer fact that
-    code checked;
-  - it never called a true claim a problem (the baseline did: "as low as
-    9.99%", which ClearPath policy allows);
-  - clean ads are routed to one-click approval;
-  - fixes are re-checked before anyone sees them;
-  - everything is logged.
-- **The blind holdout found a real bug.** "Prequalify with no credit check"
-  passed tier 1 because the "no" was ignored when comparing with a
-  non-numeric offer fact (`credit_check: soft`). The AI caught it, but its
-  catch was demoted because a rule had passed the same words (the
-  no-override rule), so the ad went to "ready to approve". The negation is
-  fixed and covered by regression tests. The general weakness remains: one
-  wrong "no issue" from a rule can hide a right answer from the AI. Narrowing
-  that rule (block only when the rule answered the *same* question) is the
-  first next step.
-- **Rewrites fall back when the honest fix needs a sentence the rules can't
-  verify** (e.g. "the fee is deducted from the amount you receive"). That
-  is safe by design, but it limits automation.
-- **Limits of the evidence:**
-  - 36 synthetic ads written by the same agent that built the tool;
-  - the user reviewed the 12 holdout labels; the 24 dev labels were not
-    reviewed by a person;
-  - model answers vary from run to run, and the reports replay one recorded
-    run;
-  - the reviewer-time study is Stage 9.
+| Path | What it holds |
+|---|---|
+| `streamlit_app.py` | Entry point: password gate, role picker, page navigation |
+| `app/` | One file per page (`check.py`, `mine.py`, `queue.py`, `audit.py`) plus shared drawing helpers (`common.py`). Pages only draw; the logic is in `clearpath/` |
+| `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit / approve, the append-only audit log and its CSV, queue statistics |
+| `clearpath/demo.py` | Seeds the shared queue with the sample ads at startup (from cached reviews, no cost) |
+| `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
+| `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
+| `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
+| `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
+| `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
+| `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
+| `clearpath/llm.py` | The only place the app calls Claude: per-step model config, structured output, error handling, recordings |
+| `clearpath/ingest.py` | Uploaded files → ad text: exact readers (txt, md, html, eml, docx, pptx, PDF, csv, xlsx) and transcription for images and scanned PDF pages; batch intake and size limits |
+| `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
+| `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
+| `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
+| `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 |
+| `clearpath/pipeline.py` | `review_document()` / `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
+| `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
+| `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
+| `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
+| `samples/` | `card-demo.yaml` (the card demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
+| `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
+| `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |
+| `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline |
+| `clearpath/dataset.py` | Loads the dataset and validates every label against its ad and the offer facts; fingerprints the holdout |
+| `docs/demo.md` | A 7-minute demo script that runs entirely on cached results |
+| `docs/timing/` | The reviewer timing study: protocol, by-hand packet, results sheet (`scripts/timing_study.py` scores it) |
+| `scripts/smoke_test.py` | Checks a running app the way a first-time visitor would (needs `pip install playwright`) |
+| `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
+| `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
+| `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |
+| `recordings/` | Recorded model responses: replayed by the tests (offline, free, deterministic) and served by the app as cached results for identical requests |
+| `tests/` | Pytest suite |
 
 ## Local setup
 
@@ -293,6 +386,8 @@ cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then edit values
 streamlit run streamlit_app.py
 pytest                                   # offline: model calls replay from recordings/
 CLEARPATH_RECORD=1 pytest tests/test_live.py   # record new model requests against the live API (needs ANTHROPIC_API_KEY)
+python -m clearpath.evaluate                   # replay the evaluation; rewrites data/eval/results/ identically
+python scripts/smoke_test.py <app URL>         # check a deployed app (pip install playwright)
 ```
 
 ## Configuration
@@ -304,7 +399,7 @@ go in version control.
 | Name | Purpose |
 |---|---|
 | `APP_PASSWORD` | Shared password that gates the whole app. If it's unset, the app stays locked. |
-| `ANTHROPIC_API_KEY` | Server-side key for the model steps: segmentation, extraction, open review (from Stage 3). |
+| `ANTHROPIC_API_KEY` | Server-side key for the model steps. Without it, only cached results (the samples) work. |
 
 ## Deploy (Streamlit Community Cloud)
 
@@ -312,5 +407,5 @@ go in version control.
    `main`, with main file `streamlit_app.py`.
 2. Under **Advanced settings**, choose Python **3.12** and paste the secrets
    above in TOML format.
-3. Deploy. Open the URL in a private window, check that the password prompt
-   appears, then sign in and confirm the deployment check.
+3. Deploy, then run `python scripts/smoke_test.py <app URL>`, which signs in
+   from a fresh browser and checks the main screens.

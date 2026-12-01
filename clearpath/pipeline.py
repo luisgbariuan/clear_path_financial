@@ -1,7 +1,7 @@
 """End-to-end review: text or asset in, review out.
 
-The steps stay independently callable (the brief asks for this so the UI and
-the evaluation share one path):
+The steps stay independently callable, so the UI and the evaluation share one
+path:
     ingest(files)          -> documents       (clearpath.ingest)
     segment(text)          -> sections        (clearpath.segment)
     extract(asset)         -> verified claims (clearpath.extract)

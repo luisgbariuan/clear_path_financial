@@ -57,7 +57,7 @@ def test_revision_request_honors_dismissals_and_confirmed_flags():
     assert scope.suggestion not in text
 
 
-def test_changes_between_revisions_follow_the_brief_sequence():
+def test_changes_between_revisions_follow_the_card_demo_sequence():
     r1 = _run(_asset(ORIGINAL), [PROMO_BT]).review
     edited = "Pay 0% intro APR on new purchases for 12 months."
     purchases = PROMO_BT | {"quote": edited.rstrip("."), "applies_to": ["purchases"], "scope_quote": "on new purchases"}
@@ -101,7 +101,7 @@ def test_coverage_when_the_offer_version_is_unknown():
     assert cov.offer is None and any("couldn't be determined" in line for line in cov.this_asset)
 
 
-def test_preset_loads_the_brief_demo_pre_sectioned():
+def test_preset_loads_the_card_demo_pre_sectioned():
     item = view.load_preset(SAMPLES / "card-demo.yaml")
     assert item.asset.sections[0].text == ORIGINAL and item.defaults.channel.value == "affiliate"
     assert item.status == "not reviewed" and item.doc is None
