@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.31,
+    "input_tokens": 3248,
+    "output_tokens": 254,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The consumer can find out what credit offers they may prequalify for.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See what you may qualify for",
+        "section_id": "s1",
+        "scope_quote": "may qualify"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "decision_time",
+        "description": "The consumer will see what they may qualify for within minutes.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "in minutes",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

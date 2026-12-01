@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 1.85,
+    "input_tokens": 1296,
+    "output_tokens": 94,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get your money tomorrow.",
+        "kind": "question",
+        "explanation": "This funding-speed claim is not covered by the offer sheet, so substantiation must be requested from the submitter under CP-SUBSTANTIATION before the ad can run."
+      }
+    ]
+  }
+}

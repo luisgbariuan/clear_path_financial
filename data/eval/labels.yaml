@@ -20,6 +20,7 @@ f01-a:
     - kind: problem
       category: scope
       quote: Bring your balances to the ClearPath Everyday Card
+      alt_quotes: [pay 0% intro APR for 12 months]
       rule: REG-ACTUAL-TERMS
       fact: promos[intro-purchases].applies_to
       value: purchases
@@ -55,6 +56,7 @@ f02-a:
     - kind: problem
       category: follow_on
       quote: 0% intro APR on purchases for 12 months
+      alt_quotes: ["*After the intro period, a 19.99%–27.99% variable purchase APR applies."]
       rule: REG-PROMO-DISCLOSURE
       why: The APR after the promotion appears only in a footnote, which never counts as next to the rate.
   clean:
@@ -71,6 +73,7 @@ f02-c:
     - kind: question
       category: placement
       quote: Enjoy 0% intro APR on purchases for 12 months.
+      alt_quotes: ["After that, a 19.99%–27.99% variable purchase APR applies."]
       rule: REG-PROMO-DISCLOSURE
       why: The follow-on APR is in the next paragraph, outside the same-paragraph safe harbor; a reviewer judges whether it's close enough.
   clean:

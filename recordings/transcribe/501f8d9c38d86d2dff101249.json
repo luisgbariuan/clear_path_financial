@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 2.4,
+    "input_tokens": 2111,
+    "output_tokens": 72,
+    "cached": false
+  },
+  "output": {
+    "text": "0% intro APR on purchases for\n12 months. After that, a\n19.99%\u201327.99% variable\npurchase APR applies.\n\nNo annual fee.",
+    "visual_notes": []
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 4.93,
+    "input_tokens": 1295,
+    "output_tokens": 348,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "You're pre-approved!",
+        "kind": "problem",
+        "explanation": "The product only reaches prequalification and is not a firm offer, so \"pre-approved\" language overstates the consumer's status and is prohibited (REG-MORTGAGE-APPROVAL, CP-APPROVAL-LANGUAGE)."
+      },
+      {
+        "quote": "Your home loan is pre-approved.",
+        "kind": "problem",
+        "explanation": "This misstates approval status: prequalification is an estimate based on self-reported information and a soft credit check, not an approval or commitment to lend (REG-MORTGAGE-APPROVAL, CP-APPROVAL-LANGUAGE, REG-DECEPTION)."
+      },
+      {
+        "quote": "Lock in your new home today.",
+        "kind": "problem",
+        "explanation": "This implies the consumer can secure the loan or lock a rate now, but prequalification does not establish a locked rate and still requires full underwriting, appraisal, title review, and a hard credit inquiry (REG-DECEPTION)."
+      }
+    ]
+  }
+}

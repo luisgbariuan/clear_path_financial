@@ -139,14 +139,16 @@ class Comparison:
     detail: str
 
 
-def compare(stated: Value, offer: Range) -> Comparison:
+def compare(stated: Value, offer: Range, single_value_ok: bool = False) -> Comparison:
     """Compare a stated number with an offer range, respecting units and qualifiers.
 
     range      -> both ends must match
     as_low_as  -> must not go below the offer's floor (understating is fine)
     up_to      -> must not exceed the offer's ceiling
     exact      -> the offer must be that single value (a single rate against a
-                  range implies everyone gets it)
+                  range implies everyone gets it), unless `single_value_ok`:
+                  then any value inside the range is fine ("borrow $25,000"
+                  is an example amount, not a promise)
     """
     unit = stated.unit or offer.unit
     if unit != offer.unit:
@@ -169,6 +171,8 @@ def compare(stated: Value, offer: Range) -> Comparison:
         ceiling = hi if hi is not None else lo
         return Comparison(ceiling <= offer.max, f"highest available is {s.fmt_value(offer.max, offer.max, offer.unit)}")
     one = lo if lo is not None else hi
+    if single_value_ok:
+        return Comparison(offer.min <= one <= offer.max, f"offer range is {want}")
     if offer.min != offer.max:
         return Comparison(False, f"the offer is a range ({want}); a single value implies everyone gets it")
     return Comparison(one == offer.min, f"offer is {want}")
@@ -220,7 +224,9 @@ def check_value(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResul
     ref = f"{ctx.offer.label} · {mapping.field}"
 
     if mapping.expect is not None:  # a non-numeric fact, e.g. balance_transfers_allowed
-        ok = fact == mapping.expect
+        # `expect` makes the claim true as stated without "no"; a negated claim
+        # ("no credit check") is true only when the fact is NOT that value.
+        ok = (fact == mapping.expect) != claim.negated
         return [_result(
             rule, CheckType.VALUE, "fact", Outcome.NO_ISSUE if ok else Outcome.FINDING,
             "The offer supports this claim." if ok else f"The offer does not support this claim ({mapping.field} is {fact}).",
@@ -232,7 +238,7 @@ def check_value(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResul
     if claim.value is None or offer_range is None:
         return [_result(rule, CheckType.VALUE, "value", Outcome.NO_ISSUE,
                         "The ad states no specific value to compare.", claim, offer_ref=ref)]
-    cmp = compare(claim.value, offer_range)
+    cmp = compare(claim.value, offer_range, single_value_ok=mapping.single_value_ok)
     expected = s.fmt_range(offer_range)
     if cmp.ok is None:
         return [_result(

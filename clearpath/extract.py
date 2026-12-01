@@ -38,7 +38,11 @@ reasonable consumer would take away, even if it is wrong.
   transfers elsewhere does not attach them to a rate.
 - A rate that applies after a promotion ends is its own ongoing_apr claim.
 - Unknown values stay null. Never guess a number that isn't in the ad.
-- Use claim_type=other with a specific description for promises that fit no other type."""
+- Use claim_type=other with a specific description for promises that fit no other type.
+- Skip what promises nothing that could be true or false: calls to action ("Apply now", "Check your
+  rate online"), product names, and general slogans ("plainly priced", "a card that keeps things
+  simple"). A claim is about rates, fees, amounts, terms, timing, approval, credit checks, rewards, or
+  another concrete feature."""
 
 REPAIR_SYSTEM = """You copy text exactly. Return the shortest span of the given section, copied
 character for character, that carries the described claim. If no span carries it, return an

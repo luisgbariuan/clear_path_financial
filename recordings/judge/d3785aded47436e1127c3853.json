@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.11,
+    "input_tokens": 2358,
+    "output_tokens": 154,
+    "cached": false
+  },
+  "output": {
+    "issues": []
+  }
+}

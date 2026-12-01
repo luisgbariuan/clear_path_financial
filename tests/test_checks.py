@@ -178,3 +178,31 @@ def test_approval_scope_rules_need_a_scope_spec():
     rule["scope"] = None
     with pytest.raises(ValidationError, match="need a scope spec"):
         PolicyRule.model_validate(rule)
+
+
+def test_a_single_amount_inside_the_range_is_an_example_not_a_promise():
+    from clearpath.models import Value, UsdRange
+    offer = UsdRange(min=2000, max=40000, unit="usd")
+    assert compare(Value(min=25000, max=25000, unit="usd"), offer, single_value_ok=True).ok
+    assert not compare(Value(min=50000, max=50000, unit="usd"), offer, single_value_ok=True).ok
+    assert not compare(Value(min=25000, max=25000, unit="usd"), offer).ok  # rates keep the strict reading
+
+
+@pytest.mark.parametrize(("offer_id", "claim", "outcome"), [
+    # found on the holdout: "Prequalify with no credit check." passed because the "no" was ignored
+    ("MORTGAGE-PREQUAL", {"claim_type": "credit_check", "negated": True, "quote": "no credit check"}, "finding"),
+    ("MORTGAGE-PREQUAL", {"claim_type": "credit_check", "quote": "a soft credit check"}, "no_issue"),
+    ("LOAN-PERSONAL", {"claim_type": "fee", "fee_kind": "prepayment", "negated": True,
+                       "quote": "no prepayment penalty"}, "no_issue"),
+    ("LOAN-PERSONAL", {"claim_type": "fee", "fee_kind": "prepayment", "quote": "a prepayment penalty"}, "finding"),
+    ("CARD-MAIN", {"claim_type": "benefit", "applies_to": ["balance_transfers"], "negated": True,
+                   "quote": "no balance transfers"}, "finding"),
+])
+def test_negated_claims_against_non_numeric_facts(offer_id, claim, outcome):
+    from datetime import date
+    from clearpath.models import Asset, Claim
+    asset = Asset(asset_id="a", title="t", channel="landing_page", completeness="complete", offer_id=offer_id,
+                  campaign_date=date(2026, 12, 1), sections=[{"id": "p1", "role": "body", "text": claim["quote"]}])
+    c = Claim(claim_id="c1", description="d", section_id="p1", **claim)
+    results = [r for r in review(asset, [c], load_reference_data()).results if r.aspect == "fact"]
+    assert [r.outcome.value for r in results] == [outcome]

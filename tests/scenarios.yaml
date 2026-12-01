@@ -94,9 +94,10 @@ scenarios:
       - [REG-ACTUAL-TERMS, scope, c1]
       - [CP-SUBSTANTIATION, fact, c2]   # offer allows ordinary balance transfers
     # Live only: the open review judges that placing this sentence between the
-    # promo and "After that" implies transfers get 0% too, citing the promo's
-    # purchases-only scope. A net-impression call no tier 1 rule makes.
-    tier2: ["You can also transfer a balance"]
+    # promo and "After that" implies transfers get 0% too. Extraction now reads
+    # the sentence as "transfers are available" (true), so a rule passes those
+    # words and the AI's point is shown only as a possible issue: the
+    # no-override trade-off the Stage 8 evaluation counts.
 
   - name: original headline as an excerpt
     completeness: excerpt
@@ -281,7 +282,7 @@ scenarios:
       - [p1, body, "No closing costs. See what you may qualify for with no impact to your credit score."]
     claims:
       - {claim_type: fee, fee_kind: any, description: No closing costs, value: {min: 0, max: 0, unit: usd}, quote: No closing costs., section_id: p1}
-      - {claim_type: credit_check, negated: true, description: Soft credit check only, quote: no impact to your credit score, section_id: p1}
+      - {claim_type: credit_check, description: Only a soft credit check (no impact to the credit score), quote: no impact to your credit score, section_id: p1}
     expect:
       - [CP-SUBSTANTIATION, substantiation, c1, needs_evidence, substantiation]
     expect_no_issue:

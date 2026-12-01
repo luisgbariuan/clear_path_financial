@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 2.17,
+    "input_tokens": 1303,
+    "output_tokens": 99,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Zero fees.",
+        "kind": "problem",
+        "explanation": "The offer sheet carries a 1%\u20136% origination fee deducted from loan proceeds, so claiming zero fees contradicts the offer facts and misleads consumers about the cost of the loan."
+      }
+    ]
+  }
+}

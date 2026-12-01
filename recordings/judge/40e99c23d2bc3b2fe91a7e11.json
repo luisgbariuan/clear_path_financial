@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.62,
+    "input_tokens": 2014,
+    "output_tokens": 640,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get the full $25,000 deposited in your account.",
+        "section_id": "s1",
+        "problem": "Consumers would expect to receive the entire $25,000 they borrow. The offer deducts a 1%\u20136% origination fee from the proceeds, so the deposit would be $250\u2013$1,500 less.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          },
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION",
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Need $25,000? Apply for a ClearPath Personal Loan. An origination fee of 1%\u20136% is deducted from your loan proceeds."
+      }
+    ]
+  }
+}

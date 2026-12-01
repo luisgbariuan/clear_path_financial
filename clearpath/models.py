@@ -568,8 +568,9 @@ class Claim(Model):
     claim_id: str = Field(description="c1, c2, ... in reading order.")
     claim_type: ClaimType = Field(
         description="What kind of promise this is. approval_status = the ad says the consumer "
-        'ALREADY HAS a status ("you\'re pre-approved", "your mortgage is approved"); '
-        'approval_odds = how likely or possible approval is ("get approved", "90% odds"; '
+        'ALREADY HAS a status ("you\'re pre-approved", "your mortgage is approved"). Promising money '
+        'or a decision ("get funded", "get your loan") is not a status: that is funding_time or '
+        'decision_time. approval_odds = how likely or possible approval is ("get approved", "90% odds"; '
         '"guaranteed approval" = value 100 percent). decision_time = how fast a rate check or '
         "decision happens; funding_time = how fast money arrives. Use other when nothing fits."
     )
@@ -603,8 +604,9 @@ class Claim(Model):
     )
     negated: bool = Field(
         default=False,
-        description='True only when the ad DENIES the promise, e.g. "not a commitment to lend", '
-        '"won\'t affect your credit score". Not for "no X fee" (use value 0).',
+        description='True only when the ad DENIES the thing exists or happens, e.g. "no credit check", '
+        '"not a commitment to lend". Not for "no X fee" (use value 0). "Won\'t affect your credit score" '
+        'or "only a soft check" describes a soft credit check: negated false.',
     )
     implied: bool = Field(
         default=False, description="True if communicated by net impression rather than stated literally."
@@ -653,6 +655,9 @@ class FieldMapping(Model):
     field: str  # attribute name on the product's terms
     unit: Unit | None = None  # unit of a plain-number field (ranges carry their own)
     expect: bool | str | None = None
+    # A single value inside the range is fine: "borrow $25,000" is an example
+    # amount. (For rates it isn't: one APR against a range implies everyone gets it.)
+    single_value_ok: bool = False
 
 
 class ClaimFieldMap(Model):

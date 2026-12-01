@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 1.34,
+    "input_tokens": 2111,
+    "output_tokens": 35,
+    "cached": false
+  },
+  "output": {
+    "text": "Guaranteed approval on your\nnext home loan.",
+    "visual_notes": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 4.33,
+    "input_tokens": 2036,
+    "output_tokens": 417,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Every dollar you borrow goes straight to",
+        "section_id": "s2",
+        "problem": "Consumers would understand that they receive the full loan amount. In fact, an origination fee of 1% to 6% is deducted from the proceeds, so they receive less than they borrow.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          },
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "An origination fee of 1% to 6% of the loan amount is deducted from your loan proceeds."
+      }
+    ]
+  }
+}

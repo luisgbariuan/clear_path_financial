@@ -4,7 +4,9 @@
 #   applies_to:     only for claims about this transaction type
 #   default_scope:  use this row when the claim doesn't say what it applies to
 #   unit:           unit of a plain-number field (ranges carry their own unit)
-#   expect:         for non-numeric facts, the value that supports the claim
+#   expect:         for non-numeric facts, the value that makes the claim true as stated without "no"
+#                   ("no credit check" is negated, so it's true only if the fact is NOT that value)
+#   single_value_ok: a single value inside the range is an example, not a promise (amounts, terms)
 # Claims with no matching row have no catalog fact -> "needs evidence".
 # Promotional APRs are matched against the offer's promos list in code.
 
@@ -23,9 +25,9 @@ mappings:
   - {product: personal_loan, claim_type: ongoing_apr, field: apr}
   - {product: personal_loan, claim_type: fee, fee_kind: application, field: application_fee_usd, unit: usd}
   - {product: personal_loan, claim_type: fee, fee_kind: origination, field: origination_fee_pct}
-  - {product: personal_loan, claim_type: fee, fee_kind: prepayment, field: prepayment_penalty, expect: false}
-  - {product: personal_loan, claim_type: loan_amount, field: amount_usd}
-  - {product: personal_loan, claim_type: loan_term, field: term_months}
+  - {product: personal_loan, claim_type: fee, fee_kind: prepayment, field: prepayment_penalty, expect: true}
+  - {product: personal_loan, claim_type: loan_amount, field: amount_usd, single_value_ok: true}
+  - {product: personal_loan, claim_type: loan_term, field: term_months, single_value_ok: true}
   - {product: personal_loan, claim_type: funding_time, field: funding_time}
 
   # Mortgage prequalification

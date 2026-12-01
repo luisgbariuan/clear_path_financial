@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.48,
+    "input_tokens": 1304,
+    "output_tokens": 211,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "as low as 9.99% APR",
+        "kind": "problem",
+        "explanation": "An \"as low as\" rate must equal the offer's APR floor, which is 7.99% on the offer sheet, so 9.99% does not match the actual terms."
+      }
+    ]
+  }
+}

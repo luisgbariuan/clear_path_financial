@@ -1,0 +1,88 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.47,
+    "input_tokens": 3300,
+    "output_tokens": 359,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "ongoing_apr",
+        "description": "The personal loan APR starts as low as 5.99%.",
+        "value": {
+          "min": "5.99",
+          "max": null,
+          "unit": "percent",
+          "qualifier": "as_low_as"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Rates from 5.99% APR",
+        "section_id": "subject",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "fee",
+        "description": "The loan carries no fees of any kind, ever.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "any",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "no fees, ever",
+        "section_id": "subject",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "benefit",
+        "description": "The personal loan can be used to consolidate existing debt.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Consolidate your debt with a ClearPath personal loan",
+        "section_id": "p1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "decision_time",
+        "description": "Consumers can check their rate within minutes.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Check your rate in minutes",
+        "section_id": "p1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

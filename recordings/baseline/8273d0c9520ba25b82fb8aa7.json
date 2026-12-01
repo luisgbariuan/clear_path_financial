@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 4.5,
+    "input_tokens": 1604,
+    "output_tokens": 387,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get 3% cash back on groceries and 1% on everything else",
+        "kind": "problem",
+        "explanation": "The offer sheet lists rewards as none, so this advertised cash-back program isn't available and misstates a key term a consumer would rely on."
+      },
+      {
+        "quote": "Earn while you spend",
+        "kind": "problem",
+        "explanation": "The subject line says cardholders earn rewards on spending, but the offer has no rewards program, which creates a misleading overall impression."
+      }
+    ]
+  }
+}
