@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.76,
+    "input_tokens": 3205,
+    "output_tokens": 369,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Cash advance APR: 24.99%.",
+        "section_id": "s13",
+        "problem": "A consumer would expect cash advances to be charged 24.99%, but the offer's cash advance APR is 29.99%. The ad understates the cost of cash advances.",
+        "offer_facts": [
+          {
+            "path": "cash_advance_apr.min",
+            "value": "29.99"
+          },
+          {
+            "path": "cash_advance_apr.max",
+            "value": "29.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Cash advance APR: 29.99%."
+      }
+    ]
+  }
+}

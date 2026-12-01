@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 12.28,
+    "input_tokens": 2647,
+    "output_tokens": 965,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% APR for 15",
+        "section_id": "s3",
+        "problem": "Consumers would expect 15 months of 0% APR on purchases. The offer provides only 12 months, so the advertised term is not available.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].duration_months",
+            "value": "12"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "0% intro APR for 12 months on purchases"
+      },
+      {
+        "quote": "0% APR",
+        "section_id": "s3",
+        "problem": "The promotional rate is not labeled \"intro\" or \"introductory\". Nearby text also does not say when the promotion ends or which APR applies afterward, so consumers may think 0% is the card's ongoing rate. The footnote does not satisfy this requirement.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR for 12 months on purchases made in the first 12 months after account opening; after that, a variable APR of 19.99% to 27.99% applies."
+      },
+      {
+        "quote": "Apply in minutes.",
+        "section_id": "s4",
+        "problem": "This is a speed claim about the application process, and the offer catalog has no matching fact to support it. Substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

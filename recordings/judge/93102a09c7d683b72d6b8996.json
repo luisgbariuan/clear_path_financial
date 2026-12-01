@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.16,
+    "input_tokens": 2078,
+    "output_tokens": 751,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Guaranteed approval",
+        "section_id": "s1",
+        "problem": "Consumers would believe they are certain to be approved for a home loan. This product only reaches prequalification, gives an estimate, and is not an approval or a firm offer; approval depends on full underwriting, including a hard credit inquiry, verification, appraisal, and title review.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          },
+          {
+            "path": "stage_reached",
+            "value": "prequalification"
+          },
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          },
+          {
+            "path": "requires_underwriting",
+            "value": "Verification of income and employment; Verification of assets; Property appraisal; Title review; Full credit review with a hard credit inquiry"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE",
+          "REG-MORTGAGE-APPROVAL"
+        ],
+        "suggestion": "Prequalify for your next home loan with a soft credit check and see an estimated loan amount and rate range. Prequalification is not a loan offer, approval, or commitment to lend; approval requires full underwriting."
+      }
+    ]
+  }
+}

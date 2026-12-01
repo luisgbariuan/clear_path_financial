@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.84,
+    "input_tokens": 2843,
+    "output_tokens": 213,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Subject: See if you may qualify for the ClearPath Everyday Card"
+      },
+      {
+        "section_id": "s2",
+        "text": "Learn about the card inside. View this email in your browser at clearpath.example/view."
+      },
+      {
+        "section_id": "s5",
+        "text": "Apply for the ClearPath Everyday Card"
+      },
+      {
+        "section_id": "s9",
+        "text": "Apply at clearpath.example/apply."
+      }
+    ],
+    "summary": "Replaced pre-approval and 'your offer' language in the subject, preheader, headline, and CTA with prequalification/apply wording, because this is not a firm offer of credit."
+  }
+}

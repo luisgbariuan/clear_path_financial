@@ -1,8 +1,10 @@
 """Render every ad in data/eval/ads.yaml in its delivery format (run once; outputs are committed).
 
-    python data/eval/make_dataset.py
+    python data/eval/make_dataset.py          the main set
+    python data/eval/make_dataset.py hard     the hard set (data/eval/hard/files/)
 
-Writes data/eval/files/ (and refreshes nothing else). Spreadsheet-row ads go
+Writes data/eval/files/ (and refreshes nothing else). Re-rendering the images and PDFs of the
+main set changes their bytes, so their recorded transcriptions would have to be made again. Spreadsheet-row ads go
 into one sheet per split, with the ad's metadata as columns. Images use Arial
 when available so symbols like the en dash render; everything is synthetic.
 """
@@ -17,7 +19,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from clearpath.dataset import EVAL_DIR, EvalAd, load  # noqa: E402
+from clearpath.dataset import EVAL_DIR, HARD_DIR, EvalAd, load  # noqa: E402
 
 OUT = EVAL_DIR / "files"
 
@@ -134,7 +136,14 @@ WRITERS = {"txt": write_txt, "html": write_html, "docx": write_docx, "pptx": wri
            "pdf-scanned": write_scanned_pdf, "png": write_png, "eml": write_eml}
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:] == ["hard"]:
+    # python data/eval/make_dataset.py hard   -> only the hard set (text and web pages)
+    data = load(HARD_DIR)
+    (HARD_DIR / "files").mkdir(exist_ok=True)
+    for ad in data.ads:
+        WRITERS[ad.format](ad, HARD_DIR / "files" / data.file_for(ad))
+    print(f"{len(list((HARD_DIR / 'files').iterdir()))} files in {HARD_DIR / 'files'}")
+elif __name__ == "__main__":
     data = load()
     OUT.mkdir(exist_ok=True)
     rows: dict[str, list[EvalAd]] = {}

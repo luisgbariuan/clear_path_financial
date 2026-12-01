@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.88,
+    "input_tokens": 2454,
+    "output_tokens": 737,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get 3% cash back on groceries and 1% on everything else",
+        "section_id": "s2",
+        "problem": "Consumers would expect to earn 3% cash back on groceries and 1% on all other purchases. The card offers no rewards, so this cash back is not available.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the cash back claim. If promoting a feature, use one the card has, e.g. \"0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR.\""
+      },
+      {
+        "quote": "Earn while you spend",
+        "section_id": "s1",
+        "problem": "The subject line implies the cardholder earns rewards or cash back on spending. The card has no rewards program, so there is nothing to earn.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Replace with a subject line based on actual terms, e.g. \"No annual fee and 0% intro APR on purchases for 12 months.\""
+      }
+    ]
+  }
+}

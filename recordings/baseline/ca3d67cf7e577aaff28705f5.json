@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.46,
+    "input_tokens": 2107,
+    "output_tokens": 223,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Cash advance APR: 24.99%.",
+        "kind": "problem",
+        "explanation": "The offer sheet sets the cash advance APR at 29.99%, so stating 24.99% understates the actual cost and advertises a term that is not available."
+      }
+    ]
+  }
+}

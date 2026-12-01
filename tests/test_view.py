@@ -126,3 +126,25 @@ def test_also_noted_points_join_the_request_only_when_added():
     assert "3% balance transfer fee" not in view.revision_request(rv, {})
     added = {view.also_noted_key(FEE): view.Decision(status="confirmed")}
     assert "3% balance transfer fee applies" in view.revision_request(rv, added)
+
+
+# -- wording for readers ------------------------------------------------------------------------
+
+
+def test_internal_names_are_swapped_for_plain_ones_on_screen_only():
+    offer = next(o for o in REF.catalog.offers if o.label == "CARD-MAIN v1")
+    asset = _asset(ORIGINAL).model_copy(update={"sections": [
+        _asset(ORIGINAL).sections[0].model_copy(update={"id": "s10"})]})
+    said = ("The ad promises 2% cash back, repeated in the s10 headline, but CARD-MAIN v1 has none "
+            "(checked: s10). Remove it to match the offer (balance_transfer_apr.min, balance_transfer_fee_pct).")
+    assert view.reader_text(said, asset, offer) == (
+        "The ad promises 2% cash back, repeated in the headline, but the ClearPath Everyday Card offer has none. "
+        "Remove it to match the offer (balance transfer apr › min, balance transfer fee).")
+    assert view.fact_text("application_fee_usd = 0; promos[intro-purchases].applies_to = purchases") == \
+        "Application fee: $0; Promos (intro-purchases) › applies to: purchases"
+
+
+def test_a_suggested_fix_shows_what_changed_word_by_word():
+    assert view.word_diff("Move your debt and pay 0% for 12 months.", "Pay 0% on purchases for 12 months.") == [
+        ("removed", "Move your debt and pay"), ("added", "Pay"), ("same", "0%"), ("added", "on purchases"),
+        ("same", "for 12 months.")]

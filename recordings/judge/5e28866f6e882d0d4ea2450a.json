@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 12.07,
+    "input_tokens": 2386,
+    "output_tokens": 890,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% intro APR for 12 months.",
+        "section_id": "s1",
+        "problem": "The headline gives the 0% intro rate and its 12-month length but never says what APR applies once the promotion ends. Consumers aren't told that a variable APR of 19.99% to 27.99% follows.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months from account opening; after that, a variable APR of 19.99%\u201327.99%. Apply today!"
+      },
+      {
+        "quote": "0% intro APR",
+        "section_id": "s1",
+        "problem": "The unqualified \"0% intro APR\" suggests the promotional rate covers all balances, including balance transfers. In fact it applies only to purchases made in the first 12 months, and balance transfers carry a 19.99%\u201327.99% APR plus a 3% fee.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "promos[intro-purchases].eligibility",
+            "value": "Purchases made in the first 12 months after account opening"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "0% intro APR on purchases made in the first 12 months after account opening."
+      }
+    ]
+  }
+}

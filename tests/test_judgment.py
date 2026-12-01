@@ -208,3 +208,22 @@ def test_ai_cant_override_a_rule_that_found_no_issue():
     assert not _tier2(run) and not run.review.by_outcome(Outcome.FINDING)
     [flag] = run.review.advisory
     assert "found no issue" in flag.unverified[0]
+    assert flag.demoted
+
+
+def test_a_rule_that_passed_a_different_fact_does_not_silence_the_ai():
+    """"Get the full $25,000" names an amount the loan offers, so the amount check passes. The AI's point
+    is about another fact (the fee comes out of the proceeds), which that check never looked at, so its
+    finding stands. Before, any rule pass on the same words demoted it: the cause of the holdout miss."""
+    loan = CASH_BACK.model_copy(update={"offer_id": "LOAN-PERSONAL", "sections": [
+        CASH_BACK.sections[0].model_copy(update={"text": "Get the full $25,000 deposited in your account."})]})
+    claims = {"claims": [{"claim_id": "c1", "claim_type": "loan_amount", "description": "a $25,000 loan",
+                          "quote": "Get the full $25,000 deposited in your account", "section_id": "h",
+                          "value": {"min": 25000, "max": 25000, "unit": "usd"}}]}
+    run = _run(_issue(quote="Get the full $25,000 deposited in your account.", rules=("REG-ACTUAL-TERMS",),
+                      facts=(("origination_fee_pct.min", "1"), ("origination_fee_deducted_from_proceeds", "true")),
+                      suggestion=None), asset=loan, claims=claims)
+    [finding] = _tier2(run)
+    assert finding.outcome is Outcome.FINDING and not run.review.advisory
+    amount = next(r for r in run.review.results if r.tier == 1)
+    assert amount.outcome is Outcome.NO_ISSUE and amount.compared == ["amount_usd"]

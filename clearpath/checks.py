@@ -25,6 +25,7 @@ import yaml
 
 from clearpath import suggestions as s
 from clearpath.catalog import DATA_DIR, NeedsInfo, load_catalog, load_policies, resolve_offer
+from clearpath.locate import figure_spans
 from clearpath.models import (
     Asset,
     CheckResult,
@@ -222,38 +223,88 @@ def check_value(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResul
             suggestion=f'Provide evidence that supports "{claim.quote}", or remove the claim.',
         )]
     ref = f"{ctx.offer.label} · {mapping.field}"
+    compared = [mapping.field]
 
     if mapping.expect is not None:  # a non-numeric fact, e.g. balance_transfers_allowed
         # `expect` makes the claim true as stated without "no"; a negated claim
-        # ("no credit check") is true only when the fact is NOT that value.
-        ok = (fact == mapping.expect) != claim.negated
+        # ("no credit check") is true only when the fact is NOT that value. A fee
+        # stated as zero ("no prepayment penalty" arrives as a $0 fee) denies it too.
+        ok = (fact == mapping.expect) != (claim.negated or _says_zero(claim))
         return [_result(
             rule, CheckType.VALUE, "fact", Outcome.NO_ISSUE if ok else Outcome.FINDING,
             "The offer supports this claim." if ok else f"The offer does not support this claim ({mapping.field} is {fact}).",
-            claim, offer_ref=ref, expected=f"{mapping.field} = {fact}",
+            claim, offer_ref=ref, expected=f"{mapping.field} = {fact}", compared=compared,
             suggestion=None if ok else f'Remove or correct "{claim.quote}": the offer has {mapping.field} = {fact}.',
         )]
 
     offer_range = _as_range(fact, mapping.unit)
     if claim.value is None or offer_range is None:
         return [_result(rule, CheckType.VALUE, "value", Outcome.NO_ISSUE,
-                        "The ad states no specific value to compare.", claim, offer_ref=ref)]
+                        "The ad states no specific value to compare.", claim, offer_ref=ref, compared=compared)]
     cmp = compare(claim.value, offer_range, single_value_ok=mapping.single_value_ok)
     expected = s.fmt_range(offer_range)
     if cmp.ok is None:
         return [_result(
             rule, CheckType.VALUE, "value", Outcome.NEEDS_EVIDENCE, f"Can't compare: {cmp.detail}.",
-            claim, request_type=RequestType.CLARIFICATION, offer_ref=ref, expected=expected,
+            claim, request_type=RequestType.CLARIFICATION, offer_ref=ref, expected=expected, compared=compared,
             suggestion=f'Clarify what "{claim.quote}" refers to; the offer states {expected}.',
         )]
     if cmp.ok:
-        return [_result(rule, CheckType.VALUE, "value", Outcome.NO_ISSUE,
-                        f"Matches the offer ({cmp.detail}).", claim, offer_ref=ref, expected=expected)]
-    return [_result(
+        return [_result(rule, CheckType.VALUE, "value", Outcome.NO_ISSUE, f"Matches the offer ({cmp.detail}).",
+                        claim, offer_ref=ref, expected=expected, compared=compared)]
+    finding = _result(
         rule, CheckType.VALUE, "value", Outcome.FINDING,
         f"The stated value doesn't match the offer: {cmp.detail}.", claim, offer_ref=ref, expected=expected,
-        suggestion=f'Change "{claim.quote}" to match the offer: {expected}.',
-    )]
+        compared=compared, suggestion=f'Change "{claim.quote}" to match the offer: {expected}.',
+    )
+    return [finding, *_stated_again(ctx, claim, offer_range, finding)]
+
+
+def _wrong_numbers(stated: Value, offer: Range) -> list[Decimal]:
+    """The numbers in a failed claim that are themselves wrong ("6.49%–29.99%" against 7.99%–29.99%: only 6.49)."""
+    lo, hi = stated.min, stated.max
+    if stated.qualifier is Qualifier.RANGE or (lo is not None and hi is not None and lo != hi):
+        return [n for n, right in ((lo, offer.min), (hi, offer.max)) if n is not None and n != right]
+    return [n for n in (lo if lo is not None else hi,) if n is not None]
+
+
+_UNIT_WORDS = {Unit.PERCENT: ("%", "percent"), Unit.USD: ("$",), Unit.MONTHS: ("month", "mo"),
+               Unit.HOURS: ("hour", "hr"), Unit.DAYS: ("day",), Unit.BUSINESS_DAYS: ("business day",)}
+
+
+def _stated_again(ctx: Context, claim: Claim, offer: Range, finding: CheckResult) -> list[CheckResult]:
+    """The same wrong figure, wherever else the ad states it.
+
+    The model returns "one claim per distinct promise", so a wrong rate in the subject line
+    and again in the body can come back as one claim. Code finds the other places: a figure
+    with the same wrong number and unit that no claim quotes gets the same finding.
+    """
+    wrong = set(_wrong_numbers(claim.value, offer))
+    unit_words = _UNIT_WORDS.get(claim.value.unit or offer.unit, ())
+    quoted: dict[str, list[tuple[int, int]]] = {}
+    for c in ctx.claims:
+        section = ctx.asset.section(c.section_id)
+        start = section.text.find(c.quote) if section else -1
+        if start >= 0:
+            quoted.setdefault(c.section_id, []).append((start, start + len(c.quote)))
+    repeats = []
+    for section in ctx.asset.sections:
+        for start, end, words, values in figure_spans(section.text):
+            if any(a < end and start < b for a, b in quoted.get(section.id, [])):
+                continue  # a claim already quotes these words
+            if not any(w in words.lower() for w in unit_words) or not wrong & {Decimal(v) for v in values}:
+                continue
+            phrase = _phrase_around(section.text, words)
+            repeats.append(finding.model_copy(update={
+                "quote": phrase, "section_id": section.id,
+                "message": f"{finding.message} The same figure is stated again here.",
+                "suggestion": f'Change "{phrase}" to match the offer: {finding.expected}.'}))
+    return repeats
+
+
+def _says_zero(claim: Claim) -> bool:
+    v = claim.value
+    return v is not None and 0 in (v.min, v.max) and all(n in (None, 0) for n in (v.min, v.max))
 
 
 def _promos(offer: Offer) -> list[Promo]:
@@ -291,18 +342,19 @@ def _promo_rate(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult:
         )
     promo = matching[0]
     ref = f"{ctx.offer.label} · promos[{promo.promo_id}]"
+    compared = [f"promos[{promo.promo_id}].apr", f"promos[{promo.promo_id}].duration_months"]
     if claim.duration is not None:
         months = Range(min=promo.duration_months, max=promo.duration_months, unit=Unit.MONTHS)
         if compare(claim.duration, months).ok is False:
             return _result(
                 rule, CheckType.VALUE, "rate", Outcome.FINDING,
                 f"The promotion lasts {promo.duration_months} months, not what the ad states.", claim,
-                offer_ref=f"{ref}.duration_months", expected=_describe_promo(promo),
+                offer_ref=f"{ref}.duration_months", expected=_describe_promo(promo), compared=compared,
                 suggestion=f'Change the promotional period in "{claim.quote}" to {promo.duration_months} months.',
             )
     return _result(rule, CheckType.VALUE, "rate", Outcome.NO_ISSUE,
                    "The rate and period match an approved promotion.", claim, offer_ref=ref,
-                   expected=_describe_promo(promo))
+                   expected=_describe_promo(promo), compared=compared)
 
 
 def _positive(fact: object) -> bool:
@@ -324,7 +376,7 @@ def _no_fees(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult:
     charged = [f for f in fields if _positive(getattr(terms, f))]
     if not charged:
         return _result(rule, CheckType.VALUE, "fees", Outcome.NO_ISSUE,
-                       "The offer charges none of the listed fees.", claim,
+                       "The offer charges none of the listed fees.", claim, compared=list(fields),
                        offer_ref=f"{ctx.offer.label} · {', '.join(fields)}")
     charged_text = "; ".join(_fee_text(terms, f) for f in charged)
     free = [f for f in fields if f not in charged]
@@ -360,7 +412,7 @@ def check_scope(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResul
     if claim.claim_type is ClaimType.PROMO_APR:
         return [_promo_scope(ctx, claim, rule)]
     if claim.claim_type in (ClaimType.APPROVAL_STATUS, ClaimType.APPROVAL_ODDS) and rule.scope:
-        return [_approval_scope(ctx, claim, rule)]
+        return [_approval_scope(ctx, claim, rule).model_copy(update={"compared": ["firm_offer", "stage_reached"]})]
     return []  # nothing scope-related to check for this claim type
 
 
@@ -373,7 +425,15 @@ def _promo_scope(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult:
                     or compare(claim.value, Range(min=p.apr, max=p.apr, unit=Unit.PERCENT)).ok]
     covered = sorted({t for p in (rate_matches or promos) for t in p.applies_to}, key=list(TransactionType).index)
     ref = f"{ctx.offer.label} · promos[{', '.join(p.promo_id for p in (rate_matches or promos))}].applies_to"
+    compared = [f"promos[{p.promo_id}].applies_to" for p in (rate_matches or promos)]
     expected = f"the promotional APR applies to {s.fmt_txs(covered)} only"
+    if claim.negated:
+        # "The intro APR does not apply to balance transfers" rules transactions OUT. Read as a
+        # promise it would be a false finding on the most honest sentence an ad can carry. Saying
+        # a promotion covers less than it does misleads no one (as with an understated rate).
+        return _result(rule, CheckType.SCOPE, "scope", Outcome.NO_ISSUE,
+                       f"The ad says the promotional APR does not apply to {s.fmt_txs(claim.applies_to)}.",
+                       claim, offer_ref=ref, expected=expected, compared=compared)
     if not claim.applies_to:
         return _result(
             rule, CheckType.SCOPE, "scope", Outcome.NEEDS_EVIDENCE,
@@ -384,7 +444,8 @@ def _promo_scope(ctx: Context, claim: Claim, rule: PolicyRule) -> CheckResult:
     uncovered = [t for t in claim.applies_to if t not in covered]
     if not uncovered:
         return _result(rule, CheckType.SCOPE, "scope", Outcome.NO_ISSUE,
-                       f"The promotion covers {s.fmt_txs(claim.applies_to)}.", claim, offer_ref=ref, expected=expected)
+                       f"The promotion covers {s.fmt_txs(claim.applies_to)}.", claim, offer_ref=ref,
+                       expected=expected, compared=compared)
     evidence = claim.scope_quote or claim.quote
     return _result(
         rule, CheckType.SCOPE, "scope", Outcome.FINDING,
@@ -471,14 +532,32 @@ def _phrase_around(text: str, quote: str) -> str:
 
 def check_disclosure(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResult]:
     spec = rule.disclosure
+    # The disclosures belong beside a LISTING of the rate. A sentence that only says where the
+    # promotion applies, or doesn't ("the intro APR does not apply to balance transfers"), lists no rate.
+    if not _lists_a_rate(claim):
+        return []
     results: list[CheckResult] = []
     if spec.label_words and _is_introductory(ctx, claim):
         results.append(_label(ctx, claim, rule))
-    triggers = [c for c in ctx.claims if c.claim_type in rule.trigger_claim_types]
+    triggers = [c for c in ctx.claims if c.claim_type in rule.trigger_claim_types and _lists_a_rate(c)]
     first = min(triggers, key=ctx.position)
     if claim.claim_id == first.claim_id:
         results.append(_companions(ctx, claim, rule))
     return results
+
+
+_RATE_WORDS = re.compile(r"\d|\bzero\b|\bno interest\b|interest[- ]free", re.IGNORECASE)
+
+
+def _lists_a_rate(claim: Claim) -> bool:
+    """True if the claim's own words state a promotional rate.
+
+    A headline that only implies a promotion ("Move your existing card debt to
+    ClearPath") can carry an implied 0% claim, and its scope is still checked.
+    But it lists no rate, so the "intro" label and the follow-on APR belong
+    beside the sentence that does.
+    """
+    return claim.value is not None and not claim.negated and bool(_RATE_WORDS.search(claim.quote))
 
 
 def _is_introductory(ctx: Context, claim: Claim) -> bool:

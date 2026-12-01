@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 24.78,
+    "input_tokens": 3889,
+    "output_tokens": 2130,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Move your balances to the ClearPath Everyday Card and pay 0% intro APR for 12 months.",
+        "section_id": "s9",
+        "problem": "Consumers would believe transferred balances get a 0% intro APR for 12 months. The only promo covers purchases, and balance transfers are charged the standard 19.99%\u201327.99% variable APR.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "promos[intro-purchases].eligibility",
+            "value": "Purchases made in the first 12 months after account opening"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Get 0% intro APR on purchases for 12 months after account opening. Balance transfers are charged a 19.99%\u201327.99% variable APR and a 3% fee per transfer."
+      },
+      {
+        "quote": "0% intro APR for 12 months.*",
+        "section_id": "s9",
+        "problem": "The APR that applies after the promotion appears only in a footnote. The rule requires it in the same paragraph as the first listing of the promotional rate.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months after account opening; after that, a 19.99%\u201327.99% variable APR applies."
+      },
+      {
+        "quote": "Say goodbye to high-interest card debt",
+        "section_id": "s8",
+        "problem": "Paired with the balance transfer pitch, the headline implies that moving debt to this card escapes high interest. Transferred balances carry a 19.99%\u201327.99% variable APR plus a 3% fee.",
+        "offer_facts": [
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Earn 2% cash back on every purchase",
+        "section_id": "s16",
+        "problem": "The ad promises 2% cash back on purchases (also in the \"2% cash back\" subhead), but the card offers no rewards.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the cash back claims and subhead."
+      },
+      {
+        "quote": "Rated 4.7 out of 5 by cardholders",
+        "section_id": "s12",
+        "problem": "This is a performance/satisfaction claim with no matching fact in the offer catalog. Substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "\u201cI saved more than $600 in interest in my first year.\u201d",
+        "section_id": "s42",
+        "problem": "The testimonial implies typical interest savings of over $600, but nothing in the offer catalog supports that figure. Given the balance transfer framing, it also suggests savings on transferred balances, which get no promotional rate. Substantiation must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION",
+          "REG-DECEPTION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

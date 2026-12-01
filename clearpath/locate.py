@@ -93,12 +93,18 @@ _UNIT = (r"(?:%|percent\b|(?:business\s+)?days?\b|months?\b|mos?\b|years?\b|yrs?
 _FIGURE = re.compile(rf"\$\s?({_NUM})|({_NUM})(?:\s?(?:-|–|—|to)\s?({_NUM}))?\s?-?{_UNIT}", re.IGNORECASE)
 
 
-def figures(text: str) -> list[tuple[str, list[str]]]:
-    """The rates, amounts, and periods a text states, as (words, numbers).
+def figure_spans(text: str) -> list[tuple[int, int, str, list[str]]]:
+    """The rates, amounts, and periods a text states, as (start, end, words, numbers).
 
-    "$2,000" -> ("$2,000", ["2000"]); "24 to 60 months" -> ("24 to 60 months", ["24", "60"]).
+    "$2,000" -> (..., "$2,000", ["2000"]); "24 to 60 months" -> (..., "24 to 60 months", ["24", "60"]).
     """
-    return [(m.group(0), [g.replace(",", "") for g in m.groups() if g]) for m in _FIGURE.finditer(text)]
+    return [(m.start(), m.end(), m.group(0), [g.replace(",", "") for g in m.groups() if g])
+            for m in _FIGURE.finditer(text)]
+
+
+def figures(text: str) -> list[tuple[str, list[str]]]:
+    """The same, without positions: (words, numbers)."""
+    return [(words, values) for _, _, words, values in figure_spans(text)]
 
 
 def _span(text: str, index: list[int], start: int, end: int) -> tuple[int, int]:

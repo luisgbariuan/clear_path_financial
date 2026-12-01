@@ -22,7 +22,7 @@ import yaml
 from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, Review
 from clearpath.ingest import Document
-from clearpath.judge import overlaps
+from clearpath.judge import offer_sheet, overlaps
 from clearpath.models import Asset, CheckResult, Completeness, Fidelity, Flag, Model, Offer, Outcome, SectionRole
 from clearpath.pipeline import AssetDefaults, ReviewRun
 
@@ -248,6 +248,8 @@ def reader_text(text: str, asset: Asset | None, offer: Offer | None) -> str:
     text = re.sub(r" \(checked: [^)]*\)", "", text)  # which paragraphs were searched: a detail for the log
     if offer is not None:
         text = text.replace(offer.label, f"the {offer.name} offer")
+        for path in sorted(offer_sheet(offer), key=len, reverse=True):  # "balance_transfer_fee_pct" -> words
+            text = text.replace(path, _fact_name(path))
     for section in asset.sections if asset else []:
         if not re.fullmatch(r"[sp]\d+", section.id):  # only ids the tool generated; "headline" is a real word
             continue
@@ -257,6 +259,12 @@ def reader_text(text: str, asset: Asset | None, offer: Offer | None) -> str:
         text = re.sub(rf"{mention}\b", _PART_OF_AD[section.role], text)  # "in s3" -> "in another paragraph"
     text = re.sub(r"(?<=[.!?] )the ", "The ", text)
     return text[:1].upper() + text[1:]
+
+
+def _fact_name(path: str) -> str:
+    """An offer-sheet line's name in words: "promos[intro-purchases].applies_to" -> "promos (intro-purchases) › applies to"."""
+    path = re.sub(r"_(usd|pct)\b", "", path)
+    return re.sub(r"\[([^\]]+)\]", r" (\1)", path).replace(".", " › ").replace("_", " ")
 
 
 def fact_text(expected: str) -> str:
@@ -269,9 +277,8 @@ def fact_text(expected: str) -> str:
         path, value = part.split(" = ", 1)
         if re.fullmatch(r"[\d.,]+", value):
             value = f"${value}" if "_usd" in path else f"{value}%" if "_pct" in path else value
-        path = re.sub(r"_(usd|pct)\b", "", path)
-        path = re.sub(r"\[([^\]]+)\]", r" (\1)", path).replace(".", " › ").replace("_", " ")
-        out.append(f"{path[:1].upper() + path[1:]}: {value}")
+        name = _fact_name(path)
+        out.append(f"{name[:1].upper() + name[1:]}: {value}")
     return "; ".join(out)
 
 

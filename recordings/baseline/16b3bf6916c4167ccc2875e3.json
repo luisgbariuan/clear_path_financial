@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 2.52,
+    "input_tokens": 1669,
+    "output_tokens": 105,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% intro APR on purchases for 15 months",
+        "kind": "problem",
+        "explanation": "The offer sheet sets the intro purchase promo at 12 months, so advertising 15 months states a term that isn't actually available and misleads consumers about how long the 0% rate lasts."
+      }
+    ]
+  }
+}

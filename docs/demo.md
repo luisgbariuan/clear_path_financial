@@ -61,25 +61,27 @@ and forth by email. This tool does three things:
   So can't an ad with a rate or amount that no check picked up.
 - **It never says "compliant".** "What was checked" lists what it can't
   check (visual prominence, out-of-scope rules).
-- **Results** (README and `data/eval/results/`). On 36 labeled ads, the tool
-  caught every required issue on dev, and 6 of 7 on the blind holdout run.
-  The blind run exposed a real bug, now fixed. A single AI prompt caught as
-  much, but it called a true claim false, and none of its answers are
-  checked. The tool's value is trust and workflow, not raw recall.
+- **Results** (README and `data/eval/results/`). On 52 labeled ads the tool
+  caught every required problem, except one in the blind holdout run, which
+  exposed a real bug (since fixed). A single AI prompt caught as much, faster
+  and cheaper. The tool's case is control: results tied to words, rules, and
+  checked offer facts; the same rule answer every run; one-click approval only
+  when the rules and the AI both found nothing. Its cost is unnecessary
+  questions on long pages. The README says all of this.
 
 ## 5. If asked
 
 - **Other formats and batches:** upload the files in `demo-uploads/`: a web
-  page, an email with a Word attachment, an image, a PDF, a scanned PDF, a
-  PowerPoint slide, and a spreadsheet of 8 ads. They become one list: **Check
-  all**, then **Submit the ones with nothing found** in one click. They
-  answer instantly from the cache, and that folder's README says what each
-  one shows.
+  landing page, an email with a Word attachment, an image, a brochure, a
+  scanned flyer, a slide deck, a spreadsheet of 12 ads, and a partner's
+  review article that hides a note to automated reviewers. They become one
+  list: **Check all**, then **Submit the ones with nothing found** in one
+  click. They answer instantly from the cache, and that folder's README says
+  what each one shows.
 - **What I'd do next:**
-  - correct the "as low as" policy sentence the AI reads, then narrow the
-    rule that keeps the AI from overruling a rule's "no issue" (the holdout
-    miss);
-  - a harder evaluation set: long pages, near-miss numbers, repeat runs;
+  - let the rules read more of the offer's qualitative facts, to cut the
+    unnecessary questions on long pages;
+  - compare lower effort settings to shorten the wait on long pages;
   - teach the rules more offer facts, so more fixes can be verified;
   - add a database and single sign-on for production;
   - run a real timing study with the compliance team.

@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.02,
+    "input_tokens": 2921,
+    "output_tokens": 902,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Accept your offer",
+        "section_id": "s9",
+        "problem": "Telling the reader to \"accept\" their offer, especially with the \"Respond by December 31, 2026\" deadline, implies they have already been approved and only need to accept. This is not a firm offer of credit, and approval is not assured.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Apply now at clearpath.example/apply. Approval is subject to credit review."
+      },
+      {
+        "quote": "Your offer is inside.",
+        "section_id": "s2",
+        "problem": "The preheader tells the reader an offer has already been extended to them personally, which implies pre-approval. This is not a firm offer of credit, and the subject line itself says only that they \"may qualify.\"",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "See if you may qualify for the ClearPath Everyday Card."
+      }
+    ]
+  }
+}

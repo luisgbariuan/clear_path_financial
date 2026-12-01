@@ -53,9 +53,11 @@ def _item(run, id_="ad1"):
 # -- routing -------------------------------------------------------------------------------
 
 
-def test_clean_complete_ads_go_to_the_fast_lane_even_with_ai_flags():
+def test_one_click_approval_is_for_ads_where_rules_and_ai_both_found_nothing():
+    assert route(_run(GOOD, [PROMO_OK, FOLLOW_ON])) == (Status.FAST_LANE, "Nothing found on the checks.")
+    # An unconfirmed AI issue may be minor, or copy telling the reviewer what to report: a person opens it.
     status, reason = route(_run(GOOD, [PROMO_OK, FOLLOW_ON], flags=["Pay 0%"]))
-    assert status is Status.FAST_LANE and "1 possible issue flagged by AI" in reason
+    assert status is Status.NEEDS_REVIEW and reason == "1 possible issue flagged by AI."
 
 
 def test_ads_with_open_items_need_review():
@@ -166,10 +168,11 @@ def test_audit_csv_records_versions_and_models_for_every_step():
 
 
 def test_an_ad_the_ai_disputes_with_verified_facts_needs_a_full_review():
-    """A rule passed the words; the AI cites offer facts that check out. Two checks disagree: a person reads it."""
+    """A rule passed the words on the very fact the AI cites (the promotion's length), and the AI's
+    citation checks out. Two checks disagree about the same thing: a person reads the ad."""
     dispute = {"quote": "Pay 0% intro APR on new purchases for 12 months", "section_id": "headline",
                "problem": "Implies there are no costs.", "suggestion": None, "rule_ids": ["REG-DECEPTION"],
-               "offer_facts": [{"path": "balance_transfer_fee_pct", "value": "3"}]}
+               "offer_facts": [{"path": "promos[intro-purchases].duration_months", "value": "12"}]}
     run = review_asset(_asset(GOOD), FakeLLM(extract=[{"claims": [PROMO_OK, FOLLOW_ON]}],
                                              judge=[{"issues": [dispute]}]), REF)
     assert [f.demoted for f in run.review.advisory] == [True] and not run.review.by_outcome(Outcome.FINDING)

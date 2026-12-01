@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.18,
+    "input_tokens": 2673,
+    "output_tokens": 231,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Apply in minutes",
+        "section_id": "s4",
+        "problem": "Consumers would take this to mean the application can be completed in a few minutes. The offer sheet has no fact supporting this speed claim, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

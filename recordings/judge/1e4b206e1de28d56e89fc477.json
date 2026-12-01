@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 4.85,
+    "input_tokens": 2174,
+    "output_tokens": 489,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "APRs as low as 5.99%",
+        "section_id": "p1",
+        "problem": "Consumers would expect they could get an APR as low as 5.99%. The lowest APR actually offered is 7.99%, so the advertised rate is not available.",
+        "offer_facts": [
+          {
+            "path": "apr.min",
+            "value": "7.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "APRs as low as 7.99%."
+      },
+      {
+        "quote": "Borrow up to $50,000",
+        "section_id": "p1",
+        "problem": "Consumers would expect they could borrow as much as $50,000. The maximum loan amount offered is $40,000.",
+        "offer_facts": [
+          {
+            "path": "amount_usd.max",
+            "value": "40000"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Borrow up to $40,000."
+      }
+    ]
+  }
+}

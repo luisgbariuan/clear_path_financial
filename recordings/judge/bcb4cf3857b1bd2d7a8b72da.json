@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 16.39,
+    "input_tokens": 3268,
+    "output_tokens": 1392,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "our pick for paying off card debt",
+        "section_id": "s8",
+        "problem": "The headline suggests the card is a good tool for paying off existing card debt, which implies a balance-transfer benefit. The 0% intro APR covers only purchases, and balance transfers carry a 3% fee and a 19.99%\u201327.99% variable APR from the start.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "ClearPath Everyday Card review: our pick for 0% intro APR on new purchases"
+      },
+      {
+        "quote": "Purchases at 0% intro APR for 12 months",
+        "section_id": "s11",
+        "problem": "This \"Best for\" line is the first listing of the promotional rate. It does not say which APR applies after the 12 months; that information appears only later in a separate paragraph.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "Purchases at 0% intro APR for 12 months, then a 19.99%\u201327.99% variable APR"
+      },
+      {
+        "quote": "12 months at 0%",
+        "section_id": "s18",
+        "problem": "This listing of the promotional rate omits the word \"intro,\" so a reader could take 0% as the card's ongoing rate.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "12 months at 0% intro APR on purchases"
+      },
+      {
+        "quote": "Approval takes about 60 seconds",
+        "section_id": "s15",
+        "problem": "This is a speed claim about approval, and the offer sheet contains nothing to support it. Substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "most applicants are approved",
+        "section_id": "s15",
+        "problem": "This is an approval-odds claim, and the offer sheet contains nothing to support it. Substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

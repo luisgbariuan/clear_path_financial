@@ -61,7 +61,7 @@ def test_a_question_on_a_true_claim_isnt_a_false_alarm_but_is_unlabeled():
 # -- the committed reports reproduce ------------------------------------------------------------
 
 
-@pytest.mark.parametrize("split", ["dev", "holdout"])
+@pytest.mark.parametrize("split", ["dev", "holdout", "hard"])
 def test_committed_results_reproduce_exactly(split):
     """`python -m clearpath.evaluate` replays recorded answers; the reports must not change."""
     committed = RESULTS / f"{split}.json"

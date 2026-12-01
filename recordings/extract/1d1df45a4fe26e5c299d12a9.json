@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 5.02,
+    "input_tokens": 3565,
+    "output_tokens": 455,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "Consumers can check whether they prequalify for a ClearPath mortgage; prequalification is only an estimate, not an offer or approval.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [
+          "Prequalification is an estimate, not an offer or approval."
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "See if you prequalify for a ClearPath mortgage.",
+        "section_id": "s3",
+        "scope_quote": "See if you prequalify"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 1.76,
+    "input_tokens": 1386,
+    "output_tokens": 86,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Repay over as long as 72 months.",
+        "kind": "problem",
+        "explanation": "The offer sheet's maximum term is 60 months, so a 72-month repayment term is not actually available and misleads consumers about payment size."
+      }
+    ]
+  }
+}

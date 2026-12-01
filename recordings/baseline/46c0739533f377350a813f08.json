@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 1.42,
+    "input_tokens": 1410,
+    "output_tokens": 107,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Personal loans from $2,000 to $50,000.",
+        "kind": "problem",
+        "explanation": "The advertised maximum of $50,000 exceeds the offer's $40,000 ceiling, so the stated amount range is not actually available (REG-ACTUAL-TERMS)."
+      }
+    ]
+  }
+}

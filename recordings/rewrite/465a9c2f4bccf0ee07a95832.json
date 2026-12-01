@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.25,
+    "input_tokens": 1193,
+    "output_tokens": 91,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Prequalify with only a soft credit check."
+      }
+    ],
+    "summary": "Replaced the false \"no credit check\" claim with \"only a soft credit check\" to match the offer sheet's credit_check = soft."
+  }
+}

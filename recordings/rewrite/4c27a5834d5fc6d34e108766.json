@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 3.07,
+    "input_tokens": 1262,
+    "output_tokens": 146,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "ClearPath: See if you prequalify for up to $40,000. Reply YES to check your options. Prequalification is not an approval or a commitment to lend."
+      }
+    ],
+    "summary": "Replaced the \"You're approved\" claim and \"claim your loan\" with prequalification language and a note that it is not an approval or commitment to lend, because the offer is not a firm offer of credit."
+  }
+}

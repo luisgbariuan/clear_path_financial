@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.37,
+    "input_tokens": 3552,
+    "output_tokens": 228,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "fee",
+        "description": "An origination fee of 1% to 6% of the loan amount is charged.",
+        "value": {
+          "min": "1",
+          "max": "6",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": "origination",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "An origination fee of 1%\u20136% of the loan amount",
+        "section_id": "s2",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "other",
+        "description": "The origination fee is deducted from the loan proceeds, so the borrower receives less than the amount borrowed.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "is deducted from your loan proceeds, so you receive less than the amount you borrow",
+        "section_id": "s2",
+        "scope_quote": null
+      }
+    ]
+  }
+}

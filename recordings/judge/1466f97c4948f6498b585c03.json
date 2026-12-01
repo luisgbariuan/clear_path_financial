@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 4.79,
+    "input_tokens": 2152,
+    "output_tokens": 318,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "$2,000 to $50,000",
+        "section_id": "s1",
+        "problem": "Consumers would believe they can borrow as much as $50,000, but the offer's maximum loan amount is $40,000. The advertised range exceeds what is actually available.",
+        "offer_facts": [
+          {
+            "path": "amount_usd.max",
+            "value": "40000"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Personal loans from $2,000 to $40,000."
+      }
+    ]
+  }
+}

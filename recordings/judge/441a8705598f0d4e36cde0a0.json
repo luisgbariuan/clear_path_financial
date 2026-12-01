@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.99,
+    "input_tokens": 2395,
+    "output_tokens": 902,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Transfer your balance and pay 0% intro APR",
+        "section_id": "s1",
+        "problem": "Consumers would expect transferred balances to get a 0% intro APR. The 0% intro rate applies only to purchases, so balance transfers are charged the regular 19.99%\u201327.99% APR plus a 3% transfer fee.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Get 0% intro APR on purchases for 12 months; after that, a variable 19.99%\u201327.99% APR applies. Balance transfers: 19.99%\u201327.99% variable APR and a 3% fee."
+      },
+      {
+        "quote": "0% intro APR for 12 months",
+        "section_id": "s1",
+        "problem": "The headline lists the promotional rate without saying which APR applies after it ends. Consumers are not told the rate jumps to a variable 19.99%\u201327.99%.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months; after that, a variable 19.99%\u201327.99% APR applies."
+      }
+    ]
+  }
+}

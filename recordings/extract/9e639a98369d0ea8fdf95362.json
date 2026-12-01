@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.95,
+    "input_tokens": 3560,
+    "output_tokens": 241,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "loan_amount",
+        "description": "Consumers can borrow up to $40,000.",
+        "value": {
+          "min": null,
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "up_to"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Borrow up to $40,000.",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "fee",
+        "description": "An origination fee ranging from 1% to 6% is deducted from the loan proceeds.",
+        "value": {
+          "min": "1",
+          "max": "6",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": "origination",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "An origination fee of 1% to 6% is deducted from your loan.",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

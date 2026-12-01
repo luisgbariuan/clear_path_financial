@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.23,
+    "input_tokens": 1446,
+    "output_tokens": 143,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Borrow up to $40,000. No application fee; a 1%\u20136% origination fee applies and is deducted from your loan proceeds."
+      }
+    ],
+    "summary": "Replaced \"No fees\" with \"No application fee\" and disclosed in the same headline the 1%\u20136% origination fee deducted from proceeds, so the ad no longer implies the loan is free to take out."
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.58,
+    "input_tokens": 2549,
+    "output_tokens": 757,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "pay 0% intro APR for 12 months",
+        "section_id": "headline",
+        "problem": "The headline gives the introductory balance-transfer rate but not the APR that applies after the 12 months end. Consumers can't judge the cost of carrying the transferred balance once the promotion expires.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months on balance transfers made within 60 days of account opening; after that, a variable APR of 19.99% to 27.99% applies."
+      },
+      {
+        "quote": "Move your existing card debt to ClearPath and pay 0%",
+        "section_id": "headline",
+        "problem": "The headline suggests moving debt costs nothing, but each balance transfer carries a 3% fee. Consumers comparing transfer offers would underestimate the cost.",
+        "offer_facts": [
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months (3% balance transfer fee applies)."
+      }
+    ]
+  }
+}

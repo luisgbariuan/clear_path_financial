@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.59,
+    "input_tokens": 2206,
+    "output_tokens": 548,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "No application fee.",
+        "section_id": "s3",
+        "problem": "The only fee the ad mentions is a waived one, and the headline calls the loans \"plainly priced.\" A consumer would likely conclude there are no fees, but every loan carries an origination fee of 1% to 6% that is deducted from the loan proceeds, so the borrower receives less than the amount borrowed.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          },
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "No application fee. An origination fee of 1% to 6% applies and is deducted from your loan proceeds."
+      }
+    ]
+  }
+}

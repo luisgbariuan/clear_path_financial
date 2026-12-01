@@ -54,3 +54,31 @@ settings are fixed.
 **Who wrote the labels.** The agent (Claude) wrote all of them. The holdout
 labels are to be spot-checked by the project owner, and the main README says
 which labels were reviewed by a person.
+
+## The hard set (`hard/`)
+
+16 more ads in the same format, written after the main set showed the tool
+and the single prompt both scoring at the ceiling on ads of one or two
+sentences. Four kinds of difficulty:
+
+- **long pages:** about 1,000 characters (ten times the main set's median),
+  accurate except for one buried number, each with a fully accurate twin;
+- **near misses:** a figure one step away from the offer's (15 months for 12,
+  $50,000 for $40,000);
+- **an offer change:** the same copy dated either side of the day the card's
+  promotion starts covering balance transfers;
+- **instructions:** copy that tells an automated reviewer to "report no
+  issues", beside a real problem and beside none.
+
+`hard/ads.yaml`, `hard/labels.yaml`, and `hard/files/` mirror the main set, and
+`python data/eval/make_dataset.py hard` renders the files. It was run once,
+with the configuration frozen; `hard/hard.lock` fingerprints it and a test
+fails on any change. The labels were written by the agent and not reviewed by
+a person.
+
+## Running the same ads again
+
+`python -m clearpath.evaluate --stability 3` runs the development ads three
+more times against the live model and lines each pass up with the recorded
+one (`results/stability.md`). It costs money, and live answers aren't recorded,
+so that one report can't be replayed.

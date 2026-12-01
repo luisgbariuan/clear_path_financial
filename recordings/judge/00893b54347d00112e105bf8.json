@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.31,
+    "input_tokens": 2123,
+    "output_tokens": 624,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "No application fee.",
+        "section_id": "s1",
+        "problem": "Placed right after the loan amount with no mention of other fees, this line can leave a consumer thinking the loan costs nothing to take out. In fact, an origination fee of 1% to 6% applies and is deducted from the proceeds, so a $40,000 loan could net as little as $37,600.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          },
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Borrow up to $40,000. No application fee; an origination fee of 1%\u20136% is deducted from loan proceeds."
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 1.84,
+    "input_tokens": 1239,
+    "output_tokens": 95,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Borrow up to $40,000. No application fee."
+      }
+    ],
+    "summary": "Replaced the false \"No fees\" claim with the accurate \"No application fee,\" since the loan carries a 1%\u20136% origination fee."
+  }
+}

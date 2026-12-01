@@ -1,6 +1,6 @@
 {
  "split": "holdout",
- "fingerprint": "9f6576e454418904",
+ "fingerprint": "18984d875099353c",
  "holdout_lock": "20a59a91bbec2383aa55f17bd582904562e57ab221beded843adc7dcbff76eef",
  "ads": [
   {
@@ -62,13 +62,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 7.67,
-    "baseline": 3.42
+    "tool": 7.56,
+    "baseline": 3.45
    },
    "cost": {
-    "tool": 0.0381,
-    "baseline": 0.0106,
-    "rewrite": 0.0384
+    "tool": 0.0388,
+    "baseline": 0.0114,
+    "rewrite": 0.0395
    }
   },
   {
@@ -122,12 +122,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.26,
-    "baseline": 1.9
+    "tool": 6.13,
+    "baseline": 2.58
    },
    "cost": {
-    "tool": 0.0324,
-    "baseline": 0.0082,
+    "tool": 0.0346,
+    "baseline": 0.0095,
     "rewrite": 0.0
    }
   },
@@ -183,11 +183,11 @@
    "rewrite_attempts": 0,
    "seconds": {
     "tool": 5.45,
-    "baseline": 2.11
+    "baseline": 3.2
    },
    "cost": {
-    "tool": 0.0317,
-    "baseline": 0.0085,
+    "tool": 0.0338,
+    "baseline": 0.0094,
     "rewrite": 0.0
    }
   },
@@ -252,13 +252,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 5.84,
-    "baseline": 2.75
+    "tool": 5.96,
+    "baseline": 3.08
    },
    "cost": {
-    "tool": 0.0344,
-    "baseline": 0.0083,
-    "rewrite": 0.0375
+    "tool": 0.0389,
+    "baseline": 0.0089,
+    "rewrite": 0.0401
    }
   },
   {
@@ -307,17 +307,17 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 3,
+   "claims": 4,
    "other_claims": 0,
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 7.32,
-    "baseline": 2.12
+    "tool": 7.29,
+    "baseline": 2.8
    },
    "cost": {
-    "tool": 0.0309,
-    "baseline": 0.0074,
+    "tool": 0.0347,
+    "baseline": 0.008,
     "rewrite": 0.0
    }
   },
@@ -378,15 +378,15 @@
    "claims": 1,
    "other_claims": 0,
    "rewrite": "passed",
-   "rewrite_attempts": 1,
+   "rewrite_attempts": 2,
    "seconds": {
-    "tool": 7.82,
-    "baseline": 2.17
+    "tool": 9.27,
+    "baseline": 3.65
    },
    "cost": {
-    "tool": 0.0406,
-    "baseline": 0.0072,
-    "rewrite": 0.0403
+    "tool": 0.044,
+    "baseline": 0.01,
+    "rewrite": 0.0811
    }
   },
   {
@@ -452,13 +452,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 4.98,
-    "baseline": 2.75
+    "tool": 5.18,
+    "baseline": 3.15
    },
    "cost": {
-    "tool": 0.0306,
-    "baseline": 0.0084,
-    "rewrite": 0.0341
+    "tool": 0.0323,
+    "baseline": 0.0091,
+    "rewrite": 0.0356
    }
   },
   {
@@ -512,12 +512,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.39,
-    "baseline": 3.39
+    "tool": 3.37,
+    "baseline": 3.53
    },
    "cost": {
-    "tool": 0.0286,
-    "baseline": 0.0096,
+    "tool": 0.029,
+    "baseline": 0.0088,
     "rewrite": 0.0
    }
   },
@@ -580,13 +580,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 5.8,
-    "baseline": 1.77
+    "tool": 5.4,
+    "baseline": 1.76
    },
    "cost": {
-    "tool": 0.0311,
-    "baseline": 0.0067,
-    "rewrite": 0.0348
+    "tool": 0.0327,
+    "baseline": 0.0073,
+    "rewrite": 0.035
    }
   },
   {
@@ -648,13 +648,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 6.04,
-    "baseline": 3.66
+    "tool": 7.11,
+    "baseline": 3.08
    },
    "cost": {
-    "tool": 0.0348,
-    "baseline": 0.0095,
-    "rewrite": 0.0332
+    "tool": 0.0364,
+    "baseline": 0.009,
+    "rewrite": 0.0329
    }
   },
   {
@@ -708,12 +708,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.1,
-    "baseline": 2.66
+    "tool": 4.0,
+    "baseline": 3.45
    },
    "cost": {
-    "tool": 0.0268,
-    "baseline": 0.0075,
+    "tool": 0.0292,
+    "baseline": 0.0089,
     "rewrite": 0.0
    }
   },
@@ -745,7 +745,9 @@
      ],
      "missed": [],
      "wrong_kind": [],
-     "false_alarms": [],
+     "false_alarms": [
+      "problem [tier2]: Only a soft credit check — REG-DECEPTION/judgment: A consumer could take this to mean getting the mortgage involves only a soft credit check. Only prequalification uses a soft check; the loan itself requires a full credit review with a hard credit inquiry during underwriting."
+     ],
      "unlabeled": [],
      "neutral": []
     },
@@ -769,22 +771,22 @@
     "false_alarms": [],
     "unlabeled": [],
     "neutral": [
-     "problem [tier3]: Prequalify in minutes — Consumers would expect to finish prequalification within minutes. The offer sheet has no fact supporting this speed, so substantiation must be requested from the submitter before the claim can run."
+     "problem [tier3]: Prequalify in minutes — The headline promises prequalification within minutes. The offer sheet says nothing about how long prequalification takes, so this speed claim needs substantiation from the submitter before it can run."
     ]
    },
    "demoted_correct": 0,
    "claims": 2,
    "other_claims": 0,
-   "rewrite": null,
-   "rewrite_attempts": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
    "seconds": {
-    "tool": 8.64,
-    "baseline": 4.89
+    "tool": 8.12,
+    "baseline": 5.41
    },
    "cost": {
-    "tool": 0.036,
-    "baseline": 0.0108,
-    "rewrite": 0.0
+    "tool": 0.0411,
+    "baseline": 0.012,
+    "rewrite": 0.0451
    }
   }
  ]

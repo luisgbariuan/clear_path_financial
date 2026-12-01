@@ -718,6 +718,10 @@ class CheckResult(Model):
     message: str
     suggestion: str | None = None  # a short revision or a specific evidence request
     sections_checked: list[str] = []  # for disclosure results: where we looked
+    # The offer-sheet lines this check compared the claim with, as the open review cites them
+    # (e.g. "apr", "promos[intro-purchases].applies_to"). A rule's "no issue" only outranks the
+    # AI's finding on the same words when both are about the same fact (see judge.combine).
+    compared: list[str] = []
 
     @model_validator(mode="after")
     def _request_type_iff_needs_evidence(self) -> CheckResult:

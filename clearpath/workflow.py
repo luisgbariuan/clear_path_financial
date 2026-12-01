@@ -6,8 +6,8 @@
     CHANGES REQUESTED ──► submitter revises ──► resubmit ──► automatic review ──► route ...
 
 Routing (the fast lane) only sorts the queue. A person still approves every
-ad: the fast lane holds complete reviews with nothing open, so approving
-them takes one click instead of a full read.
+ad: the fast lane holds complete reviews where the rules and the AI both found
+nothing, so approving them takes one click instead of a full read.
 
 Everything a person does to a submitted ad is an append-only Event, with the
 offer, policy, and model versions in force, so a decision can be traced to
@@ -82,12 +82,15 @@ def route(run: ReviewRun) -> tuple[Status, str]:
     if run.needs_look:  # an unread figure, hidden page text, or an ad that names another product
         return Status.NEEDS_REVIEW, run.needs_look[0]
     if any(f.demoted for f in run.review.advisory):
-        # The AI's evidence checked out, but a rule passed the same words. Two
-        # independent checks disagree, so a person reads the ad (D-040).
+        # The AI's evidence checked out, but a rule passed the same words on the same
+        # fact. Two independent checks disagree, so a person reads the ad (D-040).
         return Status.NEEDS_REVIEW, "A rule passed wording that the AI disputes with offer facts that check out."
-    flags = len(run.review.advisory)
-    return Status.FAST_LANE, "Nothing found on the checks." + (
-        f" {_n(flags, 'possible issue')} flagged by AI." if flags else "")
+    if run.review.advisory:
+        # One click is for ads where the rules AND the AI found nothing (D-046). An
+        # unconfirmed AI issue may be minor, or it may be copy telling the reviewer
+        # what to report; either way a person opens it.
+        return Status.NEEDS_REVIEW, f"{_n(len(run.review.advisory), 'possible issue')} flagged by AI."
+    return Status.FAST_LANE, "Nothing found on the checks."
 
 
 def _n(count: int, word: str) -> str:

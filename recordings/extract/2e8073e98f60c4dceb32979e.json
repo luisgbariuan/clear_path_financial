@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.96,
+    "input_tokens": 3509,
+    "output_tokens": 265,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The ad tells the consumer they are already approved for a loan.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "You're approved",
+        "section_id": "s1",
+        "scope_quote": "You're approved"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "loan_amount",
+        "description": "The approved loan amount is up to $40,000.",
+        "value": {
+          "min": null,
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "up_to"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "up to $40,000",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "other",
+        "description": "Replying YES is all it takes to claim the loan, implying no further application or review is needed.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": true,
+        "quote": "Reply YES to claim your loan",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

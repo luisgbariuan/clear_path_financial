@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.21,
+    "input_tokens": 2117,
+    "output_tokens": 663,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "tomorrow",
+        "section_id": "s1",
+        "problem": "The headline promises next-day funding. The offer sheet has no funding-time fact to support this speed claim, so substantiation must be requested from the submitter before it can run.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Get your money",
+        "section_id": "s1",
+        "problem": "The headline tells consumers flatly that they will get the money, which implies approval is assured. This is not a firm offer of credit, so approval is not guaranteed.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Apply for a personal loan of $2,000 to $40,000, subject to credit approval."
+      }
+    ]
+  }
+}

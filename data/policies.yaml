@@ -7,7 +7,7 @@
 # Offer facts (rates, fees, scope) live in offers.yaml, not here.
 # Full source notes: docs/sources.md
 
-policy_version: "2026-11-30"
+policy_version: "2026-11-30.1"
 
 rules:
   - rule_id: REG-ACTUAL-TERMS
@@ -19,9 +19,10 @@ rules:
     trigger: The ad states a specific credit term (rate, fee, amount, term, or what a rate applies to).
     required_evidence: >-
       The stated value, range, and scope must match the offer version in effect
-      on the campaign date. "As low as" must equal the offer's floor; "up to"
-      must not exceed its ceiling; a promo must cover the transaction type the
-      ad says it covers.
+      on the campaign date. "As low as" must not be below the offer's lowest
+      value (a higher starting value is fine: it understates the best terms
+      and misleads no one); "up to" must not exceed its ceiling; a promo must
+      cover the transaction type the ad says it covers.
     scope_note: >-
       Compares against offer facts only. It cannot judge whether a term is
       available "in practice" to a meaningful share of applicants.

@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 4.6,
+    "input_tokens": 2111,
+    "output_tokens": 248,
+    "cached": false
+  },
+  "output": {
+    "text": "ClearPath\n\nNEW CARDHOLDER OFFER\n\n0% APR for 15\nmonths on\npurchases\n\nNo annual fee. Apply in minutes.\n\nClearPath\n\nEVERYDAY\n\n\u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 \u2022\u2022\u2022\u2022 4821\n\nApply now\n\nTerms apply. See rates and fees at clearpath.example.\nDemo material for ClearPath Financial, a fictional company.",
+    "visual_notes": [
+      "Footer disclosure ('Terms apply. See rates and fees...') is in small, light gray text at the bottom, much smaller than the headline.",
+      "The 0% APR headline has no asterisk or reference mark linking it to the footer disclosure."
+    ]
+  }
+}

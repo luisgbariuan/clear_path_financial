@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 2.89,
+    "input_tokens": 1659,
+    "output_tokens": 164,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Earn points on every purchase",
+        "kind": "problem",
+        "explanation": "The offer sheet lists rewards as none, so promising points on purchases advertises a feature that isn't available and misleads consumers about the card's value."
+      }
+    ]
+  }
+}

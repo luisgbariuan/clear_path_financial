@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 8.09,
+    "input_tokens": 3550,
+    "output_tokens": 639,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The consumer can prequalify for a home loan, which is the prequalification stage only.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Prequalify for a home loan",
+        "section_id": "s1",
+        "scope_quote": "Prequalify for a home loan"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "loan_amount",
+        "description": "Prequalification gives an estimated loan amount the consumer may qualify for, based on self-reported income, assets, and debts.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "get an estimated loan amount you may qualify for",
+        "section_id": "s1",
+        "scope_quote": "Prequalify for a home loan"
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "credit_check",
+        "description": "Prequalification uses only a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a soft credit check",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "approval_status",
+        "description": "Prequalification is not a loan offer, an approval, or a commitment to lend.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "This is not a loan offer, approval, or commitment to lend.",
+        "section_id": "s1",
+        "scope_quote": "not a loan offer, approval, or commitment to lend"
+      }
+    ]
+  }
+}

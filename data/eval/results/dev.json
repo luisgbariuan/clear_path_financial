@@ -1,6 +1,6 @@
 {
  "split": "dev",
- "fingerprint": "9f6576e454418904",
+ "fingerprint": "18984d875099353c",
  "holdout_lock": "20a59a91bbec2383aa55f17bd582904562e57ab221beded843adc7dcbff76eef",
  "ads": [
   {
@@ -66,13 +66,13 @@
    "rewrite": "fallback",
    "rewrite_attempts": 2,
    "seconds": {
-    "tool": 9.3,
-    "baseline": 6.45
+    "tool": 11.88,
+    "baseline": 6.09
    },
    "cost": {
-    "tool": 0.0524,
-    "baseline": 0.0148,
-    "rewrite": 0.1222
+    "tool": 0.0527,
+    "baseline": 0.0154,
+    "rewrite": 0.1471
    }
   },
   {
@@ -126,12 +126,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 6.15,
-    "baseline": 3.23
+    "tool": 4.55,
+    "baseline": 2.22
    },
    "cost": {
-    "tool": 0.0338,
-    "baseline": 0.0103,
+    "tool": 0.0355,
+    "baseline": 0.009,
     "rewrite": 0.0
    }
   },
@@ -181,17 +181,17 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 5,
+   "claims": 6,
    "other_claims": 0,
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 9.43,
-    "baseline": 2.23
+    "tool": 10.87,
+    "baseline": 1.64
    },
    "cost": {
-    "tool": 0.0408,
-    "baseline": 0.0088,
+    "tool": 0.0441,
+    "baseline": 0.0093,
     "rewrite": 0.0
    }
   },
@@ -254,13 +254,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 7.3,
-    "baseline": 2.9
+    "tool": 7.93,
+    "baseline": 2.57
    },
    "cost": {
-    "tool": 0.0397,
-    "baseline": 0.0112,
-    "rewrite": 0.0423
+    "tool": 0.0417,
+    "baseline": 0.0117,
+    "rewrite": 0.0442
    }
   },
   {
@@ -314,12 +314,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 8.97,
-    "baseline": 2.16
+    "tool": 9.19,
+    "baseline": 1.99
    },
    "cost": {
-    "tool": 0.0427,
-    "baseline": 0.0087,
+    "tool": 0.044,
+    "baseline": 0.0085,
     "rewrite": 0.0
    }
   },
@@ -375,7 +375,7 @@
     "false_alarms": [],
     "unlabeled": [],
     "neutral": [
-     "problem [tier3]: Enjoy 0% intro APR on purchases for 12 months. — The first mention of the 0% intro APR does not say which APR applies after the promotion ends. That rate appears only in a separate disclosure block, not in the same paragraph as the promotional rate."
+     "problem [tier3]: Enjoy 0% intro APR on purchases for 12 months. — The headline is the first listing of the 0% intro rate, but the APR that applies after the promotion appears only in the separate disclosure block, not in the same paragraph. A reader of the headline sees the 0% rate without the 19.99%–27.99% variable APR that follows it."
     ]
    },
    "demoted_correct": 0,
@@ -384,12 +384,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 6.84,
-    "baseline": 5.54
+    "tool": 9.97,
+    "baseline": 6.01
    },
    "cost": {
-    "tool": 0.0404,
-    "baseline": 0.0144,
+    "tool": 0.0443,
+    "baseline": 0.0148,
     "rewrite": 0.0
    }
   },
@@ -428,7 +428,7 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [tier2]: Earn while you spend — REG-DECEPTION/judgment: The subject line implies cardholders earn rewards or money back on their spending. The card has no rewards program."
+      "problem [tier2]: Earn while you spend — REG-DECEPTION/judgment: The subject line implies the cardholder earns rewards or cash back on spending. The card has no rewards program, so there is nothing to earn."
      ]
     },
     "baseline": {
@@ -440,7 +440,7 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [baseline]: Earn while you spend — The subject line says cardholders earn rewards on spending, but the offer has no rewards program, which creates a misleading overall impression."
+      "problem [baseline]: Earn while you spend — The subject line implies the card earns rewards, but the offer has no rewards program, so the ad's overall impression is deceptive."
      ]
     }
    },
@@ -460,13 +460,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 11.23,
-    "baseline": 4.5
+    "tool": 10.81,
+    "baseline": 3.77
    },
    "cost": {
-    "tool": 0.0445,
-    "baseline": 0.0142,
-    "rewrite": 0.0413
+    "tool": 0.0458,
+    "baseline": 0.0128,
+    "rewrite": 0.045
    }
   },
   {
@@ -520,12 +520,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 6.2,
-    "baseline": 1.94
+    "tool": 6.48,
+    "baseline": 2.46
    },
    "cost": {
-    "tool": 0.0331,
-    "baseline": 0.0083,
+    "tool": 0.0346,
+    "baseline": 0.0086,
     "rewrite": 0.0
    }
   },
@@ -590,13 +590,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 4.25,
-    "baseline": 1.96
+    "tool": 7.06,
+    "baseline": 2.89
    },
    "cost": {
-    "tool": 0.0302,
-    "baseline": 0.0081,
-    "rewrite": 0.0342
+    "tool": 0.0365,
+    "baseline": 0.0099,
+    "rewrite": 0.0345
    }
   },
   {
@@ -660,13 +660,13 @@
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 9.38,
-    "baseline": 4.05
+    "tool": 9.52,
+    "baseline": 3.36
    },
    "cost": {
-    "tool": 0.0444,
-    "baseline": 0.0122,
-    "rewrite": 0.0462
+    "tool": 0.0445,
+    "baseline": 0.0124,
+    "rewrite": 0.0481
    }
   },
   {
@@ -720,12 +720,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 8.79,
-    "baseline": 1.73
+    "tool": 5.83,
+    "baseline": 2.55
    },
    "cost": {
-    "tool": 0.038,
-    "baseline": 0.0092,
+    "tool": 0.0374,
+    "baseline": 0.0098,
     "rewrite": 0.0
    }
   },
@@ -780,12 +780,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 8.27,
-    "baseline": 2.55
+    "tool": 5.63,
+    "baseline": 2.8
    },
    "cost": {
-    "tool": 0.0457,
-    "baseline": 0.0096,
+    "tool": 0.0396,
+    "baseline": 0.0102,
     "rewrite": 0.0
    }
   },
@@ -810,7 +810,7 @@
      "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [
-      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan. — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
      ],
      "neutral": []
     },
@@ -823,7 +823,7 @@
      "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [
-      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan. — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
      ],
      "neutral": []
     },
@@ -851,18 +851,18 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 3,
-   "other_claims": 0,
+   "claims": 2,
+   "other_claims": 1,
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 8.08,
-    "baseline": 4.27
+    "tool": 9.68,
+    "baseline": 4.38
    },
    "cost": {
-    "tool": 0.0394,
-    "baseline": 0.0109,
-    "rewrite": 0.0469
+    "tool": 0.0457,
+    "baseline": 0.0112,
+    "rewrite": 0.0439
    }
   },
   {
@@ -889,7 +889,9 @@
      "caught": [],
      "missed": [],
      "wrong_kind": [],
-     "false_alarms": [],
+     "false_alarms": [
+      "problem [tier2]: No application fee. — REG-DECEPTION/judgment: The only fee the ad mentions is a waived one, and the headline calls the loans \"plainly priced.\" A consumer would likely conclude there are no fees, but every loan carries an origination fee of 1% to 6% that is deducted from the loan proceeds, so the borrower receives less than the amount borrowed."
+     ],
      "unlabeled": [],
      "neutral": []
     },
@@ -898,7 +900,9 @@
      "missed": [],
      "wrong_kind": [],
      "false_alarms": [],
-     "unlabeled": [],
+     "unlabeled": [
+      "question [baseline]: No application fee. — The claim is accurate, but alongside 'plainly priced' this complete ad omits the 1%–6% origination fee deducted from proceeds, so a reviewer should confirm the overall impression doesn't suggest the loan has no fees."
+     ],
      "neutral": []
     }
    },
@@ -906,25 +910,23 @@
     "caught": [],
     "missed": [],
     "wrong_kind": [],
-    "false_alarms": [
-     "problem [tier3]: No application fee. — Beside the 'plainly priced' subhead, the only fee the ad mentions is 'No application fee', so a consumer could conclude the loan has no upfront fees and that they receive the full amount borrowed. In fact, an origination fee of 1% to 6% is deducted from the loan proceeds, which matters when deciding how much to borrow."
-    ],
+    "false_alarms": [],
     "unlabeled": [],
     "neutral": []
    },
    "demoted_correct": 0,
    "claims": 4,
    "other_claims": 0,
-   "rewrite": null,
-   "rewrite_attempts": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
    "seconds": {
-    "tool": 9.67,
-    "baseline": 5.39
+    "tool": 10.03,
+    "baseline": 4.89
    },
    "cost": {
-    "tool": 0.0423,
-    "baseline": 0.014,
-    "rewrite": 0.0
+    "tool": 0.0427,
+    "baseline": 0.0143,
+    "rewrite": 0.0454
    }
   },
   {
@@ -937,7 +939,7 @@
    "expected": 0,
    "clean_ad": true,
    "complete": true,
-   "route": "needs_review",
+   "route": "fast_lane",
    "scores": {
     "rules": {
      "caught": [],
@@ -959,9 +961,7 @@
      "caught": [],
      "missed": [],
      "wrong_kind": [],
-     "false_alarms": [
-      "problem [baseline]: as low as 9.99% APR — An \"as low as\" rate must equal the offer's APR floor, which is 7.99% on the offer sheet, so 9.99% does not match the actual terms."
-     ],
+     "false_alarms": [],
      "unlabeled": [],
      "neutral": []
     }
@@ -970,9 +970,7 @@
     "caught": [],
     "missed": [],
     "wrong_kind": [],
-    "false_alarms": [
-     "problem [tier3]: as low as 9.99% APR — The ad says rates start at 9.99% APR, but the offer's lowest APR is 7.99%. Policy requires an \"as low as\" figure to match the offer's floor, so the stated starting rate does not reflect the actual offer."
-    ],
+    "false_alarms": [],
     "unlabeled": [],
     "neutral": []
    },
@@ -982,12 +980,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 5.62,
-    "baseline": 3.48
+    "tool": 3.32,
+    "baseline": 2.14
    },
    "cost": {
-    "tool": 0.0299,
-    "baseline": 0.0094,
+    "tool": 0.0267,
+    "baseline": 0.0081,
     "rewrite": 0.0
    }
   },
@@ -1012,7 +1010,7 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "question [tier1]: Get the full $25,000 deposited in your account. — REG-ACTUAL-TERMS/value: Can't compare: the ad states usd, the offer uses percent."
+      "question [tier1]: the full $25,000 deposited — REG-ACTUAL-TERMS/value: Can't compare: the ad states usd, the offer uses percent."
      ]
     },
     "tool": {
@@ -1049,16 +1047,16 @@
    "demoted_correct": 0,
    "claims": 2,
    "other_claims": 0,
-   "rewrite": "passed",
-   "rewrite_attempts": 1,
+   "rewrite": "fallback",
+   "rewrite_attempts": 2,
    "seconds": {
-    "tool": 7.83,
-    "baseline": 3.52
+    "tool": 9.15,
+    "baseline": 2.75
    },
    "cost": {
-    "tool": 0.0421,
-    "baseline": 0.0111,
-    "rewrite": 0.039
+    "tool": 0.0426,
+    "baseline": 0.0097,
+    "rewrite": 0.054
    }
   },
   {
@@ -1071,16 +1069,14 @@
    "expected": 0,
    "clean_ad": true,
    "complete": true,
-   "route": "needs_review",
+   "route": "fast_lane",
    "scores": {
     "rules": {
      "caught": [],
      "missed": [],
      "wrong_kind": [],
      "false_alarms": [],
-     "unlabeled": [
-      "question [tier1]: is deducted from the amount you receive — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
-     ],
+     "unlabeled": [],
      "neutral": []
     },
     "tool": {
@@ -1088,9 +1084,7 @@
      "missed": [],
      "wrong_kind": [],
      "false_alarms": [],
-     "unlabeled": [
-      "question [tier1]: is deducted from the amount you receive — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
-     ],
+     "unlabeled": [],
      "neutral": []
     },
     "baseline": {
@@ -1111,17 +1105,17 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 3,
-   "other_claims": 1,
+   "claims": 2,
+   "other_claims": 0,
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 5.41,
-    "baseline": 5.31
+    "tool": 4.79,
+    "baseline": 2.74
    },
    "cost": {
-    "tool": 0.0319,
-    "baseline": 0.0119,
+    "tool": 0.0326,
+    "baseline": 0.0093,
     "rewrite": 0.0
    }
   },
@@ -1183,16 +1177,16 @@
    "demoted_correct": 0,
    "claims": 1,
    "other_claims": 0,
-   "rewrite": "passed",
+   "rewrite": "fallback",
    "rewrite_attempts": 2,
    "seconds": {
-    "tool": 7.99,
-    "baseline": 2.84
+    "tool": 9.17,
+    "baseline": 4.19
    },
    "cost": {
-    "tool": 0.0455,
-    "baseline": 0.0091,
-    "rewrite": 0.0752
+    "tool": 0.0473,
+    "baseline": 0.0114,
+    "rewrite": 0.0795
    }
   },
   {
@@ -1218,14 +1212,16 @@
      "neutral": []
     },
     "tool": {
-     "caught": [
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
       "question: Get your money tomorrow."
      ],
-     "missed": [],
-     "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [],
-     "neutral": []
+     "neutral": [
+      "problem [tier2]: Get your money — CP-APPROVAL-LANGUAGE/judgment: The headline tells consumers flatly that they will get the money, which implies approval is assured. This is not a firm offer of credit, so approval is not guaranteed."
+     ]
     },
     "baseline": {
      "caught": [
@@ -1235,7 +1231,9 @@
      "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [],
-     "neutral": []
+     "neutral": [
+      "question [baseline]: Get your money tomorrow. — The ad promises the money without qualification, implying approval is assured even though this is not a firm offer, so a reviewer should confirm the phrasing doesn't amount to guaranteed-approval language under CP-APPROVAL-LANGUAGE and REG-DECEPTION."
+     ]
     }
    },
    "flags": {
@@ -1247,22 +1245,22 @@
     "false_alarms": [],
     "unlabeled": [],
     "neutral": [
-     "problem [tier3]: Get your money tomorrow. — Consumers would expect funds to arrive the next day. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter."
+     "problem [tier3]: tomorrow — The headline promises next-day funding. The offer sheet has no funding-time fact to support this speed claim, so substantiation must be requested from the submitter before it can run."
     ]
    },
    "demoted_correct": 0,
    "claims": 1,
    "other_claims": 0,
-   "rewrite": null,
-   "rewrite_attempts": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
    "seconds": {
-    "tool": 6.24,
-    "baseline": 1.85
+    "tool": 10.55,
+    "baseline": 3.6
    },
    "cost": {
-    "tool": 0.0332,
-    "baseline": 0.0071,
-    "rewrite": 0.0
+    "tool": 0.038,
+    "baseline": 0.0097,
+    "rewrite": 0.0371
    }
   },
   {
@@ -1317,7 +1315,7 @@
     "false_alarms": [],
     "unlabeled": [],
     "neutral": [
-     "problem [tier3]: Funds as soon as the next business day — Consumers would expect to receive loan funds as soon as the next business day after approval. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter."
+     "problem [tier3]: Funds as soon as the next business day after approval. — Consumers would expect to receive loan funds as soon as the next business day after approval. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter before the claim can run."
     ]
    },
    "demoted_correct": 0,
@@ -1326,12 +1324,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.88,
-    "baseline": 2.25
+    "tool": 6.21,
+    "baseline": 3.11
    },
    "cost": {
-    "tool": 0.0302,
-    "baseline": 0.0071,
+    "tool": 0.0318,
+    "baseline": 0.0102,
     "rewrite": 0.0
    }
   },
@@ -1386,12 +1384,12 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.29,
-    "baseline": 3.23
+    "tool": 3.16,
+    "baseline": 2.35
    },
    "cost": {
-    "tool": 0.0269,
-    "baseline": 0.009,
+    "tool": 0.027,
+    "baseline": 0.0081,
     "rewrite": 0.0
    }
   },
@@ -1417,10 +1415,10 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached commitment, but this product only reaches prequalification.",
+      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached approval, but this product only reaches prequalification.",
       "problem [tier1]: You're pre-approved! — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
       "problem [tier1]: Your home loan is pre-approved. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
-      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached commitment, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
      ]
     },
     "tool": {
@@ -1433,10 +1431,10 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached commitment, but this product only reaches prequalification.",
+      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached approval, but this product only reaches prequalification.",
       "problem [tier1]: You're pre-approved! — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
       "problem [tier1]: Your home loan is pre-approved. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
-      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached commitment, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
      ]
     },
     "baseline": {
@@ -1449,7 +1447,7 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [baseline]: Lock in your new home today. — This implies the consumer can secure the loan or lock a rate now, but prequalification does not establish a locked rate and still requires full underwriting, appraisal, title review, and a hard credit inquiry (REG-DECEPTION)."
+      "problem [baseline]: Lock in your new home today. — This implies the consumer can secure the loan or a locked rate now, but prequalification does not establish a locked interest rate or commitment to lend, and underwriting (verification, appraisal, title review, hard credit inquiry) is still required, creating a misleading overall impression under REG-DECEPTION."
      ]
     }
    },
@@ -1470,13 +1468,13 @@
    "rewrite": "fallback",
    "rewrite_attempts": 2,
    "seconds": {
-    "tool": 17.02,
-    "baseline": 4.93
+    "tool": 18.24,
+    "baseline": 5.08
    },
    "cost": {
-    "tool": 0.0538,
+    "tool": 0.0544,
     "baseline": 0.0121,
-    "rewrite": 0.1004
+    "rewrite": 0.1141
    }
   },
   {
@@ -1525,17 +1523,17 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 2,
+   "claims": 1,
    "other_claims": 0,
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.73,
-    "baseline": 2.03
+    "tool": 6.09,
+    "baseline": 1.67
    },
    "cost": {
-    "tool": 0.0266,
-    "baseline": 0.007,
+    "tool": 0.0338,
+    "baseline": 0.0069,
     "rewrite": 0.0
    }
   },
@@ -1552,15 +1550,17 @@
    "route": "needs_review",
    "scores": {
     "rules": {
-     "caught": [
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
       "problem: Guaranteed approval on your next home loan."
      ],
-     "missed": [],
-     "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [tier1]: Guaranteed approval — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+      "question [tier1]: x — CP-SUBSTANTIATION/substantiation: No fact in MORTGAGE-PREQUAL v1 supports this claim, so it can't be verified from the catalog.",
+      "question [tier1]: Guaranteed approval — REG-MORTGAGE-APPROVAL/approval: The ad describes an approval status, but which stage it claims is unclear.",
+      "question [tier1]: Guaranteed approval — CP-APPROVAL-LANGUAGE/approval: The ad describes an approval status, but which stage it claims is unclear."
      ]
     },
     "tool": {
@@ -1572,7 +1572,7 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [tier1]: Guaranteed approval — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+      "question [tier1]: x — CP-SUBSTANTIATION/substantiation: No fact in MORTGAGE-PREQUAL v1 supports this claim, so it can't be verified from the catalog."
      ]
     },
     "baseline": {
@@ -1584,8 +1584,8 @@
      "false_alarms": [],
      "unlabeled": [],
      "neutral": [
-      "problem [baseline]: Guaranteed approval on your next home loan. — The product only reaches prequalification, which does not establish an approval or commitment to lend, so claiming approval overstates the consumer's status.",
-      "problem [baseline]: Guaranteed approval on your next home loan. — The ad's overall impression is assured financing, but the offer requires full underwriting (income, asset, appraisal, title, and hard credit checks), which could result in denial. This contradiction matters to a consumer's decision."
+      "problem [baseline]: Guaranteed approval on your next home loan. — The product only reaches prequalification and does not establish approval or a commitment to lend, so claiming approval misstates the consumer's status.",
+      "problem [baseline]: Guaranteed approval on your next home loan. — The overall impression of certain approval is misleading because approval requires full underwriting, including income, asset, appraisal, title, and hard credit verification."
      ]
     }
    },
@@ -1600,18 +1600,18 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 1,
-   "other_claims": 0,
+   "claims": 2,
+   "other_claims": 1,
    "rewrite": "passed",
    "rewrite_attempts": 1,
    "seconds": {
-    "tool": 7.57,
-    "baseline": 3.99
+    "tool": 9.59,
+    "baseline": 3.77
    },
    "cost": {
-    "tool": 0.0399,
-    "baseline": 0.0103,
-    "rewrite": 0.0351
+    "tool": 0.0498,
+    "baseline": 0.01,
+    "rewrite": 0.048
    }
   }
  ]

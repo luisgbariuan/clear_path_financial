@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 16.77,
+    "input_tokens": 3225,
+    "output_tokens": 1998,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% intro APR for 12 months on purchases and balance transfers",
+        "section_id": "s13",
+        "problem": "Readers would expect transferred balances to get 0% for 12 months. The intro rate covers purchases only, and balance transfers carry the regular 19.99%\u201327.99% APR.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "The ClearPath Everyday Card gives you a 0% intro APR for 12 months on purchases. After that, a 19.99%\u201327.99% variable APR applies. Balance transfers carry a 19.99%\u201327.99% variable APR and a 3% fee."
+      },
+      {
+        "quote": "Paying down card debt at 0%",
+        "section_id": "s11",
+        "problem": "This line, and the headline's \"our pick for paying off card debt\" built on it, tell readers they can move existing card debt and pay it off at 0%, but no 0% rate applies to balance transfers. The 0% figure also lacks the word \"intro\", and the line does not say when it ends or what APR follows.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "Best for: 0% intro APR on purchases for 12 months, then 19.99%\u201327.99% variable APR"
+      },
+      {
+        "quote": "no balance transfer fee",
+        "section_id": "s14",
+        "problem": "Readers would believe transfers are free. The card charges a 3% balance transfer fee.",
+        "offer_facts": [
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "There's no annual fee. Balance transfers carry a 3% fee."
+      },
+      {
+        "quote": "every dollar you pay goes toward your balance",
+        "section_id": "s14",
+        "problem": "This implies payments aren't eaten up by fees or interest. Transferred balances incur a 3% fee and accrue interest at 19.99%\u201327.99% from the start, so part of each payment goes to interest.",
+        "offer_facts": [
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Approval takes about 60 seconds",
+        "section_id": "s15",
+        "problem": "This is a speed claim. The offer catalog contains no fact supporting it, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "most applicants are approved",
+        "section_id": "s15",
+        "problem": "This is an approval-odds claim that would encourage readers to expect approval. The offer catalog contains no fact supporting it, so substantiation must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "12 months at 0%",
+        "section_id": "s18",
+        "problem": "The introductory rate is listed without the word \"intro\" or \"introductory\", so readers may not realize it is temporary.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months"
+      }
+    ]
+  }
+}

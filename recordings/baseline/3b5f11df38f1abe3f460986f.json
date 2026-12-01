@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.08,
+    "input_tokens": 1326,
+    "output_tokens": 186,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Prequalify with no credit check.",
+        "kind": "problem",
+        "explanation": "The offer sheet shows prequalification uses a soft credit check, and full underwriting requires a hard inquiry, so claiming \"no credit check\" contradicts the offer facts and misleads consumers (REG-DECEPTION)."
+      }
+    ]
+  }
+}

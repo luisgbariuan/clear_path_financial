@@ -137,10 +137,21 @@ def test_segment_cuts_original_text_at_model_line_ranges():
     ]
 
 
+def test_a_paragraph_run_across_a_blank_line_is_cut_there_and_keeps_its_role():
+    """One merged menu or list used to throw away every label on a long page. A blank line always ends
+    a paragraph, so code cuts the model's group there instead of rejecting the whole answer."""
+    result = segment(AD, FakeLLM(segment=[_groups((1, 1, "headline"), (2, 4, "footnote"))]))
+    assert not result.fallback and not result.problems
+    assert [(s.role, s.text) for s in result.sections] == [
+        (SectionRole.HEADLINE, "Move your debt to ClearPath"),
+        (SectionRole.FOOTNOTE, "Pay 0% intro APR for 12 months.\r\nNo annual fee."),
+        (SectionRole.FOOTNOTE, "*Terms apply."),
+    ]
+
+
 @pytest.mark.parametrize("bad", [
     _groups((1, 1, "headline"), (3, 4, "body")),  # gap: line 2 missing
     _groups((1, 2, "headline"), (2, 4, "body")),  # overlap
-    _groups((1, 1, "headline"), (2, 4, "body")),  # spans the blank line
     _groups((1, 1, "headline")),  # lines left over
 ])
 def test_invalid_model_grouping_falls_back_to_blank_lines(bad):
@@ -160,9 +171,9 @@ def test_unicode_paragraph_separator_is_a_hard_boundary():
     text = "Pay 0% intro APR. After that, 19.99%."
     lines = split_lines(text)
     assert lines[1].blank_before
-    # grouping across it is rejected, so the fallback keeps two sections
+    # a model paragraph that runs across it is cut there, so there are still two sections
     result = segment(text, FakeLLM(segment=[_groups((1, 2, "body"))]))
-    assert result.fallback and len(result.sections) == 2
+    assert not result.fallback and [sec.role for sec in result.sections] == [SectionRole.BODY, SectionRole.BODY]
 
 
 # -- extraction validation ----------------------------------------------------------

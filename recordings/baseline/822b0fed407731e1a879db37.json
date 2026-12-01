@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.45,
+    "input_tokens": 1661,
+    "output_tokens": 239,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% APR for 12 months on purchases",
+        "kind": "problem",
+        "explanation": "The 0% rate is introductory, but the words \"intro\" or \"introductory\" do not appear in the same phrase as the rate, as REG-PROMO-DISCLOSURE requires."
+      }
+    ]
+  }
+}

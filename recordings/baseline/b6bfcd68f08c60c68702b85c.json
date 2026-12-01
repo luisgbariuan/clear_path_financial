@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 6.47,
+    "input_tokens": 1708,
+    "output_tokens": 430,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "pay 0% intro APR on it for 12 months",
+        "kind": "problem",
+        "explanation": "The offer's only 0% intro APR applies to purchases, while balance transfers carry the standard 19.99%\u201327.99% variable APR, so this advertised promo isn't available and is misleading."
+      },
+      {
+        "quote": "Transfer a balance within 60 days of opening your account",
+        "kind": "problem",
+        "explanation": "The offer sheet has no 60-day balance-transfer promotional window, so this eligibility term is unsupported and misleads consumers about a promotion that doesn't exist."
+      }
+    ]
+  }
+}

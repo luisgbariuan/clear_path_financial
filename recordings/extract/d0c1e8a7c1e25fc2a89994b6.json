@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.9,
+    "input_tokens": 3496,
+    "output_tokens": 181,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "promo_apr",
+        "description": "The card offers a 0% introductory APR lasting 18 months.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": {
+          "min": "18",
+          "max": "18",
+          "unit": "months",
+          "qualifier": "exact"
+        },
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "0% intro APR for 18 months",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

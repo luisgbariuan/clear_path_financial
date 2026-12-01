@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.89,
+    "input_tokens": 1747,
+    "output_tokens": 231,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "It is 1% to 5% of the loan amount, and it is deducted from the loan before you receive it.",
+        "kind": "problem",
+        "explanation": "The offer sheet sets the maximum origination fee at 6%, so stating a 1% to 5% range understates the cost and contradicts the ad's own earlier 1% to 6% disclosure."
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 6.24,
+    "input_tokens": 3529,
+    "output_tokens": 633,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "Consumers can check whether they prequalify, which is the prequalification stage.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See if you prequalify",
+        "section_id": "s1",
+        "scope_quote": "See if you prequalify"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "loan_amount",
+        "description": "Consumers may prequalify for loan amounts up to $40,000.",
+        "value": {
+          "min": null,
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "up_to"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "if you prequalify"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "up to $40,000",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "approval_status",
+        "description": "The ad states that prequalification is not an approval or a commitment to lend.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "Prequalification is not an approval or a commitment to lend",
+        "section_id": "s1",
+        "scope_quote": "Prequalification is not an approval or a commitment to lend"
+      }
+    ]
+  }
+}
