@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 10.15,
+    "input_tokens": 3851,
+    "output_tokens": 744,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "Consumers can check whether they prequalify for a ClearPath mortgage.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See if you prequalify",
+        "section_id": "s2",
+        "scope_quote": "See if you prequalify"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "approval_status",
+        "description": "A prequalification is only an estimate and is not an offer or an approval.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "A prequalification is an estimate, not an offer or approval",
+        "section_id": "s3",
+        "scope_quote": "not an offer or approval"
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "credit_check",
+        "description": "Prequalification uses only a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "it uses a soft credit\ncheck",
+        "section_id": "s3",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "approval_status",
+        "description": "Prequalification is not a loan offer, an approval, or a commitment to lend.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "commitment",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "It is not a loan offer, an approval, or a\ncommitment to lend.",
+        "section_id": "s7",
+        "scope_quote": "commitment to lend"
+      }
+    ]
+  }
+}

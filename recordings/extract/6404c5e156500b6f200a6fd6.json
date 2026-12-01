@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 13.4,
+    "input_tokens": 4781,
+    "output_tokens": 1682,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "other",
+        "description": "The loan consolidates debts into a single loan with a single payment.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "One loan. One payment.",
+        "section_id": "s8",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "fee",
+        "description": "There is no application fee.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "application",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "No application fee.",
+        "section_id": "s8",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "loan_amount",
+        "description": "Borrowers can borrow between $2,000 and $40,000.",
+        "value": {
+          "min": "2000",
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "Subject to credit approval."
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "Borrow $2,000 to $40,000",
+        "section_id": "s9",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "ongoing_apr",
+        "description": "Loan APRs range from 7.99% to 29.99%.",
+        "value": {
+          "min": "7.99",
+          "max": "29.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "Subject to credit approval.",
+          "Rates are accurate as of December 1, 2026."
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "APRs from 7.99% to 29.99%",
+        "section_id": "s9",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "credit_check",
+        "description": "Checking your rate uses a soft check that won't affect your credit score.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Checking your rate won't affect your credit score.",
+        "section_id": "s11",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c6",
+        "claim_type": "funding_time",
+        "description": "Funds can arrive as soon as the next business day.",
+        "value": {
+          "min": "1",
+          "max": "1",
+          "unit": "business_days",
+          "qualifier": "as_low_as"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Money as soon as the next business day",
+        "section_id": "s14",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c7",
+        "claim_type": "other",
+        "description": "ClearPath is trusted by more than 200,000 borrowers.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Trusted by more than 200,000 borrowers",
+        "section_id": "s15",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c8",
+        "claim_type": "loan_term",
+        "description": "Loans can be repaid over 24 to 60 months.",
+        "value": {
+          "min": "24",
+          "max": "60",
+          "unit": "months",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Repay over 24 to 60 months.",
+        "section_id": "s18",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c9",
+        "claim_type": "fee",
+        "description": "There is no prepayment penalty for paying the loan off early.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "prepayment",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "There is no prepayment penalty.",
+        "section_id": "s20",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c10",
+        "claim_type": "fee",
+        "description": "An origination fee of 1% to 6% of the loan amount is deducted from the loan before disbursement.",
+        "value": {
+          "min": "1",
+          "max": "6",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": "origination",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "deducted from your loan before you receive it"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "Origination fee | 1% to 6% of the loan amount, deducted from your loan before you receive it",
+        "section_id": "s28",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c11",
+        "claim_type": "other",
+        "description": "Consolidating credit card balances with the loan saves borrowers money, as in a testimonial claiming $2,300 saved.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": true,
+        "quote": "I rolled three card balances into one payment and saved $2,300.",
+        "section_id": "s38",
+        "scope_quote": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 9.12,
+    "input_tokens": 3775,
+    "output_tokens": 746,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "Consumers can see what home loan they may qualify for, which is a prequalification.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See what you may qualify for on your new home",
+        "section_id": "s3",
+        "scope_quote": "This is a prequalification"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "other",
+        "description": "Consumers receive an estimated loan amount and an estimated interest rate range based on self-reported income, assets, and debts plus a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "based on your self-reported income, assets, and debts plus a soft credit check"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "Get an estimated loan amount and an estimated interest rate range",
+        "section_id": "s4",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "credit_check",
+        "description": "The prequalification uses only a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "plus a soft credit check",
+        "section_id": "s4",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "approval_status",
+        "description": "The prequalification is not a loan offer, approval, commitment to lend, or locked rate.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "commitment",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "not a loan offer, approval, commitment to lend, or locked rate",
+        "section_id": "s4",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "credit_check",
+        "description": "A full credit review with a hard credit inquiry, plus verification, appraisal, and title review, is still required before a loan.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a full credit review with a hard credit inquiry are still required",
+        "section_id": "s4",
+        "scope_quote": null
+      }
+    ]
+  }
+}

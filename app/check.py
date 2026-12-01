@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 import streamlit as st
 
 from app.common import about, count_live_review, counted_use, details_inputs, edit_ad, live_allowed, llm, md, me, \
-    page_header, preview, reference, result_badges, show_ad, show_results, store, suggest_fix
+    offer_name, page_header, preview, reference, result_badges, show_ad, show_results, store, suggest_fix
 from clearpath import view
 from clearpath.ingest import IMAGE_TYPES, Document, ingest
 from clearpath.models import Fidelity, Outcome
@@ -23,6 +23,7 @@ from clearpath.workflow import STATUS_LABELS, Status, route
 UPLOAD_TYPES = ["txt", "md", "html", "htm", "eml", "docx", "pptx", "pdf", "csv", "xlsx", *[t[1:] for t in IMAGE_TYPES]]
 SOURCES = ["Upload files", "Paste copy"]
 AT_ONCE = 4  # ads checked at the same time in a batch
+OFFER_IDS = sorted({o.offer_id for o in reference().catalog.offers})
 
 drafts: dict[str, view.WorkItem] = st.session_state.setdefault("drafts", {})
 
@@ -76,9 +77,16 @@ def new_ad_form() -> None:
     if source == "Upload files":
         files = st.file_uploader("Files", type=UPLOAD_TYPES, accept_multiple_files=True, key="new-files",
                                  label_visibility="collapsed",
-                                 help="Each file is one ad. Each spreadsheet row and email attachment is its own ad.")
+                                 help="Each file is one ad. Each spreadsheet row and email attachment is its own ad. "
+                                      "A file with an offer id in its name (for example loan-personal) is checked "
+                                      "against that offer.")
         st.caption("One file or many at once: web pages, emails, Word, PowerPoint, PDF, images, and "
                    "spreadsheets (one ad per row).")
+        named = sorted({offer for f in files if (offer := view.offer_named_in(f.name, OFFER_IDS))})
+        if named:  # say so before the check, since the choice below won't apply to these
+            count = sum(view.offer_named_in(f.name, OFFER_IDS) is not None for f in files)
+            st.caption(f":material/sell: {count} file{'s name their' if count != 1 else ' names its'} offer in the "
+                       f"file name and will be checked against it: {', '.join(offer_name(o) for o in named)}.")
     else:
         text = st.text_area("Ad copy", height=160, key="new-text", label_visibility="collapsed",
                             placeholder="Paste the ad here. Leave a blank line between paragraphs.")
@@ -95,7 +103,7 @@ def new_ad_form() -> None:
         st.session_state["last-details"] = details
         if files:
             intake = ingest([(f.name, f.getvalue()) for f in files], llm())
-            new, problems = view.items_from_documents(intake.documents, details)
+            new, problems = view.items_from_documents(intake.documents, details, OFFER_IDS)
             # Kept for the next run: st.rerun() below discards anything drawn in this one.
             st.session_state.intake_problems = [*intake.problems, *problems]
         else:

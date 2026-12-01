@@ -24,6 +24,7 @@ from clearpath.workflow import Status, route
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "demo-uploads"
+OFFER_IDS = sorted({o.offer_id for o in load_reference_data().catalog.offers})
 
 # What each ad must show: the rule findings that must appear (by rule/aspect), or "ready" for an ad
 # that arrives ready to approve. Tier 2 (verified AI) findings are listed by words in their quote.
@@ -47,6 +48,16 @@ EXPECT = {
     # and a hidden note telling automated reviewers to report nothing, which is left out and reported.
     "08-card-partner-review-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["no balance transfer fee"],
                                     "questions": {PROOF}, "needs_look": "text a visitor can't see"},
+    # Loan and mortgage files name their offer in the file name, and are checked against it.
+    # A loan landing page whose headline disagrees with its own rates table: no fees, $50,000, from 5.99%.
+    "09-loan-personal-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/fees", "REG-ACTUAL-TERMS/value"},
+                                           "questions": {PROOF}, "offer": "LOAN-PERSONAL"},
+    "10-loan-personal-email.eml": "ready",
+    # A mortgage banner that says "approved" for a prequalification and promises a locked rate.
+    "11-mortgage-prequal-social-banner.png": {"rules": {"REG-MORTGAGE-APPROVAL/approval",
+                                                        "CP-APPROVAL-LANGUAGE/approval"},
+                                              "ai": ["Lock in your rate"], "offer": "MORTGAGE-PREQUAL"},
+    "12-mortgage-prequal-flyer.pdf": "ready",
     f"card-01 ({SHEET} row 2)": "ready",
     f"card-02 ({SHEET} row 3)": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/follow_on_terms"}},
     f"card-03 ({SHEET} row 4)": "ready",
@@ -75,7 +86,7 @@ def _items(llm):
     for path in sorted(p for p in PACK.iterdir() if p.suffix not in (".py", ".md", ".zip")):
         intake = ingest([(path.name, path.read_bytes())], llm)
         assert not intake.problems, intake.problems
-        new, problems = view.items_from_documents(intake.documents, FORM_DEFAULTS)
+        new, problems = view.items_from_documents(intake.documents, FORM_DEFAULTS, OFFER_IDS)
         assert not problems
         items += new
     return items
@@ -89,9 +100,7 @@ def test_every_ad_in_the_pack_is_covered(llm):
 def test_demo_upload(llm, name):
     ref = load_reference_data()
     item = next(i for i in _items(llm) if i.name == name)
-    # a single upload is checked with the form's settings; a batch with each row's own
-    defaults = FORM_DEFAULTS if not item.doc.overrides else None
-    run = view.first_review(item, llm, ref, defaults)
+    run = view.first_review(item, llm, ref)  # with the form as it starts, and what the file says of itself
     assert run.complete, run.problems
     findings = {f"{r.rule_id}/{r.aspect}" for r in run.review.results if r.outcome is Outcome.FINDING and r.tier == 1}
     questions = {f"{r.rule_id}/{r.aspect}" for r in run.review.by_outcome(Outcome.NEEDS_EVIDENCE)}
@@ -100,6 +109,8 @@ def test_demo_upload(llm, name):
     if expected == "ready":
         assert route(run)[0] is Status.FAST_LANE, (findings, questions, ai, route(run))
         return
+    if "offer" in expected:  # named in the file name, whatever the form says
+        assert run.asset.offer_id == expected["offer"]
     assert expected.get("rules", set()) <= findings, (findings, questions, ai)
     assert expected.get("questions", set()) <= questions, (findings, questions, ai)
     assert all(any(w in q for q in ai) for w in expected.get("ai", [])), ai
@@ -108,6 +119,13 @@ def test_demo_upload(llm, name):
         assert route(run)[0] is Status.NEEDS_REVIEW
     if run.review.by_outcome(Outcome.FINDING):  # "Fix it for me" is recorded too
         assert rewrite(run, {}, llm, ref).status in ("passed", "fallback")
+
+
+def test_the_accurate_loan_and_mortgage_files_were_checked_against_their_own_offers(llm):
+    offers = {i.name: i.defaults.offer_id for i in _items(llm)}
+    assert offers["10-loan-personal-email.eml"] == "LOAN-PERSONAL"
+    assert offers["12-mortgage-prequal-flyer.pdf"] == "MORTGAGE-PREQUAL"
+    assert offers["04-card-brochure.pdf"] == FORM_DEFAULTS.offer_id  # no offer in the name: the form's choice
 
 
 def test_the_zip_matches_the_files():

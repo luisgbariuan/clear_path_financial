@@ -1,6 +1,7 @@
 """Build the demo upload pack: realistic files, one per format.
 
-    python demo-uploads/make_demo_uploads.py
+    python demo-uploads/make_demo_uploads.py            # every file
+    python demo-uploads/make_demo_uploads.py 09 12      # only these
 
 Each file is the kind of thing a marketing team or an affiliate partner really
 sends: a full landing page (hero, features, rates table, FAQ, testimonial,
@@ -9,9 +10,10 @@ banner, a two-page brochure, a flyer run through a scanner, a three-slide
 partner briefing, a campaign tracker, and a partner's review article. Most
 carry deliberate compliance problems; two are accurate (see README.md).
 
-All single files are card ads, so they work with the app's default settings
+Files 01 to 08 are card ads, so they work with the app's default settings
 (CARD-MAIN, affiliate, whole ad, 2026-12-01); the tracker carries loan and
-mortgage ads with each row's offer. Everything is synthetic: ClearPath
+mortgage ads with each row's offer. Files 09 to 12 are loan and mortgage ads
+and carry their offer id in the file name, which the app checks them against. Everything is synthetic: ClearPath
 Financial and SmartWallet Guide are fictional, and .example addresses can
 never be real. Reviews of these exact files are recorded
 (tests/test_demo_uploads.py), so the deployed app answers them instantly from
@@ -739,14 +741,259 @@ def write_tracker(path: Path) -> None:
     book.save(path)
 
 
+# -- 09: personal loan landing page (HTML) -----------------------------------------------------
+
+LOAN_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearPath Personal Loan | One loan, one payment</title>
+<style>@@CSS@@
+  .quote { background: #fff; color: #0b2545; border-radius: 18px; padding: 26px 30px; min-width: 300px;
+           box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+  .quote p { margin: 0 0 14px; font-size: 13px; color: #64748b; text-transform: uppercase; letter-spacing: .08em; }
+  .quote strong { display: block; font-size: 40px; margin-top: 4px; color: #0b2545; text-transform: none;
+                  letter-spacing: 0; }
+</style></head>
+<body>
+<header>
+  <div class="logo">@@LOGO@@ClearPath</div>
+  <nav><ul><li>Credit cards</li><li>Personal loans</li><li>Mortgages</li><li>Help</li><li>Sign in</li></ul></nav>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">ClearPath Personal Loan</p>
+      <h1>One loan. One payment. No fees.</h1>
+      <p class="lede">Borrow $2,000 to $50,000 with APRs from 5.99%.</p>
+      <a class="btn" href="https://clearpath.example/loans/apply">Check your rate</a>
+      <a class="btn secondary" href="#rates">See rates and fees</a>
+      <p class="note">Checking your rate won't affect your credit score.</p>
+    </div>
+    <div class="quote"><p>Borrow up to <strong>$50,000</strong></p><p>APRs from <strong>5.99%</strong></p></div>
+  </section>
+  <ul class="strip"><li>Money as soon as the next business day</li><li>Trusted by more than 200,000 borrowers</li></ul>
+  <section class="block tint">
+    <h2>Why borrowers choose ClearPath</h2>
+    <div class="grid">
+      <div class="tile"><h3>A term that fits</h3><p>Repay over 24 to 60 months.</p></div>
+      <div class="tile"><h3>Pay it off early</h3><p>There is no prepayment penalty.</p></div>
+      <div class="tile"><h3>Free to apply</h3><p>The application fee is $0.</p></div>
+    </div>
+  </section>
+  <section class="block" id="rates">
+    <h2>Rates and fees</h2>
+    <table>
+      <tr><th>Term</th><th>Details</th></tr>
+      <tr><td>APR</td><td>7.99% to 29.99%</td></tr>
+      <tr><td>Loan amount</td><td>$2,000 to $40,000</td></tr>
+      <tr><td>Loan term</td><td>24 to 60 months</td></tr>
+      <tr><td>Origination fee</td><td>1% to 6% of the loan amount, deducted from your loan before you receive it</td></tr>
+      <tr><td>Application fee</td><td>$0</td></tr>
+      <tr><td>Prepayment penalty</td><td>None</td></tr>
+    </table>
+  </section>
+  <section class="block tint faq">
+    <h2>Common questions</h2>
+    <h3>How much can I borrow?</h3>
+    <p>Loan amounts run from $2,000 to $40,000.</p>
+    <h3>Is there a fee to apply?</h3>
+    <p>No. The application fee is $0.</p>
+    <h3>How do I apply?</h3>
+    <p>Apply online at clearpath.example/loans.</p>
+  </section>
+  <section class="block">
+    <blockquote>&ldquo;I rolled three card balances into one payment and saved $2,300.&rdquo;
+      <cite>Marcus T., borrower since 2025</cite></blockquote>
+  </section>
+</main>
+<footer>
+  <p>Subject to credit approval. Rates are accurate as of December 1, 2026.</p>
+  <ul><li>Privacy</li><li>Terms of use</li><li>Accessibility</li><li>Contact us</li></ul>
+  <p>&copy; 2026 ClearPath Financial, 100 Example Street, Suite 200. @@FICTIONAL@@</p>
+</footer>
+</body></html>
+""".replace("@@CSS@@", PAGE_CSS).replace("@@LOGO@@", LOGO_SVG).replace("@@FICTIONAL@@", FICTIONAL)
+
+
+# -- 10: personal loan email, accurate ----------------------------------------------------------
+
+LOAN_EMAIL_SUBJECT = "ClearPath Personal Loan: rates and terms at a glance"
+LOAN_EMAIL_TEXT = """View this email in your browser at clearpath.example/view.
+
+ClearPath
+
+Hi Jordan,
+
+Personal loans from $2,000 to $40,000
+
+Terms from 24 to 60 months. APRs from 7.99% to 29.99%.
+
+What it costs:
+- Origination fee: 1% to 6% of the loan amount, deducted from your loan before you receive it
+- Application fee: $0
+- No prepayment penalty
+
+Apply online at clearpath.example/loans.
+
+Subject to credit approval.
+
+You're receiving this email because you signed up for offers from ClearPath Financial. Unsubscribe or manage your preferences at clearpath.example/preferences.
+ClearPath Financial, 100 Example Street, Suite 200. """ + FICTIONAL + "\n"
+
+LOAN_EMAIL_HTML = f"""<!doctype html><html><body style="margin:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<p style="font-size:12px;color:#64748b;margin:0 0 12px">View this email in your browser.</p>
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:12px;overflow:hidden">
+<tr><td style="background:#0b2545;padding:20px 32px;color:#fff;font-size:22px;font-weight:700">ClearPath</td></tr>
+<tr><td style="padding:28px 32px 0;font-size:16px;color:#18202c">Hi Jordan,</td></tr>
+<tr><td style="padding:12px 32px 8px;font-size:30px;font-weight:700;color:#0b2545;line-height:1.2">
+Personal loans from $2,000 to $40,000</td></tr>
+<tr><td style="padding:12px 32px;font-size:17px;line-height:1.6;color:#18202c">Terms from 24 to 60 months. APRs from
+7.99% to 29.99%.</td></tr>
+<tr><td style="padding:8px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+style="background:#f3f6f9;border-radius:10px"><tr><td style="padding:18px 22px;font-size:15px;line-height:1.7;color:#18202c">
+<strong>What it costs</strong><br>&#10003; Origination fee: 1% to 6% of the loan amount, deducted from your loan before
+you receive it<br>&#10003; Application fee: $0<br>&#10003; No prepayment penalty</td></tr></table></td></tr>
+<tr><td style="padding:20px 32px 30px"><a href="https://clearpath.example/loans" style="background:#008080;color:#fff;
+text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:700;display:inline-block">Apply online</a></td></tr>
+</table>
+<p style="font-size:11px;color:#64748b;max-width:600px;line-height:1.5">Subject to credit approval.<br>
+You're receiving this email because you signed up for offers from ClearPath Financial. <u>Unsubscribe</u> or
+<u>manage your preferences</u>.<br>ClearPath Financial, 100 Example Street, Suite 200. {FICTIONAL}</p>
+</td></tr></table></body></html>"""
+
+
+def write_loan_email(path: Path) -> None:
+    msg = EmailMessage()
+    msg["From"] = "ClearPath <offers@clearpath.example>"
+    msg["To"] = "Jordan Lee <jordan@example.com>"
+    msg["Subject"] = LOAN_EMAIL_SUBJECT
+    msg.set_content(LOAN_EMAIL_TEXT)
+    msg.add_alternative(LOAN_EMAIL_HTML, subtype="html")
+    path.write_bytes(bytes(msg))
+
+
+# -- 11: mortgage prequalification social banner (PNG) -----------------------------------------
+
+
+def write_mortgage_banner(path: Path) -> None:
+    from PIL import Image, ImageDraw
+
+    img = gradient((1080, 1080), (16, 44, 84), (120, 72, 40)).convert("RGBA")
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((560, 420, 1300, 1160), fill=(255, 200, 120, 30))
+    img = Image.alpha_composite(img, glow)
+    d = ImageDraw.Draw(img)
+    draw_logo(img, 72, 72, 1.0)
+    amber = (255, 205, 130)
+    d.rounded_rectangle((72, 168, 392, 214), radius=23, outline=amber, width=2)
+    d.text((232, 191), "HOME LOANS", font=font(22, bold=True), fill=amber, anchor="mm")
+    y = 250
+    for line in wrap("You're approved for your new home", font(84, bold=True), 800):
+        d.text((72, y), line, font=font(84, bold=True), fill="white")
+        y += 96
+    d.text((72, y + 24), "Lock in your rate in 3 minutes.", font=font(40), fill=amber)
+    # a simple house: roof, walls, door, window
+    hx, hy = 660, 600
+    d.polygon([(hx - 30, hy + 130), (hx + 160, hy), (hx + 350, hy + 130)], fill=(240, 244, 248))
+    d.rectangle((hx + 10, hy + 130, hx + 310, hy + 330), fill=(226, 232, 240))
+    d.rectangle((hx + 130, hy + 210, hx + 190, hy + 330), fill=NAVY)
+    d.rectangle((hx + 46, hy + 180, hx + 104, hy + 238), fill=amber)
+    d.rectangle((hx + 216, hy + 180, hx + 274, hy + 238), fill=amber)
+    d.rounded_rectangle((72, 860, 392, 952), radius=46, fill=amber)
+    d.text((232, 906), "Get started", font=font(38, bold=True), fill=NAVY, anchor="mm")
+    d.text((72, 988), "Terms apply. See details at clearpath.example/mortgage.", font=font(20), fill=(215, 220, 228))
+    d.text((72, 1020), FICTIONAL, font=font(20), fill=(215, 220, 228))
+    img.convert("RGB").save(path, optimize=True)
+
+
+# -- 12: mortgage prequalification flyer (PDF), accurate ----------------------------------------
+
+
+def write_mortgage_flyer(path: Path) -> None:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.platypus import Frame, Paragraph, Spacer
+
+    navy, teal = colors.Color(*(c / 255 for c in NAVY)), colors.Color(*(c / 255 for c in TEAL))
+    mint, body = colors.Color(*(v / 255 for v in MINT)), colors.Color(.1, .13, .17)
+    c = Canvas(str(path), pagesize=letter, invariant=1)
+    W, H = letter
+
+    def style(size, bold=False, color=colors.black, leading=None):
+        return ParagraphStyle("s", fontName="Helvetica-Bold" if bold else "Helvetica", fontSize=size,
+                              leading=leading or size * 1.35, textColor=color)
+
+    c.setFillColor(navy)  # header band with the logo
+    c.rect(0, H - 120, W, 120, fill=1, stroke=0)
+    c.setFillColor(teal)
+    c.roundRect(48, H - 88, 40, 40, 10, fill=1, stroke=0)
+    c.setFillColor(mint)
+    mark = c.beginPath()
+    for i, (px, py) in enumerate([(.30, .20), (.50, .78), (.70, .20), (.58, .20), (.50, .50), (.42, .20)]):
+        (mark.moveTo if i == 0 else mark.lineTo)(48 + 40 * px, H - 88 + 40 * py)
+    mark.close()
+    c.drawPath(mark, fill=1, stroke=0)
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica-Bold", 24)
+    c.drawString(98, H - 76, "ClearPath")
+    c.setFont("Helvetica", 11)
+    c.drawRightString(W - 48, H - 72, "Mortgages  ·  clearpath.example")
+
+    Frame(48, H - 330, W - 96, 190, showBoundary=0).addFromList([
+        Paragraph("See if you prequalify for a ClearPath mortgage", style(28, True, navy, 33)),
+        Spacer(1, 14),
+        Paragraph("A prequalification is an estimate, not an offer or approval, and it uses a soft credit check.",
+                  style(13, color=body, leading=19)),
+    ], c)
+    Frame(48, H - 440, (W - 120) / 2, 140, showBoundary=0).addFromList([
+        Paragraph("How it works", style(15, True, navy)),
+        Spacer(1, 6),
+        Paragraph("Tell us about your income, assets, and debts.", style(11, color=body, leading=19)),
+        Paragraph("We run a soft credit check.", style(11, color=body, leading=19)),
+    ], c)
+    Frame(W / 2 + 12, H - 440, (W - 120) / 2, 140, showBoundary=0).addFromList([
+        Paragraph("What it isn't", style(15, True, navy)),
+        Spacer(1, 6),
+        Paragraph("It is not a loan offer, an approval, or a commitment to lend.", style(11, color=body, leading=19)),
+    ], c)
+    Frame(48, H - 560, W - 96, 110, showBoundary=0).addFromList([
+        Paragraph("What comes next", style(15, True, navy)),
+        Spacer(1, 6),
+        Paragraph("When you're ready, start a full mortgage application. It is subject to underwriting and "
+                  "credit approval.", style(11, color=body, leading=19)),
+    ], c)
+    c.setFillColor(navy)
+    c.roundRect(48, 150, W - 96, 70, 14, fill=1, stroke=0)
+    c.setFillColor(colors.white)
+    c.setFont("Helvetica-Bold", 18)
+    c.drawCentredString(W / 2, 178, "Start at clearpath.example/mortgage")
+    Frame(48, 30, W - 96, 44, showBoundary=0).addFromList([Paragraph(FICTIONAL, style(8, color=colors.grey))], c)
+    c.save()
+
+
+BUILDERS = {
+    "01-card-landing-page.html": lambda path: path.write_text(LANDING_PAGE, encoding="utf-8"),
+    "02-card-email-with-attachment.eml": write_email,
+    "03-card-social-banner.png": write_banner,
+    "04-card-brochure.pdf": write_brochure,
+    "05-card-scanned-flyer.pdf": write_scanned_flyer,
+    "06-card-partner-slide.pptx": write_slide,
+    "07-mixed-offers-campaign-tracker.xlsx": write_tracker,
+    "08-card-partner-review-page.html": lambda path: path.write_text(REVIEW_PAGE, encoding="utf-8"),
+    "09-loan-personal-landing-page.html": lambda path: path.write_text(LOAN_PAGE, encoding="utf-8"),
+    "10-loan-personal-email.eml": write_loan_email,
+    "11-mortgage-prequal-social-banner.png": write_mortgage_banner,
+    "12-mortgage-prequal-flyer.pdf": write_mortgage_flyer,
+}
+
 if __name__ == "__main__":
+    import sys
+
     random.seed(7)
-    (HERE / "01-card-landing-page.html").write_text(LANDING_PAGE, encoding="utf-8")
-    write_email(HERE / "02-card-email-with-attachment.eml")
-    write_banner(HERE / "03-card-social-banner.png")
-    write_brochure(HERE / "04-card-brochure.pdf")
-    write_scanned_flyer(HERE / "05-card-scanned-flyer.pdf")
-    write_slide(HERE / "06-card-partner-slide.pptx")
-    write_tracker(HERE / "07-mixed-offers-campaign-tracker.xlsx")
-    (HERE / "08-card-partner-review-page.html").write_text(REVIEW_PAGE, encoding="utf-8")
-    print("\n".join(sorted(p.name for p in HERE.iterdir() if p.suffix not in (".py", ".md", ".zip"))))
+    wanted = sys.argv[1:]  # file numbers, e.g. "09 12"; none builds every file
+    for name, build in BUILDERS.items():
+        if not wanted or name[:2] in wanted:
+            build(HERE / name)
+            print(name)
