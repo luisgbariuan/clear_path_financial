@@ -14,6 +14,8 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+from clearpath.workflow import Status
+
 APP = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
 EDIT_1 = "Pay 0% intro APR on new purchases for 12 months."
 EDIT_2 = EDIT_1 + " After that, a 19.99%–27.99% variable purchase APR applies."
@@ -56,8 +58,17 @@ def _button_starting(at: AppTest, prefix: str):
     return next(b for b in at.button if b.key and b.key.startswith(prefix))
 
 
+def _show(at: AppTest, status: Status) -> AppTest:
+    """Pick a queue filter."""
+    return at.segmented_control(key="queue-filter").set_value(status).run()
+
+
+def _open_drafts(at: AppTest) -> list[str]:
+    return [b.key for b in at.button if b.key and b.key.startswith("open-draft-")]
+
+
 def _check_sample(at: AppTest, label: str = DEMO) -> AppTest:
-    at.radio(key="new-source").set_value("Try a sample").run()
+    at.segmented_control(key="new-source").set_value("Try a sample").run()
     at.selectbox(key="new-sample").select(label).run()
     _button(at, "new-check").click().run()
     assert not at.exception, at.exception
@@ -139,8 +150,38 @@ def test_transcribed_sample_is_labeled():
 
 def test_spreadsheet_becomes_ten_ads_to_check():
     at = _check_sample(_signed_in(), "Spreadsheet of 10 ad variations")
-    assert len(at.selectbox(key="pick-draft").options) == 10
+    assert len(_open_drafts(at)) == 10
     assert _button(at, "check-all").label == "Check all 10"
+
+
+def test_a_batch_is_checked_together_and_its_clean_ads_submitted_in_one_click():
+    at = _check_sample(_signed_in(), "Spreadsheet of 10 ad variations")
+    _button(at, "check-all").click().run()
+    assert not at.exception, at.exception
+    assert _button(at, "submit-clean").label == "Submit the 4 with nothing found"
+    _button(at, "submit-clean").click().run()
+    assert at.success[0].value.startswith("Submitted 4 ads: 4 ready to approve")
+    assert len(_open_drafts(at)) == 6  # the ones with problems stay, to be fixed
+
+
+def test_adding_a_second_ad_shows_its_results():
+    """After "New ad" and Check, the page used to stay on the form and hide the result."""
+    at = _check_sample(_signed_in())
+    _button(at, "new-ad").click().run()
+    _check_sample(at, "Landing page (HTML)")
+    assert not any(b.key == "new-check" for b in at.button)  # the form is gone
+    assert "problems to fix" in at.error[0].value
+    assert _button(at, "back-to-list").label == "All my ads (2)"
+
+
+def test_a_refused_upload_says_why():
+    """The message used to be drawn and then wiped by the page reloading."""
+    at = _signed_in()
+    at.segmented_control(key="new-source").set_value("Upload files").run()
+    at.file_uploader(key="new-files").upload("tracker.csv", b"headline,notes\n0% APR forever,x\n", "text/csv").run()
+    _button(at, "new-check").click().run()
+    assert not at.exception, at.exception
+    assert any("no copy column" in w.value for w in at.warning)
 
 
 def test_an_uncached_request_is_incomplete_not_clean():
@@ -166,17 +207,17 @@ def test_pre_checks_are_not_logged():
 def test_queue_is_seeded_and_routed():
     at = _signed_in("Reviewer")
     assert at.title[0].value == "Review queue"
-    at.radio(key="queue-filter").set_value("fast_lane").run()
+    _show(at, Status.FAST_LANE)
     fast = [b.key for b in at.button if b.key and b.key.startswith("approve-")]
     assert len(fast) == 4 and not any("ad-png" in k for k in fast)  # the transcribed banner never fast-lanes
 
 
 def test_fast_lane_one_click_approval():
     at = _signed_in("Reviewer")
-    at.radio(key="queue-filter").set_value("fast_lane").run()
+    _show(at, Status.FAST_LANE)
     _button_starting(at, "approve-").click().run()
     assert at.success[0].value.startswith("Approved")
-    assert at.radio(key="queue-filter").options[3].endswith("(1)")
+    assert at.segmented_control(key="queue-filter").options[3].endswith("(1)")
 
 
 def test_reviewer_dismisses_a_finding_with_a_reason():
@@ -194,6 +235,15 @@ def test_approving_with_open_items_needs_a_reason():
     _button(at, "open-card-demo").click().run()
     _button(at, "approve-card-demo").click().run()
     assert any("still has open items" in e.value for e in at.error)
+    # The refusal used to hide the button the reviewer needs next.
+    assert any(b.key == "changes-card-demo" for b in at.button)
+
+
+def test_the_filled_button_is_the_likely_decision():
+    at = _signed_in("Reviewer")
+    _button(at, "open-card-demo").click().run()  # two open problems: sending it back is the likely decision
+    assert _button(at, "changes-card-demo").proto.type == "primary"
+    assert _button(at, "approve-card-demo").proto.type == "secondary"
 
 
 # -- the whole loop, across two sessions --------------------------------------------------------------
@@ -202,7 +252,7 @@ def test_approving_with_open_items_needs_a_reason():
 def test_submit_request_changes_revise_resubmit_approve():
     marketer = _check_sample(_signed_in())
     _button(marketer, "draft-card-demo-v1-submit").click().run()
-    assert "📥 Needs a full review" in marketer.success[0].value
+    assert "Needs a full review" in marketer.success[0].value
 
     reviewer = _signed_in("Reviewer")
     _button(reviewer, "open-card-demo-2").click().run()  # "card-demo" is the seeded copy
@@ -212,17 +262,22 @@ def test_submit_request_changes_revise_resubmit_approve():
     marketer.switch_page("app/mine.py").run()
     assert "Compliance asked for changes" in marketer.warning[0].value
     _edit(marketer, "mine-card-demo-2-v1", "headline", EDIT_2)
+    marketer.text_area(key="mine-card-demo-2-v2-reply").input("Fixed both, as asked.").run()
     _button(marketer, "mine-card-demo-2-v2-resubmit").click().run()
-    assert "⚡ Ready to approve" in marketer.success[0].value
+    assert "nothing flagged" in marketer.success[0].value
 
     reviewer.run()
-    reviewer.radio(key="queue-filter").set_value("fast_lane").run()
+    _show(reviewer, Status.FAST_LANE)
+    _button(reviewer, "open-card-demo-2").click().run()
+    assert any("Reply from Demo marketer" in i.value and "Fixed both" in i.value for i in reviewer.info)
     _button(reviewer, "approve-card-demo-2").click().run()
 
     reviewer.switch_page("app/audit.py").run()
     reviewer.selectbox(key="audit-ad").select("card-demo-2").run()
-    steps = list(reversed(reviewer.dataframe[0].value["Action"]))
+    log = reviewer.dataframe[0].value
+    steps = list(reversed(log["Action"]))
     assert steps == ["submitted", "routed", "changes requested", "resubmitted", "routed", "approved"]
+    assert log["Status after"][0] == "Approved" and len(log["Text fingerprint"][0]) == 12
 
 
 def test_the_demo_script_runs_entirely_from_the_cache():
@@ -233,12 +288,12 @@ def test_the_demo_script_runs_entirely_from_the_cache():
     _edit(marketer, "draft-card-demo-v2", "headline", EDIT_2)
     assert "Nothing found" in marketer.success[0].value
     _button(marketer, "draft-card-demo-v3-submit").click().run()
-    assert "⚡ Ready to approve" in marketer.success[0].value
+    assert "Ready to approve" in marketer.success[0].value
 
     reviewer = _signed_in("Reviewer")
-    reviewer.radio(key="queue-filter").set_value("fast_lane").run()
+    _show(reviewer, Status.FAST_LANE)
     _button(reviewer, "approve-card-demo-2").click().run()  # the ad just submitted
-    reviewer.radio(key="queue-filter").set_value("needs_review").run()
+    _show(reviewer, Status.NEEDS_REVIEW)
     _button(reviewer, "open-card-demo").click().run()
     _button(reviewer, "queue-card-demo-v1-draft").click().run()
     assert "Suggested fix" in _text(reviewer)

@@ -20,6 +20,7 @@ real deployment would use a database).
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import statistics
 import threading
@@ -32,7 +33,7 @@ from clearpath.checks import ReferenceData
 from clearpath.llm import STEPS
 from clearpath.models import Completeness, Fidelity, Model, Outcome
 from clearpath.pipeline import ReviewRun
-from clearpath.view import Decision, WorkItem, result_key
+from clearpath.view import Decision, WorkItem, also_noted_key, flag_key, result_key
 
 
 class Status(StrEnum):
@@ -43,10 +44,17 @@ class Status(StrEnum):
 
 
 STATUS_LABELS = {
-    Status.FAST_LANE: "⚡ Ready to approve",
-    Status.NEEDS_REVIEW: "📥 Needs a full review",
-    Status.CHANGES_REQUESTED: "✏️ Sent back for changes",
-    Status.APPROVED: "✅ Approved",
+    Status.FAST_LANE: "Ready to approve",
+    Status.NEEDS_REVIEW: "Needs a full review",
+    Status.CHANGES_REQUESTED: "Sent back for changes",
+    Status.APPROVED: "Approved",
+}
+# The same statuses in the submitter's words: "ready to approve" is the reviewer's view.
+SUBMITTER_LABELS = {
+    Status.FAST_LANE: "With compliance · nothing flagged",
+    Status.NEEDS_REVIEW: "With compliance · in review",
+    Status.CHANGES_REQUESTED: "Changes requested",
+    Status.APPROVED: "Approved",
 }
 Role = Literal["submitter", "reviewer", "system"]
 
@@ -71,6 +79,12 @@ def route(run: ReviewRun) -> tuple[Status, str]:
     evidence = len(run.review.by_outcome(Outcome.NEEDS_EVIDENCE))
     if findings or evidence:
         return Status.NEEDS_REVIEW, f"{_n(findings, 'problem')} to fix, {_n(evidence, 'question')} to answer."
+    if run.needs_look:  # an unread figure, hidden page text, or an ad that names another product
+        return Status.NEEDS_REVIEW, run.needs_look[0]
+    if any(f.demoted for f in run.review.advisory):
+        # The AI's evidence checked out, but a rule passed the same words. Two
+        # independent checks disagree, so a person reads the ad (D-040).
+        return Status.NEEDS_REVIEW, "A rule passed wording that the AI disputes with offer facts that check out."
     flags = len(run.review.advisory)
     return Status.FAST_LANE, "Nothing found on the checks." + (
         f" {_n(flags, 'possible issue')} flagged by AI." if flags else "")
@@ -93,6 +107,8 @@ class Event(Model):
     findings: int = 0
     evidence_requests: int = 0
     ai_flags: int = 0
+    content_sha256: str = ""  # fingerprint of this revision's text: what exactly was decided on
+    ad_text: str = ""  # the text itself, on submissions and approvals
     offer: str = ""
     policy_version: str = ""
     catalog_version: str = ""
@@ -109,6 +125,8 @@ class Submission:
     submitted_at: datetime
     updated_at: datetime
     request_note: str = ""  # the latest change request, shown to the submitter
+    reply_note: str = ""  # the submitter's reply, sent with a resubmission
+    fix_note: str = ""  # checked wording the reviewer added to the change request
     submitted_revisions: list[int] = field(default_factory=list)  # which revisions were sent for review
 
     @property
@@ -162,7 +180,8 @@ class Workflow:
             self._log(sub, "system", "system", "routed", note=reason, now=now)
             return sub
 
-    def resubmit(self, sub: Submission, submitter: str, now: datetime | None = None) -> None:
+    def resubmit(self, sub: Submission, submitter: str, note: str = "", now: datetime | None = None) -> None:
+        """Send a revised ad back. `note` is the submitter's reply to compliance (e.g. where the proof is)."""
         now = now or _now()
         with self.lock:
             if sub.status is not Status.CHANGES_REQUESTED:
@@ -171,8 +190,8 @@ class Workflow:
                 raise WorkflowError("Check your revised ad before resubmitting it.")
             sub.status, sub.route_reason = route(sub.item.latest)
             sub.submitted_revisions.append(sub.revision)
-            sub.updated_at = now
-            self._log(sub, submitter, "submitter", "resubmitted", now=now)
+            sub.updated_at, sub.reply_note = now, note.strip()
+            self._log(sub, submitter, "submitter", "resubmitted", note=note.strip(), now=now)
             self._log(sub, "system", "system", "routed", note=sub.route_reason, now=now)
 
     # -- reviewing ------------------------------------------------------------------------
@@ -181,12 +200,13 @@ class Workflow:
         """Confirm, dismiss, or undo one result (logged)."""
         with self.lock:
             self._require_open(sub)
+            what = describe(sub, key)
             if decision is None:
                 sub.item.decisions.pop(key, None)
-                action, note = "undone", key
+                action, note = "undone", what
             else:
                 sub.item.decisions[key] = decision
-                action, note = decision.status, f"{key} {decision.reason}".strip()
+                action, note = decision.status, f"{what}: {decision.reason}" if decision.reason else what
             sub.item.rewrite = None
             self._log(sub, reviewer, "reviewer", action, note=note)
 
@@ -205,11 +225,12 @@ class Workflow:
             if not note.strip():
                 raise WorkflowError("Tell the submitter what to change.")
             sub.status, sub.updated_at, sub.request_note = Status.CHANGES_REQUESTED, now or _now(), note.strip()
+            sub.reply_note = sub.fix_note = ""  # they belonged to the round that just ended
             self._log(sub, reviewer, "reviewer", "changes_requested", note=note.strip(), now=sub.updated_at)
 
     def _require_open(self, sub: Submission) -> None:
         if sub.status not in (Status.FAST_LANE, Status.NEEDS_REVIEW):
-            raise WorkflowError(f"This ad is {STATUS_LABELS[sub.status].split(' ', 1)[1].lower()}; "
+            raise WorkflowError(f"This ad is {STATUS_LABELS[sub.status].lower()}; "
                                 "there's nothing to decide right now.")
 
     # -- reading ----------------------------------------------------------------------------
@@ -260,13 +281,37 @@ class Workflow:
         run = sub.item.latest
         review = run.review if run else None
         findings, evidence, flags = sub.open_counts()
+        text = ad_text(sub.item)
         self.events.append(Event(
             at=now or _now(), actor=actor, role=role, asset_id=sub.id, ad=sub.item.name, revision=sub.revision,
             action=action, note=note, status=sub.status, findings=findings, evidence_requests=evidence,
-            ai_flags=flags, offer=(review.offer_label or "") if review else "",
+            ai_flags=flags, content_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest() if text else "",
+            ad_text=text if action in ("submitted", "resubmitted", "approved") else "",
+            offer=(review.offer_label or "") if review else "",
             policy_version=self.ref.policies.policy_version, catalog_version=self.ref.catalog.catalog_version,
             models=models_in_use(),
         ))
+
+
+def ad_text(item: WorkItem) -> str:
+    """The current revision's text, one paragraph per block."""
+    return "\n\n".join(s.text for s in item.asset.sections) if item.asset else ""
+
+
+def describe(sub: Submission, key: str) -> str:
+    """A result key in words, for the log: the rule and the words it is about."""
+    review = sub.item.latest.review if sub.item.latest else None
+    if review is not None:
+        for r in review.results:
+            if result_key(r) == key:
+                return f'{r.rule_id} ({r.aspect.replace("_", " ")}) on "{r.quote}"'
+        for f in review.advisory:
+            if flag_key(f) == key:
+                return f'AI possible issue on "{f.quote}"'
+        for f in review.duplicates:
+            if also_noted_key(f) == key:
+                return f'AI note on "{f.quote}"'
+    return key
 
 
 def models_in_use() -> str:

@@ -215,7 +215,7 @@ def evaluate_ad(ad: EvalAd, doc: Document, transcribe_calls: list[CallMeta], dat
     demoted = 0
     if run.review:
         for f in run.review.advisory:
-            if f.unverified and f.unverified[0].startswith("A rule check") and any(
+            if f.demoted and any(
                     overlap(f.quote, lb.quote, text) >= MATCH for lb in labels.expect):
                 demoted += 1
 

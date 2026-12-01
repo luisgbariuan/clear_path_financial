@@ -1,0 +1,22 @@
+# Look and feel of the app. Secrets live in secrets.toml (never committed).
+
+[client]
+toolbarMode = "minimal"          # hide Streamlit's own Deploy button and developer menu
+
+[theme]
+base = "light"
+primaryColor = "#2452cc"         # blue for actions; red is kept for problems
+backgroundColor = "#f6f7f9"      # page
+secondaryBackgroundColor = "#ffffff"   # inputs and menus
+textColor = "#18212c"
+borderColor = "#e1e5eb"
+linkColor = "#2452cc"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+baseFontSize = 15
+headingFontSizes = ["1.75rem", "1.3rem", "1.1rem", "1rem", "0.9rem", "0.8rem"]
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+baseRadius = "0.7rem"
+buttonRadius = "0.55rem"
+paddingTop = "2.75rem"
+paddingBottom = "4rem"
+showWidgetBorder = true

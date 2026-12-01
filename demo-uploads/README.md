@@ -31,7 +31,7 @@ cost nothing. Editing an ad makes a live check.
 | `04-brochure.pdf` | Designed one-page brochure | Accurate. **Nothing found**, ready to approve. |
 | `05-scanned-flyer.pdf` | Printed flyer, scanned (no text layer) | **Read by AI.** A 0% promotion on balance transfers, but the offer's promotion covers purchases only. **Fix it for me** passes. |
 | `06-partner-slide.pptx` | Partner briefing slide | "No fees, ever", but balance transfers carry a 3% fee. **Fix it for me** changes it to "No annual fee. 3% balance transfer fee applies." |
-| `07-campaign-variations.xlsx` | Campaign tracker, 8 ads | **8 ads at once**, across cards, loans, and mortgages, each row with its own offer: 3 accurate (ready to approve); an 18-month promotion with no follow-on APR; loan rates "from 5.99%" (the floor is 7.99%); "No fees" on a loan with an origination fee; "money the same day you apply" (proof needed); "you're approved" on a mortgage prequalification. |
+| `07-campaign-variations.xlsx` | Campaign tracker, 8 ads | **8 ads at once**, across cards, loans, and mortgages, each row with its own offer: 2 accurate (ready to approve); 1 that passes every rule but goes to a full review, because the AI points out that "No application fee" sits beside an origination fee the ad doesn't mention; an 18-month promotion with no follow-on APR; loan rates "from 5.99%" (the floor is 7.99%); "No fees" on a loan with an origination fee; "money the same day you apply" (proof needed); "you're approved" on a mortgage prequalification. |
 
 **About "Fix it for me":** on the landing page and the mortgage row, it shows
 suggested fixes instead of a rewrite. That's deliberate. A rewrite is offered

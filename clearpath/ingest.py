@@ -74,6 +74,7 @@ class Document(Model):
     overrides: dict[str, str] = {}  # metadata from spreadsheet columns, e.g. {"offer_id": "LOAN-PERSONAL"}
     transcribed_pages: list[int] = []  # PDF pages typed out by the model
     notes: list[str] = []  # what the converter couldn't read, for the reviewer
+    warnings: list[str] = []  # what a person must look at before approving (sends the ad to full review)
     visual_notes: list[str] = []  # the model's notes on layout and prominence: unverified hints
     original: bytes | None = None  # the image or PDF a transcription came from, to show side by side
     media_type: str | None = None
@@ -164,7 +165,13 @@ class _Reader:
         self._add(Document(name=name, format=_fmt(name), fidelity=Fidelity.EXACT, text=_decode(data)))
 
     def _html(self, name: str, data: bytes) -> None:
-        self._add(Document(name=name, format=_fmt(name), fidelity=Fidelity.EXACT, text=html_to_text(_decode(data))))
+        text, hidden = read_html(_decode(data), drop_hidden=True)
+        warnings = []
+        if hidden:
+            shown = "; ".join(f'"{h[:120]}{"…" if len(h) > 120 else ""}"' for h in hidden[:3])
+            warnings.append(f"This page has text a visitor can't see ({len(hidden)} hidden block"
+                            f"{'s' * (len(hidden) != 1)}). It was left out of the check: {shown}")
+        self._add(Document(name=name, format=_fmt(name), fidelity=Fidelity.EXACT, text=text, warnings=warnings))
 
     def _eml(self, name: str, data: bytes, depth: int = 0) -> None:
         msg = BytesParser(policy=policy.default).parsebytes(data)
@@ -390,13 +397,44 @@ _BLOCK_TAGS = {"p", "div", "section", "article", "header", "footer", "main", "as
 _SKIP_TAGS = {"script", "style", "noscript", "template", "head", "svg"}
 
 
+_VOID_TAGS = {"br", "img", "input", "hr", "meta", "link", "area", "base", "col", "embed", "source", "track", "wbr"}
+_HIDDEN_STYLE = re.compile(r"display:none|visibility:hidden|opacity:0(?:\.0+)?(?:;|$)")
+_FONT_SIZE = re.compile(r"font-size:(\d*\.?\d+)(px|pt)?(?:;|$)")
+
+
+def _is_hidden(attrs) -> bool:
+    """True if this element is hidden from a visitor: the `hidden` attribute, or an inline
+    style that removes it (display:none, visibility:hidden, opacity:0, type under 3px).
+    Styles set in a stylesheet aren't read: that would take a browser."""
+    attrs = dict(attrs)
+    if "hidden" in attrs:
+        return True
+    style = re.sub(r"\s+", "", (attrs.get("style") or "").lower())
+    size = _FONT_SIZE.search(style)
+    return bool(_HIDDEN_STYLE.search(style)) or bool(size and float(size.group(1)) < 3)
+
+
 class _HTMLText(HTMLParser):
-    def __init__(self):
+    def __init__(self, drop_hidden: bool = False):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.skipping = 0
+        self.drop_hidden = drop_hidden
+        self.hidden: list[str] = []  # the text of each hidden block that was left out
+        # While inside a hidden element: its tag name and how many of that tag are open,
+        # so its own closing tag ends the hidden stretch even if tags inside are unclosed.
+        self._hidden_tag: str | None = None
+        self._hidden_open = 0
 
     def handle_starttag(self, tag, attrs):
+        if self._hidden_tag:
+            self._hidden_open += tag == self._hidden_tag
+            self.hidden[-1] += " "
+            return
+        if self.drop_hidden and tag not in _VOID_TAGS and _is_hidden(attrs):
+            self._hidden_tag, self._hidden_open = tag, 1
+            self.hidden.append("")
+            return
         if tag in _SKIP_TAGS:
             self.skipping += 1
         elif tag == "br":
@@ -407,20 +445,38 @@ class _HTMLText(HTMLParser):
             self.parts.append(" | ")
 
     def handle_endtag(self, tag):
+        if self._hidden_tag:
+            self._hidden_open -= tag == self._hidden_tag
+            if self._hidden_open == 0:
+                self._hidden_tag = None
+            return
         if tag in _SKIP_TAGS:
             self.skipping = max(0, self.skipping - 1)
         elif tag in _BLOCK_TAGS:
             self.parts.append("\n\n")
 
     def handle_data(self, data):
-        if not self.skipping:
+        if self._hidden_tag:
+            self.hidden[-1] += data
+        elif not self.skipping:
             self.parts.append(re.sub(r"\s+", " ", data))
 
 
-def html_to_text(html: str) -> str:
-    """The text a browser would show, one paragraph per block element."""
-    parser = _HTMLText()
+def read_html(html: str, drop_hidden: bool = False) -> tuple[str, list[str]]:
+    """(the text a browser would show, one paragraph per block element; the hidden text left out).
+
+    With `drop_hidden`, text a visitor can't see is left out and returned separately, so
+    a hidden disclosure can't count as shown and hidden wording can't reach the checks.
+    """
+    parser = _HTMLText(drop_hidden)
     parser.feed(html)
     parser.close()
     lines = [line.strip().strip("|").strip() for line in "".join(parser.parts).split("\n")]
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+    hidden = [" ".join(h.split()) for h in parser.hidden if h.strip()]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip(), hidden
+
+
+def html_to_text(html: str) -> str:
+    """All the text in the HTML, hidden or not (used for email bodies, whose hidden
+    preview line is shown in the inbox)."""
+    return read_html(html)[0]

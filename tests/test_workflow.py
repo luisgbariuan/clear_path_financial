@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 from datetime import UTC, date, datetime, timedelta
 
@@ -10,8 +11,8 @@ import pytest
 
 from clearpath import view
 from clearpath.checks import load_reference_data
-from clearpath.models import Asset
-from clearpath.pipeline import AssetDefaults, review_asset
+from clearpath.models import Asset, Outcome
+from clearpath.pipeline import AssetDefaults, review_asset, wrong_offer_warning
 from clearpath.workflow import Status, Workflow, WorkflowError, route
 from tests.test_reading import FakeLLM
 
@@ -159,3 +160,86 @@ def test_audit_csv_records_versions_and_models_for_every_step():
     assert first["offer"] == "CARD-MAIN v1" and first["policy_version"] == REF.policies.policy_version
     assert "judge=claude-opus-5-5/medium" in first["models"] and first["findings"] == "2"
     assert rows[2]["note"] == "Fix the scope." and rows[2]["actor"] == "Riley"
+
+
+# -- what keeps an ad out of one-click approval (D-040, D-041) ------------------------------------
+
+
+def test_an_ad_the_ai_disputes_with_verified_facts_needs_a_full_review():
+    """A rule passed the words; the AI cites offer facts that check out. Two checks disagree: a person reads it."""
+    dispute = {"quote": "Pay 0% intro APR on new purchases for 12 months", "section_id": "headline",
+               "problem": "Implies there are no costs.", "suggestion": None, "rule_ids": ["REG-DECEPTION"],
+               "offer_facts": [{"path": "balance_transfer_fee_pct", "value": "3"}]}
+    run = review_asset(_asset(GOOD), FakeLLM(extract=[{"claims": [PROMO_OK, FOLLOW_ON]}],
+                                             judge=[{"issues": [dispute]}]), REF)
+    assert [f.demoted for f in run.review.advisory] == [True] and not run.review.by_outcome(Outcome.FINDING)
+    status, reason = route(run)
+    assert status is Status.NEEDS_REVIEW and "disputes" in reason
+
+
+def test_a_figure_no_check_read_sends_the_ad_to_a_person():
+    """The model returned nothing about "5% back": an omission can't be verified, but it can be noticed."""
+    run = _run(GOOD + " Earn 5% back.", [PROMO_OK, FOLLOW_ON])
+    assert run.complete and not run.review.by_outcome(Outcome.FINDING)
+    assert run.needs_look == ["No check picked up these figures, so read them yourself: 5%."]
+    assert route(run) == (Status.NEEDS_REVIEW, run.needs_look[0])
+    assert not _run(GOOD, [PROMO_OK, FOLLOW_ON]).needs_look  # every figure was read: nothing to add
+
+
+def test_an_ad_filed_under_the_wrong_offer_is_called_out():
+    loan_ad = _asset("Get a ClearPath personal loan with rates from 7.99% APR.")
+    card = next(o for o in REF.catalog.offers if o.offer_id == "CARD-MAIN")
+    loan = next(o for o in REF.catalog.offers if o.offer_id == "LOAN-PERSONAL")
+    assert "mentions a loan and never a card" in wrong_offer_warning(loan_ad, card)
+    assert wrong_offer_warning(loan_ad, loan) is None
+    assert wrong_offer_warning(_asset("Pay off card debt with a personal loan."), card) is None  # unsure: stay quiet
+    assert wrong_offer_warning(_asset("0% intro APR for 12 months."), card) is None  # names no product at all
+
+
+# -- replies, carried decisions, and who may approve ----------------------------------------------
+
+
+def test_a_reply_travels_with_the_resubmission_until_the_next_round():
+    wf = Workflow(REF)
+    sub = wf.submit(_item(_run(BAD, [PROMO_BT])), "Sam")
+    wf.request_changes(sub, "Riley", "Fix the scope.")
+    sub.item.runs.append(_run(GOOD, [PROMO_OK, FOLLOW_ON]))
+    wf.resubmit(sub, "Sam", note="  Done. Legal has the rate sheet.  ")
+    assert sub.reply_note == "Done. Legal has the rate sheet."
+    assert [e.note for e in wf.history(sub) if e.action == "resubmitted"] == ["Done. Legal has the rate sheet."]
+    sub.fix_note = "checked wording"
+    wf.request_changes(sub, "Riley", "One more thing.")
+    assert sub.reply_note == "" and sub.fix_note == ""  # both belonged to the round that just ended
+
+
+def test_a_dismissal_is_kept_when_the_next_version_raises_the_same_point():
+    item = _item(_run(BAD, [PROMO_BT]))
+    scope, follow_on = (view.result_key(r) for r in item.latest.review.by_outcome(Outcome.FINDING))
+    item.decisions = {scope: view.Decision(status="dismissed", reason="approved exception"),
+                      follow_on: view.Decision(status="confirmed")}
+    view.add_revision(item, _run(BAD, [PROMO_BT]))  # the same words come back
+    assert item.decisions == {scope: view.Decision(status="dismissed", reason="approved exception", carried=True)}
+    view.add_revision(item, _run(GOOD, [PROMO_OK, FOLLOW_ON]))  # the point is gone: so is the decision
+    assert item.decisions == {}
+
+
+def test_the_submitter_may_approve_their_own_ad_for_now():
+    """One user runs both sides today (D-039). Production would separate the two."""
+    wf = Workflow(REF)
+    sub = wf.submit(_item(_run(GOOD, [PROMO_OK, FOLLOW_ON])), "Sam")
+    wf.approve(sub, "Sam")
+    assert sub.status is Status.APPROVED
+
+
+def test_the_log_identifies_the_exact_text_and_says_what_was_dismissed():
+    wf = Workflow(REF)
+    sub = wf.submit(_item(_run(BAD, [PROMO_BT])), "Sam")
+    scope = next(r for r in sub.item.latest.review.results if r.aspect == "scope")
+    wf.mark(sub, "Riley", view.result_key(scope), view.Decision(status="dismissed", reason="ok per legal"))
+    wf.approve(sub, "Riley", note="Exception approved.")
+    submitted, routed, dismissed, approved = wf.history(sub)
+    fingerprint = hashlib.sha256(BAD.encode()).hexdigest()
+    assert {e.content_sha256 for e in wf.history(sub)} == {fingerprint}
+    assert submitted.ad_text == approved.ad_text == BAD and routed.ad_text == dismissed.ad_text == ""
+    assert dismissed.note == 'REG-ACTUAL-TERMS (scope) on "Move your existing card debt": ok per legal'
+    assert "content_sha256" in wf.csv().splitlines()[0]

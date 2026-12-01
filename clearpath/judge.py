@@ -270,7 +270,7 @@ def combine(review: Review, judgment: JudgmentResult, asset: Asset, policies: Po
             # A rule already checked these words and found no issue (e.g. an
             # understated "as low as" rate). The AI may disagree, but only as a
             # flag for a person: it can't override an encoded policy decision.
-            flag = flag.model_copy(update={"tier": 3, "unverified": [
+            flag = flag.model_copy(update={"tier": 3, "demoted": True, "unverified": [
                 f"A rule check ({r.rule_id}, {r.aspect}) found no issue with these words: {r.message}"
                 for r in cleared]})
         kept.append(flag)

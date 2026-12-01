@@ -41,7 +41,9 @@ EXPECT = {
     "loan-01 (07-campaign-variations.xlsx row 4)": {"rules": {"REG-ACTUAL-TERMS/value"}},
     "loan-02 (07-campaign-variations.xlsx row 5)": {"rules": {"REG-ACTUAL-TERMS/fees"}},
     "loan-03 (07-campaign-variations.xlsx row 6)": {"questions": {"CP-SUBSTANTIATION/substantiation"}},
-    "loan-04 (07-campaign-variations.xlsx row 7)": "ready",
+    # Passes every rule, but the AI disputes "No application fee" with the origination-fee facts,
+    # so it gets a full review instead of one-click approval (D-040).
+    "loan-04 (07-campaign-variations.xlsx row 7)": {"disputed": "No application fee"},
     "mort-01 (07-campaign-variations.xlsx row 8)": {"rules": {"REG-MORTGAGE-APPROVAL/approval"}},
     "mort-02 (07-campaign-variations.xlsx row 9)": "ready",
 }
@@ -87,6 +89,9 @@ def test_demo_upload(llm, name):
     assert expected.get("rules", set()) <= findings, (findings, questions, ai)
     assert expected.get("questions", set()) <= questions, (findings, questions, ai)
     assert all(any(w in q for q in ai) for w in expected.get("ai", [])), ai
+    if "disputed" in expected:
+        assert route(run)[0] is Status.NEEDS_REVIEW and not run.review.by_outcome(Outcome.FINDING)
+        assert any(f.demoted and expected["disputed"] in f.quote for f in run.review.advisory)
     if run.review.by_outcome(Outcome.FINDING):  # "Fix it for me" is recorded too
         assert rewrite(run, {}, llm, ref).status in ("passed", "fallback")
 

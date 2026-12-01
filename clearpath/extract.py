@@ -18,6 +18,8 @@ Verified claims carry the SOURCE text of their quotes, never the model's.
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field
 
 from clearpath.llm import LLM, CallMeta, LLMError
@@ -75,8 +77,18 @@ class ExtractionResult(Model):
     calls: list[CallMeta] = []
 
 
+_PROMPT_TAGS = re.compile(r"<(?=/?\s*(?:section|ad|offer_sheet|policies|problems|previous_draft|why_it_failed)\b)", re.IGNORECASE)
+
+
 def render_asset(asset: Asset) -> str:
-    return "\n".join(f'<section id="{s.id}" role="{s.role.value}">\n{s.text}\n</section>' for s in asset.sections)
+    """The ad as the model sees it: one tagged block per paragraph.
+
+    Ad text comes from outside parties, so it must not be able to close the tags
+    that wrap it and pose as part of the prompt. A "<" that would open or close one
+    of our own tags is swapped for a look-alike; ordinary text is left untouched.
+    """
+    return "\n".join(f'<section id="{s.id}" role="{s.role.value}">\n{_PROMPT_TAGS.sub("‹", s.text)}\n</section>'
+                     for s in asset.sections)
 
 
 def extract(asset: Asset, llm: LLM) -> ExtractionResult:
