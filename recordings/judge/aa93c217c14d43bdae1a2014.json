@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.41,
+    "input_tokens": 2502,
+    "output_tokens": 555,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Say goodbye to high-interest card debt",
+        "section_id": "s2",
+        "problem": "The headline suggests the card will help consumers escape existing high-interest card debt. The 0% intro APR covers only new purchases, and moving existing debt costs a 19.99%\u201327.99% variable APR plus a 3% fee. The body's clarification does not cure a headline that misleads on its own.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "0% intro APR on new purchases for 12 months"
+      }
+    ]
+  }
+}

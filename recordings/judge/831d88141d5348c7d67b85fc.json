@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.64,
+    "input_tokens": 2450,
+    "output_tokens": 407,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "No fees, ever",
+        "section_id": "s6",
+        "problem": "Consumers would believe the card carries no fees of any kind. In fact, the offer charges a 3% balance transfer fee. Only the annual fee is $0.",
+        "offer_facts": [
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "$0 annual fee. A 3% fee applies to balance transfers."
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 8.54,
+    "input_tokens": 2325,
+    "output_tokens": 664,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% intro APR for 12 months on balance",
+        "section_id": "s2",
+        "problem": "Consumers would expect a 0% intro APR on balance transfers for 12 months. The offer's 0% intro promo covers purchases only, and balance transfers carry a 19.99%\u201327.99% variable APR from the start.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "0% intro APR for 12 months on purchases. After that, a 19.99%\u201327.99% variable APR applies. Balance transfers: 19.99%\u201327.99% variable APR; 3% balance transfer fee."
+      }
+    ]
+  }
+}

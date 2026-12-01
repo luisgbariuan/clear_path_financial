@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 11.02,
+    "input_tokens": 3526,
+    "output_tokens": 1353,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "other",
+        "description": "The ad invites consumers to transfer their existing balances to a ClearPath card, presenting balance transfers as an available feature.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Transfer your balances to ClearPath",
+        "section_id": "s2",
+        "scope_quote": "Transfer your balances"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "promo_apr",
+        "description": "A 0% introductory APR applies for 12 months to purchases made in the first 12 months after account opening.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": {
+          "min": "12",
+          "max": "12",
+          "unit": "months",
+          "qualifier": "exact"
+        },
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [
+          "on purchases made in the first 12 months after account opening"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "0% intro APR for 12 months",
+        "section_id": "s3",
+        "scope_quote": "on purchases made in the first 12 months after account opening"
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "ongoing_apr",
+        "description": "After the intro period, a variable APR of 19.99% to 27.99% applies to purchases.",
+        "value": {
+          "min": "19.99",
+          "max": "27.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [
+          "variable APR",
+          "after the intro period ends"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "After that, a 19.99%\u201327.99% variable APR applies.",
+        "section_id": "s3",
+        "scope_quote": "on purchases made in the first 12 months after account opening"
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "promo_apr",
+        "description": "The 0% intro APR does not apply to balance transfers.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "The intro APR does not apply to balance transfers",
+        "section_id": "s3",
+        "scope_quote": "does not apply to balance transfers"
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "ongoing_apr",
+        "description": "Balance transfers carry a variable APR of 19.99% to 27.99%.",
+        "value": {
+          "min": "19.99",
+          "max": "27.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [
+          "variable APR"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "carry a 19.99%\u201327.99% variable APR",
+        "section_id": "s3",
+        "scope_quote": "balance transfers, which carry"
+      },
+      {
+        "claim_id": "c6",
+        "claim_type": "fee",
+        "description": "Balance transfers are subject to a 3% balance transfer fee.",
+        "value": {
+          "min": "3",
+          "max": "3",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "balance_transfer",
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a 3% balance transfer fee",
+        "section_id": "s3",
+        "scope_quote": "balance transfers, which carry"
+      }
+    ]
+  }
+}

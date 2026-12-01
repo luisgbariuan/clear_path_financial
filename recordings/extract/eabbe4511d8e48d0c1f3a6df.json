@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 6.01,
+    "input_tokens": 3320,
+    "output_tokens": 720,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The consumer is told they are prequalified for a home loan, based on self-reported information and a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [
+          "based on your self-reported information and a soft credit check",
+          "estimate of the loan amount and rate range you may qualify for"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "you're prequalified for a home loan",
+        "section_id": "s1",
+        "scope_quote": "Prequalification is an estimate of the loan amount and rate range you may qualify for"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "credit_check",
+        "description": "Prequalification was based on a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a soft credit check",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "approval_status",
+        "description": "Prequalification is not a loan approval.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "not a loan approval",
+        "section_id": "s1",
+        "scope_quote": "It is not a loan approval"
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "approval_status",
+        "description": "Prequalification is not a commitment to lend.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "commitment",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "a commitment to lend",
+        "section_id": "s1",
+        "scope_quote": "It is not a loan approval, a commitment to lend"
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "other",
+        "description": "Prequalification does not lock in an interest rate.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "a locked rate",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

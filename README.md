@@ -19,6 +19,12 @@ clean ads are ready to approve in one click and every decision is logged.
   visit takes about a minute to wake it.
 - **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on sample ads
   (cached: instant and free).
+- **Files to upload:** [`demo-uploads/`](demo-uploads/) has seven
+  realistic ads in the formats teams actually send: a landing page, a
+  promotional email with a Word attachment, a social banner, a designed
+  brochure, a scanned flyer, a partner slide, and a campaign tracker with 8
+  ads. The README there says what each one shows. Download them all
+  as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
 - **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
 ## How it raises the team's throughput
@@ -359,6 +365,7 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
+| `demo-uploads/` | Seven demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` regenerates them) |
 | `samples/` | `card-demo.yaml` (the card demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
 | `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |

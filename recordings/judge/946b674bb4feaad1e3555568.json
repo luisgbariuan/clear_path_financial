@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 8.33,
+    "input_tokens": 2004,
+    "output_tokens": 645,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "No application fee.",
+        "section_id": "s1",
+        "problem": "Next to \"Borrow up to $40,000,\" stressing no application fee suggests the loan has no upfront cost and that you receive the full amount. In fact, an origination fee of 1% to 6% is taken out of the loan proceeds, so a $40,000 borrower could receive as little as $37,600.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          },
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Borrow up to $40,000. No application fee. Origination fee of 1%\u20136% is deducted from loan proceeds."
+      }
+    ]
+  }
+}

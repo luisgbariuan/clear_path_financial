@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 3.26,
+    "input_tokens": 2111,
+    "output_tokens": 51,
+    "cached": false
+  },
+  "output": {
+    "text": "0% APR for 15 months on\npurchases\n\nNo annual fee. Apply in minutes.",
+    "visual_notes": []
+  }
+}

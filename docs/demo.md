@@ -64,8 +64,10 @@ and forth by email. This tool does three things:
 
 ## 5. If asked
 
-- **Other formats:** upload a PDF, Word, PowerPoint, email, image, or
-  spreadsheet. Images are transcribed and labeled as transcribed.
+- **Other formats:** upload the files in `demo-uploads/`: a web page, an
+  email with a Word attachment, an image, a PDF, a scanned PDF, a
+  PowerPoint slide, and a spreadsheet of 8 ads. They answer instantly from
+  the cache, and that folder's README says what each one shows.
 - **What I'd do next:**
   - narrow the rule that keeps the AI from overruling a rule's "no issue"
     (the holdout miss);
