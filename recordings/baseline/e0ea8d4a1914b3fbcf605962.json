@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 2.25,
+    "input_tokens": 1304,
+    "output_tokens": 96,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Funds as soon as the next business day after approval.",
+        "kind": "question",
+        "explanation": "This funding-speed claim has no supporting fact in the offer sheet, so substantiation must be requested from the submitter under CP-SUBSTANTIATION."
+      }
+    ]
+  }
+}

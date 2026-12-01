@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 2.21,
+    "input_tokens": 2166,
+    "output_tokens": 52,
+    "cached": false
+  },
+  "output": {
+    "text": "ClearPath Personal Loan\n\nEvery dollar you borrow goes straight to\nyou.",
+    "visual_notes": []
+  }
+}

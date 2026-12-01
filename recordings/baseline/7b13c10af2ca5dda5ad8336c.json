@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 5.31,
+    "input_tokens": 1331,
+    "output_tokens": 329,
+    "cached": false
+  },
+  "output": {
+    "issues": []
+  }
+}

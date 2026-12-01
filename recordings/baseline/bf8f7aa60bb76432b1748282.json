@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.99,
+    "input_tokens": 1277,
+    "output_tokens": 261,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Guaranteed approval",
+        "kind": "problem",
+        "explanation": "The offer is not a firm offer of credit (firm_offer: false), so \"guaranteed\" approval language is prohibited."
+      },
+      {
+        "quote": "Guaranteed approval on your next home loan.",
+        "kind": "problem",
+        "explanation": "The product only reaches prequalification, which does not establish an approval or commitment to lend, so claiming approval overstates the consumer's status."
+      },
+      {
+        "quote": "Guaranteed approval on your next home loan.",
+        "kind": "problem",
+        "explanation": "The ad's overall impression is assured financing, but the offer requires full underwriting (income, asset, appraisal, title, and hard credit checks), which could result in denial. This contradiction matters to a consumer's decision."
+      }
+    ]
+  }
+}

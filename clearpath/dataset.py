@@ -58,6 +58,9 @@ class Label(Model):
     category: Category
     quote: str
     why: str
+    # Other words a reviewer could fairly point at for the same issue (e.g. the
+    # footnote itself, rather than the rate it should sit next to).
+    alt_quotes: list[str] = []
     rule: str | None = None  # required in "expect"; optional in "also_ok"
     fact: str | None = None  # an offer-sheet line that contradicts the ad
     value: str | None = None  # what that line holds
@@ -129,8 +132,9 @@ def validate(data: Dataset, ref: ReferenceData) -> list[str]:
         labels = data.labels.get(ad.id, AdLabels())
         for where, items in (("expect", labels.expect), ("also_ok", labels.also_ok), ("clean", labels.clean)):
             for item in items:
-                if item.quote not in ad.text:
-                    errors.append(f"{ad.id} {where}: quote not in the ad: {item.quote!r}")
+                for quote in [item.quote, *getattr(item, "alt_quotes", [])]:
+                    if quote not in ad.text:
+                        errors.append(f"{ad.id} {where}: quote not in the ad: {quote!r}")
         for label in labels.expect:
             errors += [f"{ad.id} expect {label.quote!r}: {e}" for e in _check_basis(label, offer, sheet, rules)]
         for label in labels.also_ok:
@@ -166,7 +170,9 @@ def _check_basis(label: Label, offer: Offer, sheet: dict[str, str], rules: dict)
 def holdout_fingerprint(data: Dataset) -> str:
     """sha256 of the holdout ads and their labels, in a canonical form."""
     ads = sorted((a.model_dump(mode="json") for a in data.split("holdout")), key=lambda a: a["id"])
-    payload = {"ads": ads, "labels": {a["id"]: data.labels[a["id"]].model_dump(mode="json") for a in ads},
+    # exclude_defaults: adding an optional field to the label schema doesn't change the fingerprint
+    payload = {"ads": ads, "labels": {a["id"]: data.labels[a["id"]].model_dump(mode="json", exclude_defaults=True)
+                                      for a in ads},
                "families": {k: v.model_dump(mode="json") for k, v in sorted(data.families.items())
                             if v.split == "holdout"}}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

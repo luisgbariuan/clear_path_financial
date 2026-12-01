@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "step": "repair",
+    "model": "claude-haiku-5-5",
+    "seconds": 2.83,
+    "input_tokens": 415,
+    "output_tokens": 43,
+    "cached": false
+  },
+  "output": {
+    "quote": "See what you may qualify for on your next home loan. Prequalification only, not an approval or commitment to lend."
+  }
+}

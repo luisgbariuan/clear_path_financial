@@ -178,3 +178,11 @@ def test_approval_scope_rules_need_a_scope_spec():
     rule["scope"] = None
     with pytest.raises(ValidationError, match="need a scope spec"):
         PolicyRule.model_validate(rule)
+
+
+def test_a_single_amount_inside_the_range_is_an_example_not_a_promise():
+    from clearpath.models import Value, UsdRange
+    offer = UsdRange(min=2000, max=40000, unit="usd")
+    assert compare(Value(min=25000, max=25000, unit="usd"), offer, single_value_ok=True).ok
+    assert not compare(Value(min=50000, max=50000, unit="usd"), offer, single_value_ok=True).ok
+    assert not compare(Value(min=25000, max=25000, unit="usd"), offer).ok  # rates keep the strict reading

@@ -2,9 +2,9 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 2.68,
+    "seconds": 2.64,
     "input_tokens": 1315,
-    "output_tokens": 156,
+    "output_tokens": 147,
     "cached": false
   },
   "output": {
@@ -14,6 +14,6 @@
         "text": "Rates from 7.99% to 29.99% APR, no application fee. Origination fee of 1%\u20136%, deducted from loan proceeds."
       }
     ],
-    "summary": "Corrected the APR to the offer's 7.99%\u201329.99% range and replaced the false \"no fees, ever\" claim with \"no application fee\" plus disclosure of the 1%\u20136% origination fee deducted from proceeds."
+    "summary": "Corrected the APR to the offer's 7.99%\u201329.99% range and replaced the false \"no fees, ever\" claim with \"no application fee\" plus the 1%\u20136% origination fee disclosure."
   }
 }

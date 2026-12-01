@@ -43,7 +43,10 @@ STEPS: dict[str, StepConfig] = {
     "judge": StepConfig("claude-opus-5-5", "medium"),  # open review: judgment over the whole ad
     "transcribe": StepConfig("claude-opus-5-5", "low"),  # type out the text in an image or scanned page
     "rewrite": StepConfig("claude-opus-5-5", "medium"),  # draft fixed wording for the flagged paragraphs
+    "baseline": StepConfig("claude-opus-5-5", "medium"),  # evaluation only: the single-prompt alternative
 }
+# USD per million tokens (input, output), for the evaluation's cost estimate.
+PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-haiku-5-5": (0.10, 0.50)}
 # Models that support server-side refusal fallbacks: if the model declines,
 # the API retries the same request on a fallback model inside the same call.
 _FALLBACK_MODELS = {"claude-opus-5-5"}

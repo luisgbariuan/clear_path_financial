@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 4.05,
+    "input_tokens": 1775,
+    "output_tokens": 254,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Transfer your balances to ClearPath anytime and pay 0% intro APR on them for 12 months.",
+        "kind": "problem",
+        "explanation": "The 0% intro balance transfer APR applies only to transfers made within 60 days of account opening, so saying consumers can transfer \"anytime\" and get the promo misstates the offer's scope and misleads about a material term."
+      }
+    ]
+  }
+}

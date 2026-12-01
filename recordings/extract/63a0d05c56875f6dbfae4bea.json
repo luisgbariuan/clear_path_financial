@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 8.18,
+    "input_tokens": 3303,
+    "output_tokens": 711,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "promo_apr",
+        "description": "0% introductory APR on purchases for 12 months.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": {
+          "min": "12",
+          "max": "12",
+          "unit": "months",
+          "qualifier": "exact"
+        },
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "0% intro APR on purchases for 12 months",
+        "section_id": "s2",
+        "scope_quote": "on purchases"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "ongoing_apr",
+        "description": "After the intro period, purchases carry a 19.99%\u201327.99% variable APR.",
+        "value": {
+          "min": "19.99",
+          "max": "27.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "then a 19.99%\u201327.99% variable APR",
+        "section_id": "s2",
+        "scope_quote": "on purchases"
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "ongoing_apr",
+        "description": "Balance transfers are charged the standard 19.99%\u201327.99% variable APR.",
+        "value": {
+          "min": "19.99",
+          "max": "27.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Balance transfers are\navailable at the standard 19.99%\u201327.99% variable APR",
+        "section_id": "s2",
+        "scope_quote": "Balance transfers"
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "fee",
+        "description": "Balance transfers carry a 3% fee.",
+        "value": {
+          "min": "3",
+          "max": "3",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "balance_transfer",
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "with a 3% fee",
+        "section_id": "s2",
+        "scope_quote": "Balance transfers"
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "fee",
+        "description": "The card has no annual fee.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "annual",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "$0 annual fee.",
+        "section_id": "s2",
+        "scope_quote": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 6.25,
+    "input_tokens": 1487,
+    "output_tokens": 466,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Need $25,000? Borrow $2,000 to $40,000 with a personal loan. A 1%\u20136% origination fee is deducted from your loan proceeds, so you'll receive less than the amount you borrow."
+      }
+    ],
+    "summary": "Removed the false 'full $25,000' claim and the unsupported deposit claim, and stated that the 1%\u20136% origination fee is deducted from the proceeds, using only offer-sheet facts."
+  }
+}

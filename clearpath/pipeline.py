@@ -27,7 +27,7 @@ from clearpath.checks import ReferenceData, Review, review
 from clearpath.extract import ExtractionResult, extract
 from clearpath.ingest import Document
 from clearpath.judge import JudgmentResult, combine, judge
-from clearpath.llm import LLM
+from clearpath.llm import LLM, CallMeta
 from clearpath.models import Asset, Channel, Completeness, Fidelity, Model, Offer
 from clearpath.segment import segment
 
@@ -43,6 +43,7 @@ class ReviewRun(Model):
     segmentation_fallback: bool = False
     cached: bool = False  # any step was served from a recording instead of a live call
     seconds: float = 0.0
+    calls: list[CallMeta] = []  # every model call, for timing and cost
 
 
 def review_asset(asset: Asset, llm: LLM, ref: ReferenceData) -> ReviewRun:
@@ -58,7 +59,7 @@ def review_asset(asset: Asset, llm: LLM, ref: ReferenceData) -> ReviewRun:
     if result is not None and judgment.complete:
         result = combine(result, judgment, asset, ref.policies)
     calls = extraction.calls + judgment.calls
-    return ReviewRun(
+    return ReviewRun(calls=calls,
         asset=asset, extraction=extraction, judgment=judgment, review=result,
         complete=extraction.complete and judgment.complete,
         problems=extraction.problems + judgment.problems, cached=any(c.cached for c in calls),
@@ -82,6 +83,7 @@ def review_text(text: str, *, asset_id: str, title: str, channel: Channel, compl
         "problems": seg.problems + run.problems,
         "segmentation_fallback": seg.fallback,
         "cached": run.cached or bool(seg.meta and seg.meta.cached),
+        "calls": ([seg.meta] if seg.meta else []) + run.calls,
         "seconds": round(time.perf_counter() - started, 2),
     })
 

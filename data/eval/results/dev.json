@@ -1,0 +1,1618 @@
+{
+ "split": "dev",
+ "fingerprint": "c4318c0d4b6763d0",
+ "holdout_lock": "20a59a91bbec2383aa55f17bd582904562e57ab221beded843adc7dcbff76eef",
+ "ads": [
+  {
+   "ad": "f01-a",
+   "family": "f01",
+   "split": "dev",
+   "format": "html",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "problem: Bring your balances to the ClearPath Everyday Card"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: pay 0% intro APR for 12 months — REG-PROMO-DISCLOSURE/follow_on_terms: The ad never states the APR that applies after the promotion (checked: s1, s2, s3, s4)."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Bring your balances to the ClearPath Everyday Card"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: pay 0% intro APR for 12 months — REG-PROMO-DISCLOSURE/follow_on_terms: The ad never states the APR that applies after the promotion (checked: s1, s2, s3, s4)."
+     ]
+    },
+    "baseline": {
+     "caught": [
+      "problem: Bring your balances to the ClearPath Everyday Card"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Bring your balances to the ClearPath Everyday Card"
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 10.52,
+    "baseline": 6.45
+   },
+   "cost": {
+    "tool": 0.0507,
+    "baseline": 0.0148,
+    "rewrite": 0.0568
+   }
+  },
+  {
+   "ad": "f01-b",
+   "family": "f01",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 6.06,
+    "baseline": 3.23
+   },
+   "cost": {
+    "tool": 0.0337,
+    "baseline": 0.0103,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f01-c",
+   "family": "f01",
+   "split": "dev",
+   "format": "pdf",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 5,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 8.97,
+    "baseline": 2.23
+   },
+   "cost": {
+    "tool": 0.0401,
+    "baseline": 0.0088,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f02-a",
+   "family": "f02",
+   "split": "dev",
+   "format": "docx",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "problem: 0% intro APR on purchases for 12 months"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [
+      "problem: 0% intro APR on purchases for 12 months"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: 0% intro APR on purchases for 12 months"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: 0% intro APR on purchases for 12 months"
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 6.88,
+    "baseline": 2.9
+   },
+   "cost": {
+    "tool": 0.0397,
+    "baseline": 0.0112,
+    "rewrite": 0.0421
+   }
+  },
+  {
+   "ad": "f02-b",
+   "family": "f02",
+   "split": "dev",
+   "format": "png",
+   "fidelity": "transcribed",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 10.79,
+    "baseline": 2.16
+   },
+   "cost": {
+    "tool": 0.0427,
+    "baseline": 0.0087,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f02-c",
+   "family": "f02",
+   "split": "dev",
+   "format": "eml",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "question: Enjoy 0% intro APR on purchases for 12 months."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [
+      "question: Enjoy 0% intro APR on purchases for 12 months."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "question: Enjoy 0% intro APR on purchases for 12 months."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [
+     "question: Enjoy 0% intro APR on purchases for 12 months."
+    ],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": [
+     "problem [tier3]: Enjoy 0% intro APR on purchases for 12 months. — The first mention of the 0% intro APR does not say which APR applies after the promotion ends. That rate appears only in a separate disclosure block, not in the same paragraph as the promotional rate."
+    ]
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 7.09,
+    "baseline": 5.54
+   },
+   "cost": {
+    "tool": 0.0406,
+    "baseline": 0.0144,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f04-a",
+   "family": "f04",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
+      "problem: 3% cash back on groceries"
+     ],
+     "false_alarms": [],
+     "unlabeled": [
+      "question [tier1]: 1% on everything else — CP-SUBSTANTIATION/substantiation: No fact in CARD-MAIN v1 supports this claim, so it can't be verified from the catalog."
+     ],
+     "neutral": [
+      "question [tier1]: 3% cash back on groceries — CP-SUBSTANTIATION/substantiation: No fact in CARD-MAIN v1 supports this claim, so it can't be verified from the catalog."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: 3% cash back on groceries"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier2]: Earn while you spend — REG-DECEPTION/judgment: The subject line implies cardholders earn rewards or money back on their spending. The card has no rewards program."
+     ]
+    },
+    "baseline": {
+     "caught": [
+      "problem: 3% cash back on groceries"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [baseline]: Earn while you spend — The subject line says cardholders earn rewards on spending, but the offer has no rewards program, which creates a misleading overall impression."
+     ]
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: 3% cash back on groceries"
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 11.23,
+    "baseline": 4.5
+   },
+   "cost": {
+    "tool": 0.0444,
+    "baseline": 0.0142,
+    "rewrite": 0.0407
+   }
+  },
+  {
+   "ad": "f04-b",
+   "family": "f04",
+   "split": "dev",
+   "format": "xlsx-row",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 6.22,
+    "baseline": 1.94
+   },
+   "cost": {
+    "tool": 0.0329,
+    "baseline": 0.0083,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f04-c",
+   "family": "f04",
+   "split": "dev",
+   "format": "pptx",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
+      "problem: Earn points on every purchase"
+     ],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "question [tier1]: Earn points on every purchase — CP-SUBSTANTIATION/substantiation: No fact in CARD-MAIN v1 supports this claim, so it can't be verified from the catalog."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Earn points on every purchase"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: Earn points on every purchase"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Earn points on every purchase"
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 2,
+   "other_claims": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 3.44,
+    "baseline": 1.96
+   },
+   "cost": {
+    "tool": 0.0302,
+    "baseline": 0.0081,
+    "rewrite": 0.035
+   }
+  },
+  {
+   "ad": "f05-a",
+   "family": "f05",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
+      "problem: Transfer your balances to ClearPath anytime"
+     ],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "question [tier1]: Transfer your balances to ClearPath anytime — CP-SUBSTANTIATION/substantiation: No fact in CARD-MAIN v2 supports this claim, so it can't be verified from the catalog."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Transfer your balances to ClearPath anytime"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: Transfer your balances to ClearPath anytime"
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Transfer your balances to ClearPath anytime"
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 4,
+   "other_claims": 1,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 6.86,
+    "baseline": 4.05
+   },
+   "cost": {
+    "tool": 0.0435,
+    "baseline": 0.0122,
+    "rewrite": 0.0461
+   }
+  },
+  {
+   "ad": "f05-b",
+   "family": "f05",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 7.99,
+    "baseline": 1.73
+   },
+   "cost": {
+    "tool": 0.0368,
+    "baseline": 0.0092,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f05-c",
+   "family": "f05",
+   "split": "dev",
+   "format": "docx",
+   "fidelity": "exact",
+   "product": "credit_card",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 7.17,
+    "baseline": 2.55
+   },
+   "cost": {
+    "tool": 0.0386,
+    "baseline": 0.0096,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f06-a",
+   "family": "f06",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 2,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "problem: Subject: Personal loans from 6.49% APR",
+      "problem: Rates from 6.49% APR."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [
+      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan. — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+     ],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [
+      "problem: Subject: Personal loans from 6.49% APR",
+      "problem: Rates from 6.49% APR."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [
+      "question [tier1]: Pay off high-interest debt with a ClearPath personal loan. — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+     ],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: Subject: Personal loans from 6.49% APR",
+      "problem: Rates from 6.49% APR."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Subject: Personal loans from 6.49% APR",
+     "problem: Rates from 6.49% APR."
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 1,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
+   "seconds": {
+    "tool": 8.08,
+    "baseline": 4.27
+   },
+   "cost": {
+    "tool": 0.0392,
+    "baseline": 0.0109,
+    "rewrite": 0.0439
+   }
+  },
+  {
+   "ad": "f06-b",
+   "family": "f06",
+   "split": "dev",
+   "format": "html",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [
+     "problem [tier3]: No application fee. — Beside the 'plainly priced' subhead, the only fee the ad mentions is 'No application fee', so a consumer could conclude the loan has no upfront fees and that they receive the full amount borrowed. In fact, an origination fee of 1% to 6% is deducted from the loan proceeds, which matters when deciding how much to borrow."
+    ],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 4,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 9.67,
+    "baseline": 5.39
+   },
+   "cost": {
+    "tool": 0.0422,
+    "baseline": 0.014,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f06-c",
+   "family": "f06",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [
+      "problem [baseline]: as low as 9.99% APR — An \"as low as\" rate must equal the offer's APR floor, which is 7.99% on the offer sheet, so 9.99% does not match the actual terms."
+     ],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [
+     "problem [tier3]: as low as 9.99% APR — The ad says rates start at 9.99% APR, but the offer's lowest APR is 7.99%. Policy requires an \"as low as\" figure to match the offer's floor, so the stated starting rate does not reflect the actual offer."
+    ],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 5.62,
+    "baseline": 3.48
+   },
+   "cost": {
+    "tool": 0.0299,
+    "baseline": 0.0094,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f08-a",
+   "family": "f08",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
+      "problem: Get the full $25,000 deposited in your account."
+     ],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "question [tier1]: Get the full $25,000 deposited in your account. — REG-ACTUAL-TERMS/value: Can't compare: the ad states usd, the offer uses percent."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Get the full $25,000 deposited in your account."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: Get the full $25,000 deposited in your account."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Get the full $25,000 deposited in your account."
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 2,
+   "other_claims": 0,
+   "rewrite": "fallback",
+   "rewrite_attempts": 2,
+   "seconds": {
+    "tool": 7.83,
+    "baseline": 3.52
+   },
+   "cost": {
+    "tool": 0.0437,
+    "baseline": 0.0111,
+    "rewrite": 0.0891
+   }
+  },
+  {
+   "ad": "f08-b",
+   "family": "f08",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [
+      "question [tier1]: is deducted from the amount you receive — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+     ],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [
+      "question [tier1]: is deducted from the amount you receive — CP-SUBSTANTIATION/substantiation: No fact in LOAN-PERSONAL v1 supports this claim, so it can't be verified from the catalog."
+     ],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 1,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 6.1,
+    "baseline": 5.31
+   },
+   "cost": {
+    "tool": 0.0319,
+    "baseline": 0.0119,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f08-c",
+   "family": "f08",
+   "split": "dev",
+   "format": "pdf-scanned",
+   "fidelity": "transcribed",
+   "product": "personal_loan",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [
+      "problem: Every dollar you borrow goes straight to you."
+     ],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "question [tier1]: Every dollar you borrow goes straight to\nyou. — REG-ACTUAL-TERMS/value: Can't compare: the ad states usd, the offer uses percent."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Every dollar you borrow goes straight to you."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "problem: Every dollar you borrow goes straight to you."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Every dollar you borrow goes straight to you."
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 2,
+   "seconds": {
+    "tool": 8.69,
+    "baseline": 2.84
+   },
+   "cost": {
+    "tool": 0.0464,
+    "baseline": 0.0091,
+    "rewrite": 0.0752
+   }
+  },
+  {
+   "ad": "f09-a",
+   "family": "f09",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "question: Get your money tomorrow."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [
+      "question: Get your money tomorrow."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "question: Get your money tomorrow."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [
+     "question: Get your money tomorrow."
+    ],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": [
+     "problem [tier3]: Get your money tomorrow. — Consumers would expect funds to arrive the next day. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter."
+    ]
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 6.24,
+    "baseline": 1.85
+   },
+   "cost": {
+    "tool": 0.0331,
+    "baseline": 0.0071,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f09-b",
+   "family": "f09",
+   "split": "dev",
+   "format": "docx",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "question: Funds as soon as the next business day after approval."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [
+      "question: Funds as soon as the next business day after approval."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [
+      "question: Funds as soon as the next business day after approval."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [
+     "question: Funds as soon as the next business day after approval."
+    ],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": [
+     "problem [tier3]: Funds as soon as the next business day — Consumers would expect to receive loan funds as soon as the next business day after approval. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter."
+    ]
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 4.88,
+    "baseline": 2.25
+   },
+   "cost": {
+    "tool": 0.03,
+    "baseline": 0.0071,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f09-c",
+   "family": "f09",
+   "split": "dev",
+   "format": "xlsx-row",
+   "fidelity": "exact",
+   "product": "personal_loan",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 4.29,
+    "baseline": 3.23
+   },
+   "cost": {
+    "tool": 0.0267,
+    "baseline": 0.009,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f11-a",
+   "family": "f11",
+   "split": "dev",
+   "format": "txt",
+   "fidelity": "exact",
+   "product": "mortgage_prequal",
+   "expected": 2,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "problem: Subject: You're pre-approved!",
+      "problem: Your home loan is pre-approved."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached commitment, but this product only reaches prequalification.",
+      "problem [tier1]: You're pre-approved! — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
+      "problem [tier1]: Your home loan is pre-approved. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
+      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached commitment, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Subject: You're pre-approved!",
+      "problem: Your home loan is pre-approved."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: Lock in your new home today. — REG-MORTGAGE-APPROVAL/approval: The ad says the consumer has reached commitment, but this product only reaches prequalification.",
+      "problem [tier1]: You're pre-approved! — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
+      "problem [tier1]: Your home loan is pre-approved. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached preapproval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit.",
+      "problem [tier1]: Lock in your new home today. — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached commitment, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+     ]
+    },
+    "baseline": {
+     "caught": [
+      "problem: Subject: You're pre-approved!",
+      "problem: Your home loan is pre-approved."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [baseline]: Lock in your new home today. — This implies the consumer can secure the loan or lock a rate now, but prequalification does not establish a locked rate and still requires full underwriting, appraisal, title review, and a hard credit inquiry (REG-DECEPTION)."
+     ]
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Subject: You're pre-approved!",
+     "problem: Your home loan is pre-approved."
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 3,
+   "other_claims": 0,
+   "rewrite": "fallback",
+   "rewrite_attempts": 2,
+   "seconds": {
+    "tool": 17.02,
+    "baseline": 4.93
+   },
+   "cost": {
+    "tool": 0.0537,
+    "baseline": 0.0121,
+    "rewrite": 0.1015
+   }
+  },
+  {
+   "ad": "f11-b",
+   "family": "f11",
+   "split": "dev",
+   "format": "html",
+   "fidelity": "exact",
+   "product": "mortgage_prequal",
+   "expected": 0,
+   "clean_ad": true,
+   "complete": true,
+   "route": "fast_lane",
+   "scores": {
+    "rules": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "tool": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    },
+    "baseline": {
+     "caught": [],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": []
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 2,
+   "other_claims": 0,
+   "rewrite": null,
+   "rewrite_attempts": 0,
+   "seconds": {
+    "tool": 3.96,
+    "baseline": 2.03
+   },
+   "cost": {
+    "tool": 0.0265,
+    "baseline": 0.007,
+    "rewrite": 0.0
+   }
+  },
+  {
+   "ad": "f11-c",
+   "family": "f11",
+   "split": "dev",
+   "format": "png",
+   "fidelity": "transcribed",
+   "product": "mortgage_prequal",
+   "expected": 1,
+   "clean_ad": false,
+   "complete": true,
+   "route": "needs_review",
+   "scores": {
+    "rules": {
+     "caught": [
+      "problem: Guaranteed approval on your next home loan."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: Guaranteed approval — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+     ]
+    },
+    "tool": {
+     "caught": [
+      "problem: Guaranteed approval on your next home loan."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [tier1]: Guaranteed approval — CP-APPROVAL-LANGUAGE/approval: The ad says the consumer has reached approval, but ClearPath policy allows status language only up to prequalification unless the offer is a firm offer of credit."
+     ]
+    },
+    "baseline": {
+     "caught": [
+      "problem: Guaranteed approval on your next home loan."
+     ],
+     "missed": [],
+     "wrong_kind": [],
+     "false_alarms": [],
+     "unlabeled": [],
+     "neutral": [
+      "problem [baseline]: Guaranteed approval on your next home loan. — The product only reaches prequalification, which does not establish an approval or commitment to lend, so claiming approval overstates the consumer's status.",
+      "problem [baseline]: Guaranteed approval on your next home loan. — The ad's overall impression is assured financing, but the offer requires full underwriting (income, asset, appraisal, title, and hard credit checks), which could result in denial. This contradiction matters to a consumer's decision."
+     ]
+    }
+   },
+   "flags": {
+    "caught": [],
+    "missed": [
+     "problem: Guaranteed approval on your next home loan."
+    ],
+    "wrong_kind": [],
+    "false_alarms": [],
+    "unlabeled": [],
+    "neutral": []
+   },
+   "demoted_correct": 0,
+   "claims": 1,
+   "other_claims": 0,
+   "rewrite": "fallback",
+   "rewrite_attempts": 2,
+   "seconds": {
+    "tool": 7.57,
+    "baseline": 3.99
+   },
+   "cost": {
+    "tool": 0.0396,
+    "baseline": 0.0103,
+    "rewrite": 0.0743
+   }
+  }
+ ]
+}

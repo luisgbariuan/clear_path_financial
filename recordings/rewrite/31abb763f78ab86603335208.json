@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 5.45,
+    "input_tokens": 1707,
+    "output_tokens": 378,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Subject: Apply for 0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR"
+      },
+      {
+        "section_id": "s3",
+        "text": ""
+      }
+    ],
+    "summary": "I rewrote the subject line so it no longer implies the reader is already approved, since this is not a firm offer, and added the post-intro variable APR next to the 0% promo rate. I also deleted the cash back claim because the card has no rewards."
+  }
+}

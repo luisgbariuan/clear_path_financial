@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.52,
+    "input_tokens": 1312,
+    "output_tokens": 295,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get the full $25,000 deposited in your account.",
+        "kind": "problem",
+        "explanation": "The offer sheet deducts a 1\u20136% origination fee from loan proceeds, so a $25,000 borrower would receive roughly $23,500\u2013$24,750, not the full $25,000, which misleads on a decision-relevant fact."
+      }
+    ]
+  }
+}

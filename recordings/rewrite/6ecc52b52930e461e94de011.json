@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.04,
+    "input_tokens": 1265,
+    "output_tokens": 143,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s2",
+        "text": "Borrow $2,000 to $40,000, with an origination fee of 1% to 6% of the loan amount deducted from your loan proceeds, so you'll receive less than the full amount you borrow."
+      }
+    ],
+    "summary": "Replaced the false claim that borrowers receive every dollar with a disclosure that a 1%\u20136% origination fee is deducted from proceeds."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "segment",
+    "model": "claude-haiku-5-5",
+    "seconds": 1.47,
+    "input_tokens": 893,
+    "output_tokens": 80,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "first_line": 1,
+        "last_line": 1,
+        "role": "subject"
+      },
+      {
+        "first_line": 2,
+        "last_line": 2,
+        "role": "body"
+      },
+      {
+        "first_line": 3,
+        "last_line": 3,
+        "role": "body"
+      }
+    ]
+  }
+}
