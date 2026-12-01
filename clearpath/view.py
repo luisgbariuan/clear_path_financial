@@ -11,6 +11,7 @@ streamlit_app.py only draws. Everything it decides lives here:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
@@ -58,6 +59,52 @@ class WorkItem:
             return "incomplete"
         n = len(run.review.by_outcome(Outcome.FINDING))
         return f"{n} finding{'s' * (n != 1)}" if n else "no findings"
+
+
+def first_review(item: WorkItem, llm, ref: ReferenceData, defaults: AssetDefaults | None = None) -> ReviewRun:
+    """Review an item for the first time: a pre-sectioned asset as is, or a document (segmented first).
+
+    `defaults` (offer, channel, completeness, date) replace the item's own; a
+    spreadsheet row's columns were already merged into them when the item was
+    created, so only its id and title are taken from the row here.
+    """
+    from clearpath.pipeline import review_asset, review_document  # avoids a cycle at import time
+
+    if item.doc is None:
+        asset = item.asset if defaults is None else Asset.model_validate(item.asset.model_dump() | defaults.model_dump())
+        return review_asset(asset, llm, ref)
+    doc = item.doc.model_copy(update={"overrides": {k: v for k, v in item.doc.overrides.items()
+                                                    if k in ("asset_id", "title")}})
+    return review_document(doc, defaults or item.defaults, llm, ref)
+
+
+def add_revision(item: WorkItem, run: ReviewRun) -> None:
+    """Make a review the item's latest revision (decisions and drafts start fresh)."""
+    item.runs.append(run)
+    item.decisions = {}
+    item.rewrite = None
+    if run.asset is not None:
+        item.asset = run.asset
+        item.defaults = AssetDefaults(channel=run.asset.channel, completeness=run.asset.completeness,
+                                      offer_id=run.asset.offer_id, campaign_date=run.asset.campaign_date)
+
+
+def items_from_documents(docs: list[Document], defaults: AssetDefaults) -> tuple[list[WorkItem], list[str]]:
+    """One WorkItem per document, with its spreadsheet columns merged into the defaults."""
+    from clearpath.pipeline import document_defaults
+
+    items, problems = [], []
+    for doc in docs:
+        try:
+            doc_defaults = document_defaults(doc, defaults)
+        except ValueError as e:
+            problems.append(str(e))
+            doc_defaults = defaults
+        slug = re.sub(r"[^a-z0-9]+", "-", doc.name.lower()).strip("-") or "ad"
+        row_id = doc.overrides.get("asset_id")  # a spreadsheet row: name it by its own id
+        name = doc.overrides.get("title") or (f"{row_id} ({doc.name})" if row_id else doc.name)
+        items.append(WorkItem(id=slug, name=name, defaults=doc_defaults, doc=doc))
+    return items, problems
 
 
 def load_preset(path: Path) -> WorkItem:
