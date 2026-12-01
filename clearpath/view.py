@@ -120,7 +120,7 @@ def items_from_documents(docs: list[Document], defaults: AssetDefaults) -> tuple
 
 
 def load_preset(path: Path) -> WorkItem:
-    """A pre-sectioned sample (YAML): reviewed as-is, no segmentation."""
+    """A pre-sectioned ad (YAML), reviewed as-is with no segmentation. Used by tests and recorded scenarios."""
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     asset = Asset.model_validate({k: v for k, v in data.items() if k != "name"})
     defaults = AssetDefaults(channel=asset.channel, completeness=asset.completeness,

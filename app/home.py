@@ -1,16 +1,17 @@
-"""Home: what the tool does, and which side you're on."""
+"""Home: what the tool is for, which side you're on, and how to use it."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from app.common import SESSION_LIMIT, restart_control
+from app.common import start_over_control
 from clearpath.auth import read_secret
 
 st.title("ClearPath Compliance Review", icon=":material/verified_user:")
-if st.session_state.pop("restarted", False):
-    st.success("The demo was restarted: the sample ads are back in the queue and the audit log is empty.",
-               icon=":material/restart_alt:")
+if st.session_state.pop("started_over", False):
+    st.success("Everything was cleared: no submissions, an empty audit log, no drafts.", icon=":material/restart_alt:")
+if read_secret("ANTHROPIC_API_KEY") is None:
+    st.warning("AI checking isn't set up here (no API key), so new ads can't be checked.", icon=":material/key_off:")
 st.markdown(
     "Checks marketing ads for ClearPath's cards, loans, and mortgages **before** they go live: it compares "
     "every claim with the approved offer and the advertising rules, explains each problem, and suggests a fix. "
@@ -31,19 +32,25 @@ with c2.container(border=True, key="card-home-reviewer"):
         st.session_state.role, st.session_state.go_to = "Reviewer", "app/queue.py"
         st.rerun()
 
-with st.expander("How it works", icon=":material/info:"):
-    st.markdown(
-        "1. **The ad is read by AI**, which lists what it promises (rates, fees, \"approved\", \"no fees\"…) "
-        "with the exact words.\n"
-        "2. **Rules check each promise** against the approved offer: is the rate right, does the promotion "
-        "cover what the ad says, is the required disclosure next to it?\n"
-        "3. **AI reads the whole ad** for anything misleading no rule covers. It must cite the offer, and the "
-        "tool checks its citations; anything it can't back up is shown only as a *possible issue*.\n"
-        "4. **A person decides.** Clean ads arrive *ready to approve*; the rest get a full review.")
-notes = ["Shared demo: anyone with the password sees the same queue. It starts with a few sample ads.",
-         f"Each person gets {SESSION_LIMIT} new AI checks per session; the sample ads are free and instant."]
-if read_secret("ANTHROPIC_API_KEY") is None:
-    notes.append("No AI key is configured here, so only the sample ads can be checked.")
-st.caption(" ".join(notes))
-with st.popover("Restart the demo", icon=":material/restart_alt:"):
-    restart_control("home")
+with st.expander("How to use it", icon=":material/help:", expanded=True):
+    left, right = st.columns(2, gap="medium")
+    left.markdown(
+        "**Submitting ads**\n"
+        "1. Press **Start as a submitter**.\n"
+        "2. Upload your ads, one file or many at once, or paste the copy. Say which offer they are for.\n"
+        "3. Press **Check** to see what's wrong with each ad, the exact words, and a suggested fix. "
+        "Or press **Check and submit** to send them to compliance in one step.\n"
+        "4. Fix what's flagged, by editing the ad or with **Fix it for me**, then press **Submit**.\n"
+        "5. Follow your ads under **My submissions**. If compliance asks for changes, revise and resubmit there.")
+    right.markdown(
+        "**Reviewing ads**\n"
+        "1. Press **Start as a reviewer**. The queue shows what's waiting.\n"
+        "2. **Ready to approve** holds the ads where nothing was found. Read the preview and approve in one click.\n"
+        "3. **Needs full review** holds the rest. Open an ad: each result is numbered, and the same number "
+        "marks its words in the ad.\n"
+        "4. Dismiss anything that isn't a problem, with a reason. Then **Approve**, or **Request changes** with "
+        "the message already written for you.\n"
+        "5. Every decision is kept in the **Audit log**.")
+
+with st.popover("Start over", icon=":material/restart_alt:"):
+    start_over_control("home")

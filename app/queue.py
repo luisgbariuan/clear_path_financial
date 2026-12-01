@@ -69,7 +69,10 @@ def queue_list() -> None:
     if choice is Status.FAST_LANE:
         st.caption("Nothing was found on these. Read the preview and approve, or open one for a full look.")
     subs = wf.by_status(choice)
-    if not subs:
+    if not wf.submissions:
+        st.info("No ads have been submitted yet. They appear here as soon as a submitter sends them.",
+                icon=":material/inbox:")
+    elif not subs:
         st.info("Nothing here.", icon=":material/inbox:")
     for sub in subs:
         ad_row(sub)

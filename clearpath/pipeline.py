@@ -158,6 +158,12 @@ class AssetDefaults(Model):
     campaign_date: date
 
 
+# What the upload form starts with. The files in demo-uploads/ were recorded with these,
+# so uploading them with the form untouched answers from the cache.
+FORM_DEFAULTS = AssetDefaults(channel="affiliate", completeness="complete", offer_id="CARD-MAIN",
+                              campaign_date=date(2026, 12, 1))
+
+
 def document_defaults(doc: Document, defaults: AssetDefaults) -> AssetDefaults:
     """The upload's defaults with the document's own metadata (spreadsheet columns) applied.
 

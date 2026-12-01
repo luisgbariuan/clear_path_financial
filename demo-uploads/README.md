@@ -12,17 +12,21 @@ fictional, and `.example` web addresses can never be real.
 
 ## How to use them
 
-1. Open the app, sign in, and press **I'm submitting an ad**.
-2. Choose **Upload files** and drop in one file, or all of them at once.
+1. Open the app, sign in, and press **Start as a submitter**.
+2. Drop in one file, or all of them at once.
 3. **Leave the settings as they are** (ClearPath Everyday Card, Affiliate,
    Whole ad, 2026-12-01). Every file with `card` in its name is for the
    **ClearPath Everyday Card** offer, which is the one already selected. The
    `mixed-offers` spreadsheet carries card, loan, and mortgage ads, and each
    row names its own offer, so the setting doesn't matter for it.
-4. Press **Check**. One file opens straight away. Several files, or the
-   spreadsheet, give a list: press **Check all**, then **Submit the ones with
-   nothing found** to send the clean ads in one click, and open any other to
-   see what's wrong.
+4. Press **Check**. One file opens straight away with its results. Several
+   files, or the spreadsheet, give a list where each ad shows what was found
+   and where it will go. Open any ad to see what's wrong, then press **Submit
+   all**.
+
+   To skip the list, press **Check and submit**: all eight files become 20
+   ads, checked and sent to the review queue in one step, 6 ready to approve
+   and 14 for a full review.
 
 These exact files have been reviewed before, so results appear instantly and
 cost nothing. Editing an ad makes a live check.
@@ -47,6 +51,6 @@ and the mortgage "approved" row, it shows suggested fixes instead of a rewrite. 
 deliberate. A rewrite is offered only if it passes the same check as any ad,
 and on those the honest rewrite needs wording the rules can't yet verify.
 
-Then switch to **I'm reviewing ads** to see them in the queue (after pressing
-**Submit**). Approve the ready ones in one click, and send the rest back with
-the prefilled message.
+Then go to Home and press **Start as a reviewer** to see them in the queue.
+Approve the ready ones in one click, and send the rest back with the
+prefilled message. **Start over** on the home page empties the app again.
