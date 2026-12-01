@@ -169,3 +169,23 @@ rules:
       stage_limit: prequalification   # "pre-approved" or "approved" status claims are findings...
       unless_firm_offer: true         # ...unless the offer is a firm offer of credit
       forbid_guarantee: true
+
+# Never checked by this tool. Shown on every review's coverage panel and kept
+# in step with docs/sources.md ("Deliberately out of scope") by a test.
+not_checked:
+  - area: Visual prominence and type size
+    why: >-
+      Text alone can't show how large or prominent a disclosure is. Reg Z
+      comment 16(g)-4 uses prominence to identify the "first listing".
+  - area: Triggering-term disclosures (12 CFR 1026.16(b), 1026.24(d))
+    why: Out of scope for this build; an ad that states certain terms must also disclose others.
+  - area: Deferred interest (12 CFR 1026.16(h))
+    why: Out of scope; no ClearPath offer uses deferred interest.
+  - area: Fair lending in advertising (12 CFR 1002.4(b))
+    why: Out of scope; discouraging applicants on a prohibited basis is a judgment about audience and imagery.
+  - area: FCRA prescreen opt-out notices (15 U.S.C. 1681m(d), 12 CFR 1022.54)
+    why: Out of scope; no ClearPath offer is a prescreened firm offer.
+  - area: State licensing disclosures, CAN-SPAM, TCPA, and FTC Endorsement Guides
+    why: Out of scope; these depend on the state, channel, and affiliate relationship.
+  - area: Images, video, and audio beyond transcribed text
+    why: Pictures are read only for their text; audio and video aren't accepted.

@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 import time
 from dataclasses import dataclass
 from enum import StrEnum
@@ -56,6 +57,9 @@ class Mode(StrEnum):
     LIVE = "live"  # call the API; if a recording exists and the API fails, use it (marked cached)
     REPLAY = "replay"  # recordings only; never touches the network (tests)
     RECORD = "record"  # replay what's recorded; call the API only for new requests, and save them
+    # The app: reuse a recorded or earlier answer to an identical request (marked cached);
+    # otherwise call the API and remember the answer in memory (never written to disk).
+    CACHED = "cached"
 
 
 class CallMeta(Model):
@@ -81,10 +85,14 @@ def api_key() -> str | None:
 
 class LLM:
     def __init__(self, mode: Mode = Mode.LIVE, recordings: Path | None = None,
-                 client: anthropic.Anthropic | None = None):
+                 client: anthropic.Anthropic | None = None, memory: dict | None = None):
         self.mode = mode
         self.recordings = recordings
         self._client = client
+        self.memory = memory if memory is not None else {}  # CACHED mode; may be shared between sessions
+        self.live_allowed = True  # the app turns this off when a usage cap is reached
+        self.live_calls = 0  # how many calls actually went to the API
+        self._lock = threading.Lock()  # extraction and the open review call in parallel
 
     @property
     def client(self) -> anthropic.Anthropic:
@@ -127,13 +135,20 @@ class LLM:
 
     def call(self, step: str, system: str, user: str | list[dict], output_model: type[T]) -> tuple[T, CallMeta]:
         """`user` is the prompt text, or a list of content blocks (text, image, PDF document)."""
-        path = self._path(step, self._key(step, system, user, output_model))
-        if self.mode in (Mode.REPLAY, Mode.RECORD):
+        key = self._key(step, system, user, output_model)
+        path = self._path(step, key)
+        if self.mode is not Mode.LIVE:
             recorded = self._load(path, output_model)
             if recorded is not None:
                 return recorded
-            if self.mode is Mode.REPLAY:
-                raise LLMError(f"No recording for this {step} request (record it with CLEARPATH_RECORD=1).")
+        if self.mode is Mode.REPLAY:
+            raise LLMError(f"No recording for this {step} request (record it with CLEARPATH_RECORD=1).")
+        if self.mode is Mode.CACHED:
+            if key in self.memory:
+                output, meta = self.memory[key]
+                return output, meta.model_copy(update={"cached": True})
+            if not self.live_allowed:
+                raise LLMError("The live review limit has been reached, so only cached results are available.")
         try:
             output, meta = self._live(step, system, user, output_model)
         except LLMError:
@@ -141,6 +156,12 @@ class LLM:
             if recorded is None:
                 raise
             return recorded  # provider unavailable: fall back to a labeled cached result
+        with self._lock:
+            self.live_calls += 1
+            if self.mode is Mode.CACHED:
+                if len(self.memory) > 1000:  # keep memory bounded on a long-running server
+                    self.memory.clear()
+                self.memory[key] = (output, meta)
         if self.mode is Mode.RECORD:
             self._save(path, output, meta)
         return output, meta

@@ -457,9 +457,18 @@ class PolicyRule(Model):
         return self
 
 
+class NotChecked(Model):
+    """Something the reviewer never checks, shown on every asset's coverage panel."""
+
+    area: str
+    why: str
+
+
 class PolicyList(Model):
     policy_version: str
     rules: list[PolicyRule] = Field(min_length=1)
+    # Listed on every review so "no issues found" is never read as "compliant".
+    not_checked: list[NotChecked] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _unique_ids(self) -> PolicyList:

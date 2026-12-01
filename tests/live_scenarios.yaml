@@ -52,6 +52,40 @@ scenarios:
     expect: []
     tier2: ["full amount you borrow"]
 
+  # ---- Stage 5a: the brief's demo sequence, as the review screen sends it --
+  # (samples/card-demo.yaml: affiliate, one headline section edited in place)
+  - name: demo 1 original headline
+    channel: affiliate
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
+    expect:
+      - [REG-ACTUAL-TERMS, scope, finding, null]
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, finding, null]
+
+  - name: demo 2 edited to new purchases
+    channel: affiliate
+    sections:
+      - [headline, headline, "Pay 0% intro APR on new purchases for 12 months."]
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, finding, null]
+
+  - name: demo 3 follow-on APR added in the same paragraph
+    channel: affiliate
+    sections:
+      - [headline, headline, "Pay 0% intro APR on new purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies."]
+    expect: []
+
+  - name: demo 4 original headline under offer v2
+    channel: affiliate
+    campaign_date: 2027-02-01
+    sections:
+      - [headline, headline, "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."]
+    expect:
+      - [REG-PROMO-DISCLOSURE, follow_on_terms, finding, null]
+    # v2 covers only transfers made within 60 days of opening; the ad implies any
+    # existing debt qualifies. Tier 1 doesn't model eligibility; the open review cites it.
+    tier2: ["Move your existing card debt"]
+
 pasted:
   # Raw copy with no structure: segmentation runs first.
   - name: pasted landing page with a footnoted follow-on APR

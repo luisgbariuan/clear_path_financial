@@ -77,8 +77,13 @@ ad text.
 
 ## Deliberately out of scope
 
-- Triggering-term disclosures: 12 CFR 1026.16(b) and 1026.24(d)
-- Deferred interest: 12 CFR 1026.16(h)
-- Fair lending in advertising: 12 CFR 1002.4(b), amended effective 2026-07-21, 91 FR 21620
-- FCRA prescreen opt-out notices: 15 U.S.C. 1681m(d), 12 CFR 1022.54
-- State licensing disclosures, CAN-SPAM, TCPA, and FTC Endorsement Guides disclosures on affiliate pages
+The same list is in `data/policies.yaml` (`not_checked:`), and the app shows
+it on every review's coverage panel. A test keeps the two in step.
+
+- Visual prominence and type size
+- Triggering-term disclosures (12 CFR 1026.16(b), 1026.24(d))
+- Deferred interest (12 CFR 1026.16(h))
+- Fair lending in advertising (12 CFR 1002.4(b)); amended effective 2026-07-21, 91 FR 21620
+- FCRA prescreen opt-out notices (15 U.S.C. 1681m(d), 12 CFR 1022.54)
+- State licensing disclosures, CAN-SPAM, TCPA, and FTC Endorsement Guides; disclosures on affiliate pages
+- Images, video, and audio beyond transcribed text

@@ -1,12 +1,12 @@
 """Stage 3a: the acceptance scenarios end to end, with model extraction.
 
-By default these REPLAY recorded model responses (tests/recordings), so they
+By default these REPLAY recorded model responses (recordings/), so they
 run offline, free, and deterministically. To re-record against the live API:
 
     CLEARPATH_RECORD=1 pytest tests/test_live.py
 
 Recording only calls the API for requests that have no recording yet; delete
-a step's folder (e.g. tests/recordings/judge) to re-record it from scratch.
+a step's folder (e.g. recordings/judge) to re-record it from scratch.
 
 Expected results ignore claim ids (they vary run to run). A scenario passes
 when every expected tier 1 finding / needs-evidence result appears and no
@@ -30,10 +30,10 @@ from clearpath.checks import load_reference_data
 from clearpath.llm import LLM, Mode
 from clearpath.models import Asset, Outcome
 from clearpath.ingest import ingest
-from clearpath.pipeline import AssetDefaults, review_asset, review_document, review_text
+from clearpath.pipeline import AssetDefaults, document_defaults, review_asset, review_document, review_text
 
 HERE = Path(__file__).parent
-RECORDINGS = HERE / "recordings"
+RECORDINGS = HERE.parent / "recordings"
 SCENARIOS = yaml.safe_load((HERE / "scenarios.yaml").read_text(encoding="utf-8"))
 LIVE = yaml.safe_load((HERE / "live_scenarios.yaml").read_text(encoding="utf-8"))
 DEFAULTS = SCENARIOS["defaults"]
@@ -135,3 +135,29 @@ def test_sample_files_from_upload_to_review(llm, ref, file, index, fidelity, exp
     assert run.asset.fidelity.value == fidelity and run.asset.source == doc.name
     assert not run.segmentation_fallback, run.problems
     _check(run, expect, tier2)
+
+
+# The 10-row spreadsheet sample, each row reviewed as the review screen sends it
+# (row metadata merged into the defaults). Expected tier 1 results per row; no
+# tier 2 findings on any row.
+SHEET_EXPECT = {
+    "aff-01": [],
+    "aff-02": [["REG-ACTUAL-TERMS", "scope", "finding", None], FOOTNOTE_FINDING[0]],
+    "soc-01": [FOOTNOTE_FINDING[0], ["REG-ACTUAL-TERMS", "scope", "needs_evidence", "clarification"]],
+    "em-01": [],
+    "em-02": [["REG-ACTUAL-TERMS", "value", "finding", None], ["REG-ACTUAL-TERMS", "fees", "finding", None]],
+    "dis-01": [["CP-SUBSTANTIATION", "substantiation", "needs_evidence", "substantiation"]],
+    "lp-01": [["CP-SUBSTANTIATION", "substantiation", "needs_evidence", "substantiation"]],
+    "lp-02": [["REG-MORTGAGE-APPROVAL", "approval", "finding", None], ["CP-APPROVAL-LANGUAGE", "approval", "finding", None]],
+    "aff-03": [],
+    "soc-02": [],  # offer v2 (2027): transfers covered, follow-on APR in the same paragraph
+}
+
+
+def test_spreadsheet_rows_from_upload_to_review(llm, ref):
+    intake = ingest([("variations.xlsx", (SAMPLES / "variations.xlsx").read_bytes())], llm)
+    assert [d.overrides["asset_id"] for d in intake.documents] == list(SHEET_EXPECT)
+    for doc in intake.documents:
+        merged = document_defaults(doc, SAMPLE_DEFAULTS)
+        doc = doc.model_copy(update={"overrides": {k: v for k, v in doc.overrides.items() if k in ("asset_id", "title")}})
+        _check(review_document(doc, merged, llm, ref), SHEET_EXPECT[doc.overrides["asset_id"]])
