@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 5.16,
+    "input_tokens": 1409,
+    "output_tokens": 355,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s2",
+        "text": "0% intro APR for 12 months on purchases. After that, a 19.99%\u201327.99% variable APR applies. Balance transfers do not get the intro rate: they carry a 19.99%\u201327.99% variable APR and a 3% balance transfer fee."
+      }
+    ],
+    "summary": "Moved the 0% intro APR from balance transfers to purchases, which is the only promo on the offer sheet, and added the balance transfer APR and 3% fee so the transfer-focused headline doesn't imply a promotional rate."
+  }
+}
