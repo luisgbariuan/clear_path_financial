@@ -163,3 +163,25 @@ def test_a_request_with_no_answer_is_incomplete_not_clean():
     assert not at.exception
     assert any("No ANTHROPIC_API_KEY" in e.value or "failed" in e.value for e in at.error)
     assert "incomplete" in at.sidebar.radio[0].options[0]
+
+
+# -- Stage 5b: verified rewrites ---------------------------------------------------------------
+
+
+def test_a_verified_rewrite_can_be_applied_as_the_next_revision():
+    at = _open_sample(_unlocked(), "Brief demo: affiliate card headline (pre-sectioned)")
+    _button(at, "card-demo-r1-draft").click().run()
+    assert at.success[0].value.startswith("AI draft · passed re-review on the first try")
+    assert "No changes requested" not in at.code[0].value  # the draft isn't applied yet
+    _button(at, "card-demo-r1-apply").click().run()
+    assert "Findings (0)" in _markdown(at)
+    assert any(s.value.startswith("Since revision 1: 2 cleared") for s in at.success)
+    assert at.text_area(key="card-demo-r2-headline-text").value.startswith("Make new purchases with ClearPath")
+
+
+def test_changing_a_decision_discards_a_stale_draft():
+    at = _open_sample(_unlocked(), "Brief demo: affiliate card headline (pre-sectioned)")
+    _button(at, "card-demo-r1-draft").click().run()
+    confirm = next(b for b in at.button if b.key.startswith("card-demo-r1-confirm-"))
+    confirm.click().run()
+    assert any(b.key == "card-demo-r1-draft" for b in at.button)  # back to "Draft a rewrite"

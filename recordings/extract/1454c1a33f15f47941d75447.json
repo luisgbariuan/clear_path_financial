@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.18,
+    "input_tokens": 3100,
+    "output_tokens": 118,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The ad invites consumers to check what home loan terms they may qualify for, indicating a prequalification stage rather than approval.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See what you may qualify for",
+        "section_id": "s1",
+        "scope_quote": "may qualify"
+      }
+    ]
+  }
+}

@@ -43,6 +43,7 @@ class WorkItem:
     asset: Asset | None = None  # the current sections + metadata; set by the first review
     runs: list[ReviewRun] = field(default_factory=list)  # one per revision
     decisions: dict[str, Decision] = field(default_factory=dict)  # by result key, for the latest revision
+    rewrite: object | None = None  # a RewriteResult for the latest revision and decisions (clearpath.rewrite)
 
     @property
     def latest(self) -> ReviewRun | None:
@@ -84,7 +85,7 @@ def also_noted_key(f: Flag) -> str:
     return f"also|{f.section_id}|{f.quote}|{f.problem}"
 
 
-def _issue_key(r: CheckResult) -> tuple:
+def issue_key(r: CheckResult) -> tuple:
     """Identifies an issue ACROSS revisions. The quote is left out because the
     submitter edits it; the section id stays put when sections are edited."""
     return (r.tier, r.rule_id, r.aspect, r.section_id)
@@ -175,7 +176,7 @@ def changes(previous: Review | None, current: Review) -> Changes | None:
         return None
 
     def open_items(review: Review) -> dict[tuple, CheckResult]:
-        return {_issue_key(r): r for r in review.results if r.outcome is not Outcome.NO_ISSUE}
+        return {issue_key(r): r for r in review.results if r.outcome is not Outcome.NO_ISSUE}
 
     before, after = open_items(previous), open_items(current)
     return Changes(

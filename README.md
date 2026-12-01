@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 5a (the review screen). Architecture,
+> **Status:** Stage 5b (verified rewrites). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -18,6 +18,7 @@ decision.
 | Path | What it holds |
 |---|---|
 | `streamlit_app.py` | The review screen (password-gated). It only draws; the logic is in `clearpath/` |
+| `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
 | `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
 | `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
@@ -61,6 +62,7 @@ asset ────────► open review (Claude Opus reads the ad + offer 
 | Claim extraction | `claude-opus-5-5` (server-side refusal fallback on) | medium |
 | Quote repair | `claude-haiku-5-5` | low |
 | Open review | `claude-opus-5-5` (server-side refusal fallback on) | medium |
+| Rewrite | `claude-opus-5-5` (server-side refusal fallback on) | medium |
 
 ### Checks
 
@@ -149,15 +151,35 @@ evidence. Code checks every piece of it:
    can add it to the request.
 4. Copy the **revision request**. It includes findings and evidence requests
    you didn't dismiss, plus AI flags and "also noted" points you added.
-5. Edit the ad's paragraphs, their roles, or its offer and date, then
+5. Optionally **Draft a rewrite** (see below), and **Apply** it as the next
+   revision if you agree with it.
+6. Edit the ad's paragraphs, their roles, or its offer and date, then
    **Re-review as revision N**. The screen shows what cleared, what's still
    open, and what's new.
-6. The **coverage panel** lists:
+7. The **coverage panel** lists:
    - which rules ran;
    - which rules had nothing to check;
    - whether the AI open review ran;
    - this ad's limits (transcribed text, excerpt, unread parts);
    - what the tool never checks.
+
+**Verified rewrites.** A draft is offered only after it passes the same
+review as any ad.
+
+1. The AI rewrites only the paragraphs with open findings (not dismissed),
+   plus AI points you added. It uses only offer facts, and it may delete a
+   paragraph whose claim can't be made true (e.g. a cash-back line on a card
+   with no rewards).
+2. Code rejects any number that isn't on the offer sheet or in the original
+   paragraph, and any paragraph split into several.
+3. The full review runs on the draft. It passes if the review is complete, has
+   no findings except ones you dismissed, and no new requests for evidence.
+   New AI flags don't block it; they're shown beside the draft.
+4. Otherwise there's one retry, told what failed. If that fails too, you get
+   the template fixes, labeled as such.
+
+Drafts are on demand and never applied automatically. On the recorded
+samples, 7 of 7 drafts passed on the first try.
 
 **The brief's demo** ("Brief demo: affiliate card headline"):
 
