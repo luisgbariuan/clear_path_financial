@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 8.75,
+    "input_tokens": 2053,
+    "output_tokens": 724,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Rates from 5.99% APR",
+        "section_id": "subject",
+        "problem": "Consumers would expect APRs to start at 5.99%. The lowest APR on the offer is 7.99%, so the advertised rate is not available.",
+        "offer_facts": [
+          {
+            "path": "apr.min",
+            "value": "7.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Rates from 7.99% APR"
+      },
+      {
+        "quote": "no fees, ever",
+        "section_id": "subject",
+        "problem": "Consumers would believe the loan has no fees at all. The loan carries an origination fee of 1% to 6%, which is deducted from the loan proceeds.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          },
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION",
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "No application fee and no prepayment penalty; origination fee of 1%\u20136% deducted from loan proceeds"
+      },
+      {
+        "quote": "Check your rate in minutes",
+        "section_id": "p1",
+        "problem": "This is a speed claim that consumers would rely on. The offer sheet has no fact supporting it, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

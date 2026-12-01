@@ -1,4 +1,4 @@
-"""Find a model's quote in the source text, with code (D-013).
+"""Find a model's quote in the source text, with code.
 
 This is the system's independent check that evidence exists: a quote the
 model returns is only trusted once it's found in the text the reviewer
@@ -75,7 +75,8 @@ def normalize(text: str) -> tuple[str, list[int]]:
     return "".join(out), index
 
 
-def _numbers(text: str) -> list[str]:
+def numbers(text: str) -> list[str]:
+    """Every number in the text, thousands separators removed ("$2,000" -> "2000")."""
     return [n.replace(",", "") for n in _NUMBER.findall(text)]
 
 
@@ -110,7 +111,7 @@ def _fuzzy(norm_quote: str, norm_text: str, index: list[int], text: str) -> Matc
     n = len(norm_quote)
     if n == 0 or not norm_text:
         return None
-    want_numbers = _numbers(norm_quote)
+    want_numbers = numbers(norm_quote)
     best: tuple[float, int, int] | None = None
     # Try windows a little shorter and longer than the quote, starting at each
     # word boundary. Ad copy is short, so this brute force is cheap.
@@ -127,7 +128,20 @@ def _fuzzy(norm_quote: str, norm_text: str, index: list[int], text: str) -> Matc
     _, start, end = best
     while end > start and norm_text[end - 1] == " ":
         end -= 1
-    if _numbers(norm_text[start:end]) != want_numbers:
+    if numbers(norm_text[start:end]) != want_numbers:
         return None  # never let a fuzzy match change a number
     o_start, o_end = _span(text, index, start, end)
     return Match(MatchTier.FUZZY, o_start, o_end, text[o_start:o_end])
+
+
+def find_in_asset(quote: str, sections: list, preferred_section: str) -> tuple[str, Match] | None:
+    """Look in the named section first, then the rest of the asset (in order).
+
+    Returns (section_id, match), or None if the quote is nowhere in the asset.
+    """
+    ordered = sorted(sections, key=lambda s: s.id != preferred_section)
+    for section in ordered:
+        match = locate(quote, section.text)
+        if match:
+            return section.id, match
+    return None

@@ -1,4 +1,4 @@
-"""Turn free-form ad copy into role-labeled, one-paragraph sections (D-012).
+"""Turn free-form ad copy into role-labeled, one-paragraph sections.
 
 The model never returns ad text. It sees numbered lines and only says which
 consecutive lines form a paragraph and what role it plays (headline, body,

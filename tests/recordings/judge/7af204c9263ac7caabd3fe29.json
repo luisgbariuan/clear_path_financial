@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 8.78,
+    "input_tokens": 2287,
+    "output_tokens": 947,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Bring the balances from your other cards over to ClearPath and pay zero percent intro APR",
+        "section_id": "headline",
+        "problem": "Consumers would think balance transfers get a 0% intro APR. The promotion covers only purchases. Balance transfers are charged the standard 19.99%\u201327.99% APR plus a 3% fee.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Get 0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR. Balance transfers are charged a 19.99%\u201327.99% variable APR and a 3% fee."
+      },
+      {
+        "quote": "zero percent intro APR for a full year",
+        "section_id": "headline",
+        "problem": "The ad lists a promotional rate but never says which APR applies after the promotion ends. Consumers can't see that the rate becomes a variable 19.99%\u201327.99%.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR."
+      }
+    ]
+  }
+}

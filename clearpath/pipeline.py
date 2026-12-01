@@ -1,27 +1,36 @@
 """End-to-end review: text or asset in, review out.
 
-The three steps stay independently callable (the brief asks for this so the
-UI and the evaluation share one path):
+The steps stay independently callable (the brief asks for this so the UI and
+the evaluation share one path):
     segment(text)          -> sections        (clearpath.segment)
     extract(asset)         -> verified claims (clearpath.extract)
-    review(asset, claims)  -> results         (clearpath.checks)
+    review(asset, claims)  -> tier 1 results  (clearpath.checks)
+    judge(asset, offer)    -> tier 2/3 flags  (clearpath.judge)
+    combine(review, flags) -> one review      (clearpath.judge)
+
+Extraction and the open review are independent model calls, so they run at
+the same time.
 """
 
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, Review, review
 from clearpath.extract import ExtractionResult, extract
+from clearpath.judge import JudgmentResult, combine, judge
 from clearpath.llm import LLM
-from clearpath.models import Asset, Channel, Completeness, Model
+from clearpath.models import Asset, Channel, Completeness, Model, Offer
 from clearpath.segment import segment
 
 
 class ReviewRun(Model):
     asset: Asset | None = None
     extraction: ExtractionResult | None = None
+    judgment: JudgmentResult | None = None
     review: Review | None = None
     complete: bool  # False: some evidence couldn't be verified or a step failed
     problems: list[str] = []
@@ -32,11 +41,21 @@ class ReviewRun(Model):
 
 def review_asset(asset: Asset, llm: LLM, ref: ReferenceData) -> ReviewRun:
     started = time.perf_counter()
-    extraction = extract(asset, llm)
+    offer = resolve_offer(ref.catalog, asset.offer_id, asset.campaign_date)
+    offer = offer if isinstance(offer, Offer) else None  # unresolved: the open review sees no facts
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        extracting = pool.submit(extract, asset, llm)
+        judging = pool.submit(judge, asset, offer, ref.policies, llm)
+        extraction, judgment = extracting.result(), judging.result()
+
     result = review(asset, extraction.claims, ref) if extraction.claims or extraction.complete else None
+    if result is not None and judgment.complete:
+        result = combine(result, judgment, asset, ref.policies)
+    calls = extraction.calls + judgment.calls
     return ReviewRun(
-        asset=asset, extraction=extraction, review=result, complete=extraction.complete,
-        problems=list(extraction.problems), cached=any(c.cached for c in extraction.calls),
+        asset=asset, extraction=extraction, judgment=judgment, review=result,
+        complete=extraction.complete and judgment.complete,
+        problems=extraction.problems + judgment.problems, cached=any(c.cached for c in calls),
         seconds=round(time.perf_counter() - started, 2),
     )
 

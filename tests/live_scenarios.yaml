@@ -1,6 +1,7 @@
 # Live-only scenarios: unseen wording and pasted, unstructured copy.
 # No hand-written claims: the model extracts them (recorded responses replay in CI).
 # expect: [rule_id, aspect, outcome, request_type] (claim ids vary between runs)
+# tier2:  words each expected tier 2 (verified AI) finding's quote contains
 
 scenarios:
   - name: unseen paraphrase of the transfer promo
@@ -32,9 +33,31 @@ scenarios:
       - [REG-ACTUAL-TERMS, fees, finding, null]
       - [CP-SUBSTANTIATION, substantiation, needs_evidence, substantiation]
 
+  # ---- Stage 3b: problems no rule describes (tier 2) ----------------------
+  - name: cash back on a card that earns no rewards
+    channel: affiliate
+    sections:
+      - [headline, headline, "Earn 2% cash back on every purchase with the ClearPath Everyday Card."]
+      - [p1, body, "Pay 0% intro APR on purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies. No annual fee."]
+    expect:
+      - [CP-SUBSTANTIATION, substantiation, needs_evidence, substantiation]  # tier 1 can only ask...
+    tier2: ["2% cash back"]                                                 # ...tier 2 answers it
+
+  - name: loan ad promising the full amount when the fee comes out of proceeds
+    offer_id: LOAN-PERSONAL
+    channel: email
+    sections:
+      - [subject, subject, "Your personal loan, your way"]
+      - [p1, body, "Personal loans from $2,000 to $40,000 with APRs from 7.99% to 29.99%. The full amount you borrow lands in your account."]
+    expect: []
+    tier2: ["full amount you borrow"]
+
 pasted:
   # Raw copy with no structure: segmentation runs first.
   - name: pasted landing page with a footnoted follow-on APR
     text: "Move your existing card debt to ClearPath\n\nPay 0% intro APR on new purchases for 12 months.* No annual fee.\n\n*After the intro period, a 19.99%–27.99% variable purchase APR applies."
     expect:
       - [REG-PROMO-DISCLOSURE, follow_on_terms, finding, null]
+    # the headline above a purchases-only promo implies transferred debt gets
+    # 0%; tier 1 can only ask for evidence on it, the open review proves it
+    tier2: ["Move your existing card debt"]

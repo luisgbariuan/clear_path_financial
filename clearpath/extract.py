@@ -21,7 +21,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from clearpath.llm import LLM, CallMeta, LLMError
-from clearpath.locate import Match, MatchTier, locate
+from clearpath.locate import Match, MatchTier, find_in_asset
 from clearpath.models import Asset, Claim, Model
 
 SYSTEM = """You extract the promises a consumer-credit ad communicates. You see ONLY the ad.
@@ -120,13 +120,7 @@ class _Validator:
         self.claims.append(claim.model_copy(update=update))
 
     def _find(self, text: str, preferred_section: str) -> tuple[str, Match] | None:
-        """Look in the named section first, then the rest of the asset."""
-        ordered = sorted(self.asset.sections, key=lambda s: s.id != preferred_section)
-        for section in ordered:
-            match = locate(text, section.text)
-            if match:
-                return section.id, match
-        return None
+        return find_in_asset(text, self.asset.sections, preferred_section)
 
     def _verify(self, claim: Claim, field: str, text: str, section_id: str) -> tuple[str, Match] | None:
         found = self._find(text, section_id)

@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.92,
+    "input_tokens": 2006,
+    "output_tokens": 390,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Guaranteed approval",
+        "section_id": "p1",
+        "problem": "Consumers would believe they are certain to be approved for a loan. This is not a firm offer of credit, so approval is not guaranteed.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE"
+        ],
+        "suggestion": "Check your rate for a ClearPath Personal Loan of $2,000 to $40,000, with APRs from 7.99% to 29.99%. Subject to credit approval."
+      },
+      {
+        "quote": "whatever your credit",
+        "section_id": "p1",
+        "problem": "This implies that credit history has no effect on approval. This offer is not a firm offer of credit, and it carries a 7.99%\u201329.99% APR range, which signals that approval and pricing depend on the applicant.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION",
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": "APRs range from 7.99% to 29.99%, based on creditworthiness. Subject to credit approval."
+      }
+    ]
+  }
+}
