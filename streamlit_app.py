@@ -1,6 +1,7 @@
 """ClearPath Compliance Review: entry point.
 
-Pages (one file each, in app/) depend on the role picked in the sidebar:
+A home page explains the tool and asks which side you're on. Pages (one file
+each, in app/) depend on that choice:
   Submitter: Check an ad, My submissions
   Reviewer:  Review queue, Audit log
 Logic lives in clearpath/; the pages only draw.
@@ -8,36 +9,32 @@ Logic lives in clearpath/; the pages only draw.
 
 import streamlit as st
 
-from clearpath.auth import read_secret, require_password
+from clearpath.auth import require_password
 
 st.set_page_config(page_title="ClearPath Compliance Review", page_icon="🛡️", layout="wide")
 require_password()
 
-from app.common import SESSION_LIMIT  # noqa: E402  (after the password gate)
+st.session_state.setdefault("Submitter-name", "Demo marketer")
+st.session_state.setdefault("Reviewer-name", "Demo reviewer")
+role = st.session_state.get("role")
+st.session_state.name = st.session_state.get(f"{role}-name", "")
 
-st.session_state.setdefault("submitter-name", "Demo marketer")
-st.session_state.setdefault("reviewer-name", "Demo reviewer")
-with st.sidebar:
-    st.markdown("### 🛡️ ClearPath Compliance Review")
-    role = st.radio("I am…", ["Submitter", "Reviewer"], key="role",
-                    captions=["Marketing or an affiliate partner", "The compliance team"])
-    name_key = "submitter-name" if role == "Submitter" else "reviewer-name"
-    st.text_input("Your name", key=name_key, help="Shown in the queue and the audit log.")
-    st.session_state.name = st.session_state[name_key]
-
+home = st.Page("app/home.py", title="Home", icon="🏠", default=role is None)
 pages = {
+    None: [],
     "Submitter": [st.Page("app/check.py", title="Check an ad", icon="🔎", default=True),
                   st.Page("app/mine.py", title="My submissions", icon="📨")],
     "Reviewer": [st.Page("app/queue.py", title="Review queue", icon="📥", default=True),
                  st.Page("app/audit.py", title="Audit log", icon="📜")],
 }[role]
-page = st.navigation(pages)
+page = st.navigation([home, *pages], position="top")
+if target := st.session_state.pop("go_to", None):  # set by the home page buttons
+    st.switch_page(target)
 
-with st.sidebar:
-    st.divider()
-    if read_secret("ANTHROPIC_API_KEY") is None:
-        st.caption("⚪ No model API key is configured: only cached results (the samples) are available.")
-    st.caption(f"Shared demo: anyone with the password sees the same queue. Everything resets when the app "
-               f"restarts. Live checks this session: {st.session_state.get('live_reviews', 0)} of {SESSION_LIMIT}.")
+if role and page is not home:
+    bar = st.container(horizontal=True, horizontal_alignment="right")
+    with bar.popover(f"👤 {st.session_state.name} · {role.lower()}", width="content"):
+        st.text_input("Your name (shown in the queue and the audit log)", key=f"{role}-name")
+        st.page_link(home, label="Switch between submitter and reviewer", icon="🔁")
 
 page.run()

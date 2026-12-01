@@ -112,21 +112,21 @@ if current is None or st.session_state.get("adding"):
     st.stop()
 
 # A draft is open.
-top = st.columns([4, 1, 1])
+top = st.container(horizontal=True, vertical_alignment="bottom")
 if len(drafts) > 1:
     ids = list(drafts)
     labels = [f"{drafts[i].name} · {summary(drafts[i].latest)}" for i in ids]
-    choice = top[0].selectbox("Your ads", labels, index=ids.index(current.id), key="pick-draft")
+    choice = top.selectbox(f"Your ads ({len(ids)})", labels, index=ids.index(current.id), key="pick-draft")
     if ids[labels.index(choice)] != current.id:
         st.session_state.current_draft = ids[labels.index(choice)]
         st.rerun()
-if top[1].button("+ New ad", key="new-ad"):
-    st.session_state.adding = True
-    st.rerun()
 unchecked = [d for d in drafts.values() if d.latest is None]
-if unchecked and top[2].button(f"Check all {len(unchecked)}", key="check-all"):
+if unchecked and top.button(f"Check all {len(unchecked)}", key="check-all", width="content"):
     for d in unchecked:
         check(d)
+    st.rerun()
+if top.button("+ New ad", key="new-ad", width="content"):
+    st.session_state.adding = True
     st.rerun()
 st.session_state.adding = False
 
@@ -160,4 +160,4 @@ if item.latest is not None:
     if c1.button("Submit for review", type="primary", key=f"{key}-submit"):
         submit(item)
         st.rerun()
-    c2.caption("Compliance gets this version. Clean ads go to a fast lane for quick approval.")
+    c2.caption("Compliance gets this version. If nothing is found, it goes straight to \"Ready to approve\".")

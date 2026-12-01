@@ -140,45 +140,49 @@ evidence. Code checks every piece of it:
 
 ## Using the app
 
-Sign in with the shared password, then pick a role in the sidebar and type
-your name (it goes in the audit log).
+Sign in with the shared password. The home page explains the tool in two
+sentences and asks which side you're on: **I'm submitting an ad** or **I'm
+reviewing ads**. Your name (top right) goes in the audit log, and you can
+switch sides from there.
 
 **Submitter** (marketing or an affiliate partner)
-1. **Check an ad.** Paste copy, upload files, or pick a sample, say which
+1. **Check an ad.** Paste copy, upload files, or pick a sample. Say which
    offer, channel, and campaign date it's for, and press **Check**. You see
-   exactly what compliance will see:
-   - the ad with problem words highlighted;
-   - **Must fix**, **Needs proof or info**, and **Worth a look** (AI,
-     unverified);
-   - what the check covered.
+   what compliance will see:
+   - one status line ("2 problems to fix" or "Nothing found");
+   - the ad with the problem words highlighted;
+   - each problem in one card: what's wrong, the words, and a fix, with
+     **Why?** for the rule and the offer fact.
 
-   Edit the ad or use **Suggest a fix**, then check again. Nothing is
-   recorded until you **Submit for review**.
-2. **My submissions.** Follow each ad's status. When compliance asks for
-   changes, their message is at the top. Edit or use a suggested fix, check
-   it, and **Resubmit**.
+   Questions to answer and possible issues flagged by AI are collapsed
+   underneath. Edit the ad (✏️ Edit) or press **✨ Fix it for me**, then check
+   again. Nothing is recorded until you **Submit for review**.
+2. **My submissions.** Follow each ad. When compliance sends one back, their
+   message is at the top. Fix it, check it, and **Resubmit**.
 
 **Reviewer** (the compliance team)
-1. **Review queue.** Counts by status, median time to a decision, and the
-   share sent to the fast lane.
-   - **⚡ Fast lane:** complete checks with nothing open. Read the preview
-     and approve in one click, or open it for a full look.
-   - **📥 Needs review:** open the ad. **Confirm** or **Dismiss** each
-     result (a dismissal needs a reason), add AI points to your message, or
-     **Suggest a fix** to include checked wording.
+1. **Review queue**, filtered by status:
+   - **⚡ Ready to approve:** nothing was found. Read the preview and approve
+     in one click, or open it.
+   - **📥 Needs a full review:** open the ad. **Confirm** or **Dismiss**
+     each problem (a dismissal needs a reason), or press **✨ Fix it for me**
+     to add checked wording to your message.
    - Then **Approve**, or **Request changes** with the message (prefilled
-     from the open items). Approving with open items needs a written reason.
+     from the open problems). Approving with open problems needs a written
+     reason.
+   - **✏️ Sent back for changes** and **✅ Approved** show where everything
+     else stands.
 2. **Audit log.** Every submission, routing, and reviewer action, with the
-   offer, policy, and model versions in force. Download it as CSV.
-   Pre-checks aren't logged.
+   offer, policy, and model versions in force. Download it as CSV. Checks
+   made before submitting aren't logged.
 
-**What goes to the fast lane:** a complete check with no findings and no
-requests for evidence. AI "worth a look" points don't block it. Transcribed
-ads, excerpts, and ads whose paragraphs were split automatically always get
-a full review. Either way, a person approves every ad.
+**What arrives "ready to approve":** a complete check with no problems and no
+questions. AI "possible issues" don't block it. Ads transcribed from images,
+excerpts, and ads whose paragraphs were split automatically always get a full
+review. Either way, a person approves every ad.
 
-The queue starts with the sample ads already submitted (14 ads, 4 in the
-fast lane), so there's something to review straight away.
+The queue starts with the sample ads already submitted (14 ads, 4 ready to
+approve), so there's something to review straight away.
 
 **Verified rewrites.** A draft is offered only after it passes the same
 review as any ad.
@@ -195,11 +199,11 @@ review as any ad.
 4. Otherwise there's one retry, told what failed. If that fails too, you get
    the template fixes, labeled as such.
 
-Drafts are on demand and never applied automatically. A submitter can
-**Use this version**; a reviewer can **Add to my message**. On the recorded
+Drafts ("✨ Fix it for me") are on demand and never applied automatically. A
+submitter can **Use this version**; a reviewer can **Add to my message**. On the recorded
 samples, 7 of 7 drafts passed on the first try.
 
-**The brief's demo** (Submitter → Check an ad → Try a sample → "The brief's demo"; edit with ✏️ Edit):
+**The brief's demo** (I'm submitting an ad → Try a sample → "The brief's demo"; edit with ✏️ Edit):
 
 | Step | Change | Result |
 |---|---|---|

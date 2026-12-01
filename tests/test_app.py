@@ -39,8 +39,7 @@ def _signed_in(role: str = "Submitter") -> AppTest:
     at = _app()
     at.text_input[0].input("s3cret")
     at.button[0].click().run()
-    if role == "Reviewer":
-        at.sidebar.radio(key="role").set_value("Reviewer").run()
+    _button(at, "go-reviewer" if role == "Reviewer" else "go-submitter").click().run()
     assert not at.exception, at.exception
     return at
 
@@ -90,10 +89,14 @@ def test_wrong_password_is_rejected():
     assert not any(b.key == "new-check" for b in at.button)
 
 
-def test_signing_in_opens_the_submitter_check_page():
-    at = _signed_in()
+def test_signing_in_opens_the_home_page_then_the_chosen_side():
+    at = _app()
+    at.text_input[0].input("s3cret")
+    at.button[0].click().run()
+    assert "ClearPath Compliance Review" in at.title[0].value
+    assert any("only the sample ads" in c.value for c in at.caption)
+    _button(at, "go-submitter").click().run()
     assert at.title[0].value == "Check an ad"
-    assert any("only cached results" in c.value for c in at.sidebar.caption)
 
 
 # -- submitter: pre-check -------------------------------------------------------------------------
@@ -101,12 +104,13 @@ def test_signing_in_opens_the_submitter_check_page():
 
 def test_brief_card_sequence_edit_and_check_again():
     at = _check_sample(_signed_in())
-    assert "Must fix (2)" in _text(at) and "cached result" in " ".join(c.value for c in at.caption)
+    assert "2 problems to fix" in at.error[0].value
     _edit(at, "draft-card-demo-v1", "headline", EDIT_1)
-    assert "Must fix (1)" in _text(at)
-    assert at.success[0].value.startswith("Since the last version: 1 fixed, 1 still open, 0 new")
+    assert "1 problem to fix" in at.error[0].value
+    assert any(c.value.startswith("Compared with the previous version: 1 fixed, 1 still open, 0 new")
+               for c in at.caption)
     _edit(at, "draft-card-demo-v2", "headline", EDIT_2)
-    assert "Must fix (0)" in _text(at)
+    assert "Nothing found" in at.success[0].value
 
 
 def test_changing_the_campaign_date_checks_the_next_offer_version():
@@ -114,7 +118,7 @@ def test_changing_the_campaign_date_checks_the_next_offer_version():
     at.toggle(key="draft-card-demo-v1-editing").set_value(True).run()
     at.date_input(key="draft-card-demo-v1-date").set_value("2027-02-01").run()
     _button(at, "draft-card-demo-v1-check").click().run()
-    assert "checked against CARD-MAIN v2" in " ".join(c.value for c in at.caption)
+    assert "**Checked against:** CARD-MAIN v2" in _text(at)
     assert "Found by AI" in " ".join(c.value for c in at.caption)  # the 60-day eligibility point
 
 
@@ -123,14 +127,14 @@ def test_a_suggested_fix_can_be_used_before_submitting():
     _button(at, "draft-card-demo-v1-draft").click().run()
     assert "Suggested fix" in _text(at)
     _button(at, "draft-card-demo-v1-use").click().run()
-    assert "Must fix (0)" in _text(at)
-    assert at.success[0].value.startswith("Since the last version: 2 fixed")
+    assert "Nothing found" in at.success[0].value
+    assert any(c.value.startswith("Compared with the previous version: 2 fixed") for c in at.caption)
 
 
 def test_transcribed_sample_is_labeled():
     at = _check_sample(_signed_in(), "Banner image")
     assert any("typed out from an image" in i.value for i in at.info)
-    assert "Must fix (2)" in _text(at)
+    assert "2 problems to fix" in at.error[0].value
 
 
 def test_spreadsheet_becomes_ten_ads_to_check():
@@ -189,7 +193,7 @@ def test_approving_with_open_items_needs_a_reason():
     at = _signed_in("Reviewer")
     _button(at, "open-card-demo").click().run()
     _button(at, "approve-card-demo").click().run()
-    assert "still has open items" in at.error[0].value
+    assert any("still has open items" in e.value for e in at.error)
 
 
 # -- the whole loop, across two sessions --------------------------------------------------------------
@@ -198,7 +202,7 @@ def test_approving_with_open_items_needs_a_reason():
 def test_submit_request_changes_revise_resubmit_approve():
     marketer = _check_sample(_signed_in())
     _button(marketer, "draft-card-demo-v1-submit").click().run()
-    assert "📥 Needs review" in marketer.success[0].value
+    assert "📥 Needs a full review" in marketer.success[0].value
 
     reviewer = _signed_in("Reviewer")
     _button(reviewer, "open-card-demo-2").click().run()  # "card-demo" is the seeded copy
@@ -209,7 +213,7 @@ def test_submit_request_changes_revise_resubmit_approve():
     assert "Compliance asked for changes" in marketer.warning[0].value
     _edit(marketer, "mine-card-demo-2-v1", "headline", EDIT_2)
     _button(marketer, "mine-card-demo-2-v2-resubmit").click().run()
-    assert "⚡ Fast lane" in marketer.success[0].value
+    assert "⚡ Ready to approve" in marketer.success[0].value
 
     reviewer.run()
     reviewer.radio(key="queue-filter").set_value("fast_lane").run()

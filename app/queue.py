@@ -38,17 +38,17 @@ def queue_list() -> None:
     if flash := st.session_state.pop("queue-flash", None):
         st.success(flash)
     stats = wf.stats()
-    cols = st.columns(6)
-    for col, status in zip(cols, Status):
-        col.metric(STATUS_LABELS[status], stats.counts[status])
-    cols[4].metric("Median time to a decision",
-                   f"{stats.median_minutes_to_decision:g} min" if stats.median_minutes_to_decision is not None else "—")
-    cols[5].metric("Sent to the fast lane", f"{stats.fast_lane_share:.0%}" if stats.fast_lane_share is not None else "—")
-
+    facts = []
+    if stats.median_minutes_to_decision is not None:
+        facts.append(f"median time to a decision: {stats.median_minutes_to_decision:g} min")
+    if stats.fast_lane_share is not None:
+        facts.append(f"{stats.fast_lane_share:.0%} of submissions arrived ready to approve")
+    if facts:
+        st.caption("So far: " + " · ".join(facts) + ".")
     choice = st.radio("Show", list(Status), index=1, horizontal=True, key="queue-filter",
                       format_func=lambda s: f"{STATUS_LABELS[s]} ({stats.counts[s]})", label_visibility="collapsed")
     if choice is Status.FAST_LANE:
-        st.caption("Complete checks with nothing open. Read the preview and approve, or open it for a full look.")
+        st.caption("Nothing was found on these. Read the preview and approve, or open one for a full look.")
     subs = wf.by_status(choice)
     if not subs:
         st.caption("Nothing here.")
