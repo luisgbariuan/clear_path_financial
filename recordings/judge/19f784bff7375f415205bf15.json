@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.03,
+    "input_tokens": 2431,
+    "output_tokens": 433,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Earn points on every purchase",
+        "section_id": "s2",
+        "problem": "Consumers would expect to earn rewards points on their purchases. This card offers no rewards, so the claim promises a benefit that does not exist and could sway the decision to apply.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the points claim. If a benefit is needed, use one the sheet supports, such as \"No annual fee.\""
+      }
+    ]
+  }
+}

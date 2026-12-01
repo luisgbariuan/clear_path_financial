@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.69,
+    "input_tokens": 2416,
+    "output_tokens": 417,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "for 18 months",
+        "section_id": "p1",
+        "problem": "A consumer would expect 0% on new purchases for 18 months. The offer's introductory purchase APR lasts only 12 months, so they could be charged interest six months sooner than they planned.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].duration_months",
+            "value": "12"
+          },
+          {
+            "path": "promos[intro-purchases].eligibility",
+            "value": "Purchases made in the first 12 months after account opening"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Pay 0% intro APR on new purchases for 12 months. After that, a 19.99%\u201327.99% variable purchase APR applies."
+      }
+    ]
+  }
+}

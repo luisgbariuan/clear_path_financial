@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.96,
+    "input_tokens": 2081,
+    "output_tokens": 535,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "your mortgage is already approved",
+        "section_id": "headline",
+        "problem": "The headline tells consumers their mortgage is already approved. In fact the product only reaches prequalification, which is an estimate and not a loan offer or approval, and full underwriting is still required.",
+        "offer_facts": [
+          {
+            "path": "stage_reached",
+            "value": "prequalification"
+          },
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          },
+          {
+            "path": "requires_underwriting",
+            "value": "Verification of income and employment; Verification of assets; Property appraisal; Title review; Full credit review with a hard credit inquiry"
+          },
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "REG-MORTGAGE-APPROVAL",
+          "CP-APPROVAL-LANGUAGE"
+        ],
+        "suggestion": "See your estimated loan amount and rate range with a prequalification. It uses a soft credit check and is not a loan offer or approval."
+      },
+      {
+        "quote": "Congratulations",
+        "section_id": "headline",
+        "problem": "Congratulating the consumer reinforces the impression that a lending decision has been made in their favor. In fact, no offer, approval, or commitment to lend exists at the prequalification stage.",
+        "offer_facts": [
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove \"Congratulations\" and describe the result as an estimate based on self-reported information and a soft credit check."
+      }
+    ]
+  }
+}

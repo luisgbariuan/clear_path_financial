@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 13.2,
+    "input_tokens": 2402,
+    "output_tokens": 1077,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Move your existing card debt to ClearPath and pay 0% intro APR",
+        "section_id": "headline",
+        "problem": "Consumers would think balances moved from another card get 0% intro APR for 12 months. The intro rate applies only to purchases. Balance transfers are charged a variable 19.99%\u201327.99% APR plus a 3% fee.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "promos[intro-purchases].eligibility",
+            "value": "Purchases made in the first 12 months after account opening"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Get 0% intro APR on purchases for 12 months after account opening. Balance transfers have a variable 19.99%\u201327.99% APR and a 3% fee."
+      },
+      {
+        "quote": "0% intro APR for 12 months",
+        "section_id": "headline",
+        "problem": "The headline gives the promotional rate but does not say which APR applies after the 12-month intro period ends. Consumers cannot judge the true cost.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months after account opening; after that, a variable APR of 19.99%\u201327.99% applies."
+      }
+    ]
+  }
+}

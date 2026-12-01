@@ -7,30 +7,28 @@ import streamlit as st
 from app.common import SESSION_LIMIT
 from clearpath.auth import read_secret
 
-st.title("🛡️ ClearPath Compliance Review")
+st.title("ClearPath Compliance Review", icon=":material/verified_user:")
 st.markdown(
     "Checks marketing ads for ClearPath's cards, loans, and mortgages **before** they go live: it compares "
     "every claim with the approved offer and the advertising rules, explains each problem, and suggests a fix. "
     "Marketers check and submit ads; the compliance team reviews them in one shared queue. "
     "**A person makes every decision.**")
 
-st.write("")
-c1, c2 = st.columns(2, gap="large")
-with c1.container(border=True):
-    st.markdown("### ✍️ I'm submitting an ad")
+c1, c2 = st.columns(2, gap="medium")
+with c1.container(border=True, key="card-home-submitter"):
+    st.subheader("I'm submitting an ad", icon=":material/edit_square:", anchor=False)
     st.markdown("Marketing team or affiliate partner. Check your ad, fix what's flagged, and send it to compliance.")
     if st.button("Start as a submitter", type="primary", key="go-submitter", use_container_width=True):
         st.session_state.role, st.session_state.go_to = "Submitter", "app/check.py"
         st.rerun()
-with c2.container(border=True):
-    st.markdown("### 🛡️ I'm reviewing ads")
+with c2.container(border=True, key="card-home-reviewer"):
+    st.subheader("I'm reviewing ads", icon=":material/verified_user:", anchor=False)
     st.markdown("Compliance team. Work through the queue, approve ads, or send them back with a clear message.")
     if st.button("Start as a reviewer", type="primary", key="go-reviewer", use_container_width=True):
         st.session_state.role, st.session_state.go_to = "Reviewer", "app/queue.py"
         st.rerun()
 
-st.write("")
-with st.expander("How it works"):
+with st.expander("How it works", icon=":material/info:"):
     st.markdown(
         "1. **The ad is read by AI**, which lists what it promises (rates, fees, \"approved\", \"no fees\"…) "
         "with the exact words.\n"

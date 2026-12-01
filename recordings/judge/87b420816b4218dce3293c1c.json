@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.98,
+    "input_tokens": 3903,
+    "output_tokens": 1042,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "2% cash back",
+        "section_id": "s15",
+        "problem": "Consumers would expect to earn 2% cash back on purchases, but the card offers no rewards.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the cash back claim. The card has no rewards program."
+      },
+      {
+        "quote": "Rated 4.7 out of 5 by cardholders",
+        "section_id": "s12",
+        "problem": "This customer-rating claim suggests strong card performance and satisfaction. The offer catalog has no matching fact, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "I saved more than $600 in interest in my first year.",
+        "section_id": "s42",
+        "problem": "This testimonial implies cardholders can expect large interest savings. The offer catalog has nothing that supports the figure or shows it is typical, so substantiation must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

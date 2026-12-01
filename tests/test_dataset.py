@@ -88,3 +88,19 @@ def test_rendered_files_carry_the_labeled_words(ad):
         assert _norm(quote) in text, (quote, text)
     if ad.format == "xlsx-row":
         assert docs[0].overrides["offer_id"] == ad.offer_id and docs[0].overrides["channel"] == ad.channel.value
+
+
+# -- the hard set -----------------------------------------------------------------------------------
+
+
+def test_the_hard_set_labels_agree_with_its_ads_and_the_offer_facts_and_it_is_frozen():
+    """The hard set was run once. Changing an ad or label afterwards fails here."""
+    from clearpath.dataset import HARD_DIR
+    hard = load(HARD_DIR)
+    assert validate(hard, REF) == []
+    assert {f.split for f in hard.families.values()} == {"hard"} and len(hard.ads) == 16
+    assert holdout_fingerprint(hard, "hard") == (HARD_DIR / "hard.lock").read_text().strip()
+    for ad in hard.ads:  # every rendered file still carries its labeled words
+        doc = ingest([(hard.file_for(ad), (HARD_DIR / "files" / hard.file_for(ad)).read_bytes())], FakeLLM()).documents[0]
+        for label in [*hard.labels[ad.id].expect, *hard.labels[ad.id].clean]:
+            assert _norm(label.quote) in _norm(doc.text), (ad.id, label.quote)

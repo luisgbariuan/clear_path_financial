@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 5.41,
+    "input_tokens": 1333,
+    "output_tokens": 333,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Prequalify in minutes",
+        "kind": "question",
+        "explanation": "The offer sheet has no fact supporting this speed claim, so substantiation that prequalification takes only minutes must be requested from the submitter."
+      }
+    ]
+  }
+}

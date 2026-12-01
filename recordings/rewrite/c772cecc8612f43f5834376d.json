@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 3.9,
+    "input_tokens": 1620,
+    "output_tokens": 318,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Subject: Apply for a 0% intro APR on purchases for 12 months (then 19.99%\u201327.99% variable APR)"
+      },
+      {
+        "section_id": "s3",
+        "text": ""
+      }
+    ],
+    "summary": "The subject line no longer implies a pre-approved offer and now states the variable APR that applies after the intro period, and the false 2% cash back claim is deleted because the card has no rewards."
+  }
+}

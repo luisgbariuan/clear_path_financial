@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 2.57,
+    "input_tokens": 1696,
+    "output_tokens": 245,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Start the year with 0% intro APR on purchases for 12 months.*",
+        "kind": "problem",
+        "explanation": "The 19.99%\u201327.99% variable APR that applies after the intro period appears only in a footnote, but REG-PROMO-DISCLOSURE requires it in the same paragraph as the first listing of the promotional rate, and a footnote never counts."
+      }
+    ]
+  }
+}

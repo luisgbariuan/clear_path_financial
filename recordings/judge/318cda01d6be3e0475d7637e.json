@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.8,
+    "input_tokens": 2125,
+    "output_tokens": 224,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Guaranteed approval, whatever your credit.",
+        "section_id": "p1",
+        "problem": "Consumers would believe they are certain to be approved regardless of their credit history. This is not a firm offer of credit, so approval is not guaranteed, and the promise of approval whatever your credit is false.",
+        "offer_facts": [
+          {
+            "path": "firm_offer",
+            "value": "false"
+          }
+        ],
+        "rule_ids": [
+          "CP-APPROVAL-LANGUAGE",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Borrow $2,000 to $40,000 with APRs from 7.99% to 29.99%. Approval and terms depend on your credit."
+      }
+    ]
+  }
+}

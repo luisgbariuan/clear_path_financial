@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 6.09,
+    "input_tokens": 1716,
+    "output_tokens": 427,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Bring your balances to the ClearPath Everyday Card and pay 0% intro APR for 12 months.",
+        "kind": "problem",
+        "explanation": "The 0% intro APR applies only to purchases, but the ad presents it as applying to transferred balances, which actually get a 19.99%\u201327.99% APR plus a 3% fee, so the ad misstates the promo's scope and misleads consumers."
+      }
+    ]
+  }
+}

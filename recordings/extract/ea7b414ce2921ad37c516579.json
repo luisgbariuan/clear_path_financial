@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.19,
+    "input_tokens": 3496,
+    "output_tokens": 114,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "fee",
+        "description": "The personal loan is advertised as having no fees of any kind.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "any",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Zero fees.",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

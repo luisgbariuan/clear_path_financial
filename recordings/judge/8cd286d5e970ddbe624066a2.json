@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 8.33,
+    "input_tokens": 2175,
+    "output_tokens": 585,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Personal loans from 6.49% APR",
+        "section_id": "s1",
+        "problem": "The subject line (repeated in the body as \"Rates from 6.49% APR\") tells consumers they could get an APR as low as 6.49%. The lowest APR available on this loan is 7.99%, so the advertised starting rate does not exist.",
+        "offer_facts": [
+          {
+            "path": "apr.min",
+            "value": "7.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Personal loans from 7.99% APR"
+      }
+    ]
+  }
+}

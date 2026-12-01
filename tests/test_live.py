@@ -109,6 +109,7 @@ SAMPLES = HERE.parent / "samples"
 SAMPLE_DEFAULTS = AssetDefaults(channel="affiliate", completeness="complete", offer_id="CARD-MAIN",
                                 campaign_date=DEFAULTS["campaign_date"])
 FOOTNOTE_FINDING = [["REG-PROMO-DISCLOSURE", "follow_on_terms", "finding", None]]
+SCOPE_FINDING = ["REG-ACTUAL-TERMS", "scope", "finding", None]
 SAMPLE_CASES = [
     # file, document within it, fidelity, expected tier 1, expected tier 2 quote words
     ("ad.txt", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
@@ -117,13 +118,14 @@ SAMPLE_CASES = [
     ("ad.docx", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
     ("ad.pptx", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
     ("ad.pdf", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
-    ("ad-scanned.pdf", 0, "transcribed", FOOTNOTE_FINDING, ["Move your existing card debt"]),
-    ("ad.png", 0, "transcribed", FOOTNOTE_FINDING, ["Move your existing card debt"]),
-    # The subject "Your 0% intro APR is waiting": extraction no longer types it as an approval status
-    # (it did in an earlier recording: model variance), so tier 1 raises no approval issue. The AI's
-    # "implies pre-approval" point is demoted to a flag because a rate check passed the same words:
-    # the no-override trade-off the Stage 8 evaluation counts.
-    ("campaign.eml", 0, "exact", [], ["2% cash back"]),
+    # On the two transcribed copies, extraction itself records the headline's implied promise (0% on
+    # moved debt), so the same problem arrives as a rule finding (scope) instead of a verified AI one.
+    ("ad-scanned.pdf", 0, "transcribed", [SCOPE_FINDING, *FOOTNOTE_FINDING], []),
+    ("ad.png", 0, "transcribed", [SCOPE_FINDING, *FOOTNOTE_FINDING], []),
+    # The subject "Your 0% intro APR is waiting": the rate check passes, and the AI adds that "your ... is
+    # waiting" implies pre-approval, citing that this is not a firm offer. The rule looked at the rate,
+    # not at approval, so the AI's finding stands (before the override rule was narrowed, it was demoted).
+    ("campaign.eml", 0, "exact", [], ["2% cash back", "Your 0% intro APR is waiting"]),
     ("campaign.eml", 1, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
 ]
 
@@ -149,9 +151,9 @@ SHEET_EXPECT = {
     "soc-01": [FOOTNOTE_FINDING[0], ["REG-ACTUAL-TERMS", "scope", "needs_evidence", "clarification"]],
     "em-01": [],
     "em-02": [["REG-ACTUAL-TERMS", "value", "finding", None], ["REG-ACTUAL-TERMS", "fees", "finding", None]],
-    # "Get funded by tomorrow." with no "subject to approval": read as implying approval (defensible).
-    "dis-01": [["CP-SUBSTANTIATION", "substantiation", "needs_evidence", "substantiation"],
-               ["CP-APPROVAL-LANGUAGE", "approval", "finding", None]],
+    # "Get funded by tomorrow.": a funding-speed claim that needs proof. (An earlier recording also read
+    # it as implying approval; this one doesn't. Model variance.)
+    "dis-01": [["CP-SUBSTANTIATION", "substantiation", "needs_evidence", "substantiation"]],
     "lp-01": [["CP-SUBSTANTIATION", "substantiation", "needs_evidence", "substantiation"]],
     "lp-02": [["REG-MORTGAGE-APPROVAL", "approval", "finding", None], ["CP-APPROVAL-LANGUAGE", "approval", "finding", None]],
     "aff-03": [],

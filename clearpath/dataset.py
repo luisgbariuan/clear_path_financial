@@ -29,8 +29,12 @@ from clearpath.judge import offer_sheet, same_value
 from clearpath.models import Channel, Completeness, Model, Offer, Product
 
 EVAL_DIR = Path(__file__).resolve().parent.parent / "data" / "eval"
+# A second, harder dataset in the same format: long pages, near-miss figures, an offer
+# change, and copy that tells the reviewer what to report. Kept apart so the main
+# set's shape (12 families of 3) and its frozen holdout stay as they are.
+HARD_DIR = EVAL_DIR / "hard"
 Format = Literal["txt", "html", "docx", "pptx", "pdf", "pdf-scanned", "png", "eml", "xlsx-row"]
-Split = Literal["dev", "holdout"]
+Split = Literal["dev", "holdout", "hard"]
 Category = Literal["scope", "follow_on", "placement", "intro_label", "rate", "fee", "rewards", "eligibility",
                    "proceeds", "substantiation", "amount_term", "approval", "credit_check"]
 
@@ -167,12 +171,12 @@ def _check_basis(label: Label, offer: Offer, sheet: dict[str, str], rules: dict)
 # -- the frozen holdout ------------------------------------------------------------------------
 
 
-def holdout_fingerprint(data: Dataset) -> str:
-    """sha256 of the holdout ads and their labels, in a canonical form."""
-    ads = sorted((a.model_dump(mode="json") for a in data.split("holdout")), key=lambda a: a["id"])
+def holdout_fingerprint(data: Dataset, split: Split = "holdout") -> str:
+    """sha256 of one split's ads and their labels (the holdout by default), in a canonical form."""
+    ads = sorted((a.model_dump(mode="json") for a in data.split(split)), key=lambda a: a["id"])
     # exclude_defaults: adding an optional field to the label schema doesn't change the fingerprint
     payload = {"ads": ads, "labels": {a["id"]: data.labels[a["id"]].model_dump(mode="json", exclude_defaults=True)
                                       for a in ads},
                "families": {k: v.model_dump(mode="json") for k, v in sorted(data.families.items())
-                            if v.split == "holdout"}}
+                            if v.split == split}}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

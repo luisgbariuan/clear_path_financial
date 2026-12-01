@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.46,
+    "input_tokens": 3524,
+    "output_tokens": 337,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "loan_amount",
+        "description": "Personal loans are available in amounts from $2,000 to $40,000.",
+        "value": {
+          "min": "2000",
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Personal loans from $2,000 to $40,000.",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "loan_term",
+        "description": "Loan terms range from 24 to 72 months.",
+        "value": {
+          "min": "24",
+          "max": "72",
+          "unit": "months",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Terms from 24 to 72 months.",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "ongoing_apr",
+        "description": "Loan APRs range from 7.99% to 29.99%.",
+        "value": {
+          "min": "7.99",
+          "max": "29.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "APRs from 7.99% to 29.99%.",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

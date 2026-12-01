@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Literal
 
@@ -21,8 +22,8 @@ import yaml
 from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, Review
 from clearpath.ingest import Document
-from clearpath.judge import overlaps
-from clearpath.models import Asset, CheckResult, Completeness, Fidelity, Flag, Model, Offer, Outcome
+from clearpath.judge import offer_sheet, overlaps
+from clearpath.models import Asset, CheckResult, Completeness, Fidelity, Flag, Model, Offer, Outcome, SectionRole
 from clearpath.pipeline import AssetDefaults, ReviewRun
 
 # -- session state --------------------------------------------------------------------
@@ -31,6 +32,7 @@ from clearpath.pipeline import AssetDefaults, ReviewRun
 class Decision(Model):
     status: Literal["confirmed", "dismissed"]
     reason: str = ""  # required to dismiss
+    carried: bool = False  # made on an earlier version and kept because the words didn't change
 
 
 @dataclass
@@ -79,9 +81,16 @@ def first_review(item: WorkItem, llm, ref: ReferenceData, defaults: AssetDefault
 
 
 def add_revision(item: WorkItem, run: ReviewRun) -> None:
-    """Make a review the item's latest revision (decisions and drafts start fresh)."""
+    """Make a review the item's latest revision.
+
+    Drafts start fresh. So do decisions, with one exception: a dismissal is kept
+    when the new version raises the same result on the same words, so a reviewer
+    who settled a point (e.g. "proof is on file") isn't asked again every round.
+    """
     item.runs.append(run)
-    item.decisions = {}
+    still_raised = {result_key(r) for r in run.review.results} if run.review else set()
+    item.decisions = {key: d.model_copy(update={"carried": True}) for key, d in item.decisions.items()
+                      if d.status == "dismissed" and key in still_raised}
     item.rewrite = None
     if run.asset is not None:
         item.asset = run.asset
@@ -209,6 +218,85 @@ def revision_request(review: Review, decisions: dict[str, Decision]) -> str:
     return "\n".join(out)
 
 
+# -- wording for readers ---------------------------------------------------------------------
+
+_PART_OF_AD = {
+    SectionRole.HEADLINE: "the headline", SectionRole.SUBHEAD: "the subhead", SectionRole.BODY: "another paragraph",
+    SectionRole.CTA: "the button text", SectionRole.FOOTNOTE: "the footnote",
+    SectionRole.DISCLOSURE_BLOCK: "the terms box", SectionRole.SUBJECT: "the subject line",
+    SectionRole.PREHEADER: "the preview line", SectionRole.FOOTER: "the footer",
+    SectionRole.TABLE_ROW: "a table row", SectionRole.SOCIAL_POST: "the post",
+    SectionRole.OTHER: "another part of the ad",
+}
+
+
+def offer_for(run: ReviewRun, ref: ReferenceData) -> Offer | None:
+    """The offer version this run was checked against, or None if it couldn't be determined."""
+    if run.asset is None:
+        return None
+    offer = resolve_offer(ref.catalog, run.asset.offer_id, run.asset.campaign_date)
+    return offer if isinstance(offer, Offer) else None
+
+
+def reader_text(text: str, asset: Asset | None, offer: Offer | None) -> str:
+    """A result's wording with internal names swapped for plain ones (display only).
+
+    "CARD-MAIN v1" becomes "the ClearPath Everyday Card offer", and a paragraph id
+    the AI mentioned ("the s10 headline") becomes the part of the ad it names.
+    The stored result keeps its original wording: the rewrite step and the log use it.
+    """
+    text = re.sub(r" \(checked: [^)]*\)", "", text)  # which paragraphs were searched: a detail for the log
+    if offer is not None:
+        text = text.replace(offer.label, f"the {offer.name} offer")
+        for path in sorted(offer_sheet(offer), key=len, reverse=True):  # "balance_transfer_fee_pct" -> words
+            text = text.replace(path, _fact_name(path))
+    for section in asset.sections if asset else []:
+        if not re.fullmatch(r"[sp]\d+", section.id):  # only ids the tool generated; "headline" is a real word
+            continue
+        mention = rf"\b(?:the\s+)?(?:section\s+|paragraph\s+)?{section.id}"
+        role = re.escape(section.role.value.replace("_", " "))
+        text = re.sub(rf"{mention}\s+(?={role}\b)", "the ", text)  # "the s10 headline" -> "the headline"
+        text = re.sub(rf"{mention}\b", _PART_OF_AD[section.role], text)  # "in s3" -> "in another paragraph"
+    text = re.sub(r"(?<=[.!?] )the ", "The ", text)
+    return text[:1].upper() + text[1:]
+
+
+def _fact_name(path: str) -> str:
+    """An offer-sheet line's name in words: "promos[intro-purchases].applies_to" -> "promos (intro-purchases) › applies to"."""
+    path = re.sub(r"_(usd|pct)\b", "", path)
+    return re.sub(r"\[([^\]]+)\]", r" (\1)", path).replace(".", " › ").replace("_", " ")
+
+
+def fact_text(expected: str) -> str:
+    """An offer fact for a reader: "application_fee_usd = 0" -> "Application fee: $0"."""
+    out = []
+    for part in expected.split("; "):
+        if " = " not in part:
+            out.append(part)
+            continue
+        path, value = part.split(" = ", 1)
+        if re.fullmatch(r"[\d.,]+", value):
+            value = f"${value}" if "_usd" in path else f"{value}%" if "_pct" in path else value
+        name = _fact_name(path)
+        out.append(f"{name[:1].upper() + name[1:]}: {value}")
+    return "; ".join(out)
+
+
+def word_diff(before: str, after: str) -> list[tuple[str, str]]:
+    """What changed between two versions of a paragraph, word by word: (same | removed | added, words)."""
+    a, b = before.split(), after.split()
+    out: list[tuple[str, str]] = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            out.append(("same", " ".join(a[i1:i2])))
+            continue
+        if i2 > i1:
+            out.append(("removed", " ".join(a[i1:i2])))
+        if j2 > j1:
+            out.append(("added", " ".join(b[j1:j2])))
+    return out
+
+
 # -- changes between revisions -------------------------------------------------------------
 
 
@@ -297,6 +385,7 @@ def coverage(run: ReviewRun, ref: ReferenceData) -> Coverage:
     if run.segmentation_fallback:
         limits.append("Paragraphs were split on blank lines (the model's grouping was invalid). "
                       "Check the paragraph roles before relying on placement results.")
+    limits += run.needs_look
     limits += run.notes
     if judgment and judgment.dropped:
         limits.append(f"{len(judgment.dropped)} AI issue(s) were dropped because their quote isn't in the ad.")

@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "step": "segment",
+    "model": "claude-haiku-5-5",
+    "seconds": 4.4,
+    "input_tokens": 1302,
+    "output_tokens": 721,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "first_line": 1,
+        "last_line": 1,
+        "role": "headline"
+      },
+      {
+        "first_line": 2,
+        "last_line": 2,
+        "role": "headline"
+      },
+      {
+        "first_line": 3,
+        "last_line": 3,
+        "role": "subhead"
+      },
+      {
+        "first_line": 4,
+        "last_line": 4,
+        "role": "body"
+      },
+      {
+        "first_line": 5,
+        "last_line": 5,
+        "role": "footer"
+      },
+      {
+        "first_line": 6,
+        "last_line": 6,
+        "role": "subhead"
+      },
+      {
+        "first_line": 7,
+        "last_line": 7,
+        "role": "body"
+      },
+      {
+        "first_line": 8,
+        "last_line": 8,
+        "role": "headline"
+      },
+      {
+        "first_line": 9,
+        "last_line": 9,
+        "role": "body"
+      },
+      {
+        "first_line": 10,
+        "last_line": 10,
+        "role": "cta"
+      },
+      {
+        "first_line": 11,
+        "last_line": 11,
+        "role": "footer"
+      },
+      {
+        "first_line": 12,
+        "last_line": 12,
+        "role": "subhead"
+      },
+      {
+        "first_line": 13,
+        "last_line": 13,
+        "role": "table_row"
+      },
+      {
+        "first_line": 14,
+        "last_line": 14,
+        "role": "table_row"
+      },
+      {
+        "first_line": 15,
+        "last_line": 15,
+        "role": "table_row"
+      },
+      {
+        "first_line": 16,
+        "last_line": 16,
+        "role": "table_row"
+      },
+      {
+        "first_line": 17,
+        "last_line": 17,
+        "role": "table_row"
+      },
+      {
+        "first_line": 18,
+        "last_line": 18,
+        "role": "body"
+      },
+      {
+        "first_line": 19,
+        "last_line": 19,
+        "role": "footer"
+      }
+    ]
+  }
+}

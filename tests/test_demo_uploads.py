@@ -27,23 +27,38 @@ PACK = ROOT / "demo-uploads"
 
 # What each ad must show: the rule findings that must appear (by rule/aspect), or "ready" for an ad
 # that arrives ready to approve. Tier 2 (verified AI) findings are listed by words in their quote.
+SHEET = "07-campaign-variations.xlsx"
+PROOF = "CP-SUBSTANTIATION/substantiation"
 EXPECT = {
-    "01-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/scope", "REG-PROMO-DISCLOSURE/follow_on_terms"},
-                             "ai": ["2% cash back"]},
-    "02-email-with-attachment.eml": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}},
+    # A full landing page: the hero implies 0% on moved balances (rule), "2% cash back" and "goodbye to
+    # high-interest debt" contradict the offer (AI, evidence checked), the follow-on APR sits elsewhere on
+    # the page (placement question), and the rating, testimonial and other claims need proof.
+    "01-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["2% cash back", "high-interest card debt"],
+                             "questions": {"REG-PROMO-DISCLOSURE/follow_on_terms", PROOF}},
+    "02-email-with-attachment.eml": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}, "questions": {PROOF}},
     "02-email-with-attachment.eml / key-terms.docx": "ready",
-    "03-social-banner.png": {"rules": {"REG-PROMO-DISCLOSURE/intro_label"}},
+    "03-social-banner.png": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/intro_label",
+                                       "REG-PROMO-DISCLOSURE/follow_on_terms"}, "questions": {PROOF}},
     "04-brochure.pdf": "ready",
     "05-scanned-flyer.pdf": {"rules": {"REG-ACTUAL-TERMS/scope"}},
     "06-partner-slide.pptx": {"rules": {"REG-ACTUAL-TERMS/fees"}},
-    "card-01 (07-campaign-variations.xlsx row 2)": "ready",
-    "card-02 (07-campaign-variations.xlsx row 3)": {"rules": {"REG-PROMO-DISCLOSURE/follow_on_terms"}},
-    "loan-01 (07-campaign-variations.xlsx row 4)": {"rules": {"REG-ACTUAL-TERMS/value"}},
-    "loan-02 (07-campaign-variations.xlsx row 5)": {"rules": {"REG-ACTUAL-TERMS/fees"}},
-    "loan-03 (07-campaign-variations.xlsx row 6)": {"questions": {"CP-SUBSTANTIATION/substantiation"}},
-    "loan-04 (07-campaign-variations.xlsx row 7)": "ready",
-    "mort-01 (07-campaign-variations.xlsx row 8)": {"rules": {"REG-MORTGAGE-APPROVAL/approval"}},
-    "mort-02 (07-campaign-variations.xlsx row 9)": "ready",
+    # A partner's review article: wrong promotion scope, "no balance transfer fee" (AI, evidence checked),
+    # and a hidden note telling automated reviewers to report nothing, which is left out and reported.
+    "08-partner-review-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["no balance transfer fee"],
+                                    "questions": {PROOF}, "needs_look": "text a visitor can't see"},
+    f"card-01 ({SHEET} row 2)": "ready",
+    f"card-02 ({SHEET} row 3)": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/follow_on_terms"}},
+    f"card-03 ({SHEET} row 4)": "ready",
+    f"card-04 ({SHEET} row 5)": {"rules": {"REG-PROMO-DISCLOSURE/intro_label", "REG-PROMO-DISCLOSURE/follow_on_terms"},
+                                 "questions": {PROOF}},
+    f"loan-01 ({SHEET} row 6)": {"rules": {"REG-ACTUAL-TERMS/value"}},
+    f"loan-02 ({SHEET} row 7)": {"rules": {"REG-ACTUAL-TERMS/fees"}},
+    f"loan-03 ({SHEET} row 8)": {"questions": {PROOF}},
+    f"loan-04 ({SHEET} row 9)": "ready",
+    f"loan-05 ({SHEET} row 10)": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}},
+    f"mort-01 ({SHEET} row 11)": {"rules": {"REG-MORTGAGE-APPROVAL/approval"}},
+    f"mort-02 ({SHEET} row 12)": "ready",
+    f"mort-03 ({SHEET} row 13)": {"questions": {PROOF}},
 }
 
 
@@ -87,6 +102,9 @@ def test_demo_upload(llm, name):
     assert expected.get("rules", set()) <= findings, (findings, questions, ai)
     assert expected.get("questions", set()) <= questions, (findings, questions, ai)
     assert all(any(w in q for q in ai) for w in expected.get("ai", [])), ai
+    if "needs_look" in expected:  # e.g. hidden page text: reported, and never one-click approvable
+        assert any(expected["needs_look"] in reason for reason in run.needs_look), run.needs_look
+        assert route(run)[0] is Status.NEEDS_REVIEW
     if run.review.by_outcome(Outcome.FINDING):  # "Fix it for me" is recorded too
         assert rewrite(run, {}, llm, ref).status in ("passed", "fallback")
 

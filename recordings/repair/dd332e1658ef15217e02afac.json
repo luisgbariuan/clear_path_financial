@@ -1,0 +1,13 @@
+{
+  "meta": {
+    "step": "repair",
+    "model": "claude-haiku-5-5",
+    "seconds": 1.64,
+    "input_tokens": 392,
+    "output_tokens": 27,
+    "cached": false
+  },
+  "output": {
+    "quote": "Guaranteed approval on your\nnext home loan."
+  }
+}

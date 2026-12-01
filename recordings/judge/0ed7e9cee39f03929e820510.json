@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.11,
+    "input_tokens": 2099,
+    "output_tokens": 739,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Prequalify in minutes",
+        "section_id": "s1",
+        "problem": "The headline promises prequalification within minutes. The offer sheet says nothing about how long prequalification takes, so this speed claim needs substantiation from the submitter before it can run.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Only a soft credit check",
+        "section_id": "s2",
+        "problem": "A consumer could take this to mean getting the mortgage involves only a soft credit check. Only prequalification uses a soft check; the loan itself requires a full credit review with a hard credit inquiry during underwriting.",
+        "offer_facts": [
+          {
+            "path": "requires_underwriting",
+            "value": "Verification of income and employment; Verification of assets; Property appraisal; Title review; Full credit review with a hard credit inquiry"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Prequalifying uses only a soft credit check. A full credit review with a hard credit inquiry is required later, during underwriting."
+      }
+    ]
+  }
+}

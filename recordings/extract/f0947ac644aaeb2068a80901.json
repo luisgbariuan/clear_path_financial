@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.08,
+    "input_tokens": 3501,
+    "output_tokens": 139,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "ongoing_apr",
+        "description": "Personal loans are offered with APRs ranging from 7.99% to 29.99%.",
+        "value": {
+          "min": "7.99",
+          "max": "29.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "APRs from 7.99% to 29.99%",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

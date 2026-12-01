@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.39,
+    "input_tokens": 2181,
+    "output_tokens": 406,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "The full amount you borrow lands in your account.",
+        "section_id": "p1",
+        "problem": "Consumers would expect to receive the entire loan amount. In fact, an origination fee of 1% to 6% is deducted from the proceeds, so they receive less than they borrow.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          },
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Replace with: \"An origination fee of 1% to 6% of the loan amount is deducted from your loan proceeds.\""
+      }
+    ]
+  }
+}

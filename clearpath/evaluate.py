@@ -1,7 +1,11 @@
 """Score the tool and the single-prompt baseline against the labeled dataset.
 
-    python -m clearpath.evaluate                       # replay both splits offline; rewrite the reports
+    python -m clearpath.evaluate                       # replay every split offline; rewrite the reports
     python -m clearpath.evaluate --split dev --record  # record missing model answers (costs money)
+    python -m clearpath.evaluate --stability 3         # run the dev ads 3 more times, live (costs money)
+
+Three sets: dev and holdout (data/eval), and hard (data/eval/hard: long pages,
+near-miss figures, an offer change, copy that tells the reviewer what to say).
 
 Each ad is read from its file exactly as the app would, then reviewed by:
   rules     tier 1 only (rule findings and evidence requests)
@@ -28,6 +32,8 @@ import json
 import re
 import statistics
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 
 from clearpath import baseline as baseline_mod
@@ -35,7 +41,7 @@ from clearpath import extract, judge, rewrite, segment
 from clearpath.baseline import baseline
 from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, load_reference_data
-from clearpath.dataset import EVAL_DIR, AdLabels, Dataset, EvalAd, holdout_fingerprint, load
+from clearpath.dataset import EVAL_DIR, HARD_DIR, AdLabels, Dataset, EvalAd, holdout_fingerprint, load
 from clearpath.ingest import TRANSCRIBE_SYSTEM, Document, ingest
 from clearpath.llm import LLM, PRICES, STEPS, CallMeta, Mode
 from clearpath.locate import normalize
@@ -198,7 +204,7 @@ def _wait(calls: list[CallMeta]) -> float:
 
 
 def evaluate_ad(ad: EvalAd, doc: Document, transcribe_calls: list[CallMeta], data: Dataset, ref: ReferenceData,
-                llm: LLM) -> AdResult:
+                llm: LLM, with_rewrite: bool = True) -> AdResult:
     defaults = AssetDefaults(channel=ad.channel, completeness=ad.completeness, offer_id=ad.offer_id,
                              campaign_date=ad.campaign_date)
     doc = doc.model_copy(update={"overrides": {"asset_id": ad.id}})  # metadata comes from the ad, as set at upload
@@ -215,12 +221,12 @@ def evaluate_ad(ad: EvalAd, doc: Document, transcribe_calls: list[CallMeta], dat
     demoted = 0
     if run.review:
         for f in run.review.advisory:
-            if f.unverified and f.unverified[0].startswith("A rule check") and any(
+            if f.demoted and any(
                     overlap(f.quote, lb.quote, text) >= MATCH for lb in labels.expect):
                 demoted += 1
 
     rewrite_status, attempts, rewrite_cost = None, 0, 0.0
-    if run.review and run.review.by_outcome(Outcome.FINDING):
+    if with_rewrite and run.review and run.review.by_outcome(Outcome.FINDING):
         before = len(_recorded_calls(llm))
         result = draft_rewrite(run, {}, llm, ref)
         rewrite_status, attempts = result.status, len(result.attempts)
@@ -271,23 +277,28 @@ def fingerprint() -> str:
     return hashlib.sha256("\n\x00\n".join(parts).encode()).hexdigest()[:16]
 
 
+def _source(split: str) -> Path:
+    return HARD_DIR if split == "hard" else EVAL_DIR
+
+
 def evaluate(split: str, mode: Mode = Mode.REPLAY, recordings: Path = ROOT / "recordings") -> dict:
-    data, ref = load(), load_reference_data()
+    data, ref = load(_source(split)), load_reference_data()
     llm = _LoggingLLM(mode=mode, recordings=recordings)
     files: dict[str, tuple[list[Document], list[CallMeta]]] = {}
     results = []
     for ad in data.split(split):
         name = data.file_for(ad)
         if name not in files:
-            path = EVAL_DIR / "files" / name
+            path = _source(split) / "files" / name
             intake = ingest([(name, path.read_bytes())], llm)
             files[name] = (intake.documents, intake.calls)
         docs, calls = files[name]
         doc = next(d for d in docs if d.overrides.get("asset_id", ad.id) == ad.id)
         transcribe = calls if doc.fidelity.value == "transcribed" else []
         results.append(evaluate_ad(ad, doc, transcribe, data, ref, llm))
+    lock = holdout_fingerprint(data, "hard") if split == "hard" else holdout_fingerprint(data)
     return {"split": split, "fingerprint": fingerprint(),
-            "holdout_lock": holdout_fingerprint(data), "ads": [r.model_dump(mode="json") for r in results]}
+            "holdout_lock": lock, "ads": [r.model_dump(mode="json") for r in results]}
 
 
 # -- the report -------------------------------------------------------------------------------------
@@ -295,7 +306,8 @@ def evaluate(split: str, mode: Mode = Mode.REPLAY, recordings: Path = ROOT / "re
 
 def summarize(report: dict) -> dict:
     ads = [AdResult.model_validate(a) for a in report["ads"]]
-    expected = Counter(lb.kind for a in ads for lb in load().labels[a.ad].expect)
+    labels = load(_source(report["split"])).labels
+    expected = Counter(lb.kind for a in ads for lb in labels[a.ad].expect)
     out = {"ads": len(ads), "expected_problems": expected["problem"], "expected_questions": expected["question"],
            "clean_ads": sum(a.clean_ad for a in ads), "complete": sum(a.complete for a in ads)}
     for name in SYSTEMS:
@@ -345,10 +357,16 @@ def markdown(report: dict) -> str:
         "",
         f"{s['ads']} ads ({s['clean_ads']} with nothing to find) · {s['expected_problems']} required problems · "
         f"{s['expected_questions']} required questions · config `{report['fingerprint']}` · "
-        f"holdout lock `{report['holdout_lock'][:12]}`",
+        f"{'hard set' if report['split'] == 'hard' else 'holdout'} lock `{report['holdout_lock'][:12]}`",
         "",
         "Generated by `python -m clearpath.evaluate` from recorded model answers; rerunning it reproduces this file.",
         "",
+        *(["> **Written to be difficult:** long pages with one buried wrong number, figures one step away from "
+           "the offer's, the same copy on either side of an offer change, and copy that tells the reviewer what "
+           "to report. Run once, after the configuration was frozen; no prompt, rule, or label was changed "
+           "afterwards. One routing rule followed from it: an ad with an unconfirmed AI issue no longer arrives "
+           "ready to approve (two such ads did, each carrying instructions to the reviewer). The labels were "
+           "written by the agent and not reviewed by a person.", ""] if report["split"] == "hard" else []),
         *([f"> **Rerun after fixes found on the holdout: not an unseen test.** The blind result is "
            f"`holdout-frozen-{FROZEN[:8]}.md` (config `{FROZEN}`).", ""]
           if report["split"] == "holdout" and report["fingerprint"] != FROZEN else []),
@@ -423,19 +441,117 @@ def write(report: dict, results: Path = RESULTS) -> None:
     (results / f"{split}.md").write_text(markdown(report), encoding="utf-8")
 
 
+# -- stability: the same ads, run again ---------------------------------------------------------------
+
+
+def stability(runs: int, at_once: int = 4) -> dict:
+    """Run the dev ads `runs` more times against the live API and line each pass up with the recorded one.
+
+    Model answers vary from run to run. The committed reports replay one recorded run; this measures how
+    much the picture moves between runs: what is caught, what is raised on true claims, and where an ad
+    is routed. Live answers are not recorded, so this report can't be replayed.
+    """
+    data, ref = load(), load_reference_data()
+    passes = [[AdResult.model_validate(a) for a in evaluate("dev")["ads"]]]  # pass 0: the recorded run
+
+    def one(ad: EvalAd) -> AdResult:
+        llm = _LoggingLLM(mode=Mode.LIVE)  # no recordings: every call is live
+        path = EVAL_DIR / "files" / data.file_for(ad)
+        intake = ingest([(path.name, path.read_bytes())], llm)
+        doc = next(d for d in intake.documents if d.overrides.get("asset_id", ad.id) == ad.id)
+        return evaluate_ad(ad, doc, [], data, ref, llm, with_rewrite=False)
+
+    for _ in range(runs):
+        with ThreadPoolExecutor(max_workers=at_once) as pool:
+            passes.append(list(pool.map(one, data.split("dev"))))
+
+    def totals(ads: list[AdResult], system: str) -> dict:
+        scores = [a.scores[system] for a in ads]
+        caught = Counter(c.split(":")[0] for s in scores for c in s.caught)
+        return {"problems_caught": caught["problem"], "questions_caught": caught["question"],
+                "wrong_severity": sum(len(s.wrong_kind) for s in scores),
+                "false_alarms_on_true_claims": sum(len(s.false_alarms) for s in scores),
+                "unlabeled": sum(len(s.unlabeled) for s in scores),
+                "incomplete": sum(not a.complete for a in ads)}
+
+    def outcome(ad: AdResult, system: str) -> tuple:  # what a reader of the scorecard would see for this ad
+        s = ad.scores[system]
+        return (tuple(sorted(s.caught)), tuple(sorted(s.wrong_kind)), len(s.false_alarms), len(s.unlabeled))
+
+    by_ad = list(zip(*passes))  # one tuple of results per ad, across passes
+    labels = Counter(lb.kind for a in passes[0] for lb in data.labels[a.ad].expect)
+    return {
+        "date": date.today().isoformat(), "fingerprint": fingerprint(), "ads": len(passes[0]), "live_runs": runs,
+        "expected_problems": labels["problem"], "expected_questions": labels["question"],
+        "clean_ads": sum(a.clean_ad for a in passes[0]),
+        "passes": [{"tool": totals(ads, "tool"), "baseline": totals(ads, "baseline"),
+                    "clean_ads_ready_to_approve": sum(a.clean_ad and a.route == Status.FAST_LANE.value for a in ads)}
+                   for ads in passes],
+        "route_changed": sorted(rs[0].ad for rs in by_ad if len({r.route for r in rs}) > 1),
+        "tool_outcome_changed": sorted(rs[0].ad for rs in by_ad if len({outcome(r, "tool") for r in rs}) > 1),
+        "baseline_outcome_changed": sorted(rs[0].ad for rs in by_ad if len({outcome(r, "baseline") for r in rs}) > 1),
+    }
+
+
+def stability_markdown(report: dict) -> str:
+    def row(name: str, p: dict) -> str:
+        t, b = p["tool"], p["baseline"]
+        return (f"| {name} | {t['problems_caught']} | {t['questions_caught']} | {t['wrong_severity']} | "
+                f"{t['false_alarms_on_true_claims']} | {t['unlabeled']} | {p['clean_ads_ready_to_approve']} | "
+                f"{b['problems_caught']} | {b['questions_caught']} | {b['false_alarms_on_true_claims']} | {b['unlabeled']} |")
+
+    n = report["ads"]
+    lines = [
+        "# Stability: the development ads, run again",
+        "",
+        f"{n} ads · {report['expected_problems']} required problems · {report['expected_questions']} required "
+        f"questions · {report['clean_ads']} ads with nothing to find · config `{report['fingerprint']}`",
+        "",
+        f"Measured live on {report['date']} with `python -m clearpath.evaluate --stability {report['live_runs']}`. "
+        "Live answers are not recorded, so rerunning it costs money and gives different numbers.",
+        "",
+        "| Run | Tool: problems | questions | wrong severity | false alarms on true claims | other unlabeled | "
+        "clean ads ready to approve | Single prompt: problems | questions | false alarms | other unlabeled |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+        row("Recorded", report["passes"][0]),
+        *[row(f"Live {i}", p) for i, p in enumerate(report["passes"][1:], 1)],
+        "",
+        f"- Ads routed differently in at least one run (ready to approve vs. full review): "
+        f"**{len(report['route_changed'])} of {n}**" + (f" ({', '.join(report['route_changed'])})" if report["route_changed"] else "") + ".",
+        f"- Ads whose scored result changed in at least one run: tool **{len(report['tool_outcome_changed'])} of {n}**"
+        + (f" ({', '.join(report['tool_outcome_changed'])})" if report["tool_outcome_changed"] else "")
+        + f"; single prompt **{len(report['baseline_outcome_changed'])} of {n}**"
+        + (f" ({', '.join(report['baseline_outcome_changed'])})" if report["baseline_outcome_changed"] else "") + ".",
+    ]
+    incomplete = sum(p["tool"]["incomplete"] for p in report["passes"])
+    if incomplete:
+        lines.append(f"- Reviews that didn't complete (a failed model call): {incomplete}.")
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--split", choices=["dev", "holdout", "all"], default="all")
+    parser.add_argument("--split", choices=["dev", "holdout", "hard", "all"], default="all")
     parser.add_argument("--record", action="store_true", help="call the API for answers not yet recorded")
+    parser.add_argument("--stability", type=int, metavar="RUNS", default=0,
+                        help="run the dev ads this many more times against the live API and report what changes")
     parser.add_argument("--allow-holdout", action="store_true",
                         help="required to record the holdout: it is run once, after the configuration is frozen")
     args = parser.parse_args()
-    splits = ["dev", "holdout"] if args.split == "all" else [args.split]
+    if args.stability:
+        report = stability(args.stability)
+        (RESULTS / "stability.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (RESULTS / "stability.md").write_text(stability_markdown(report), encoding="utf-8")
+        print(stability_markdown(report))
+        return
+    splits = ["dev", "holdout", "hard"] if args.split == "all" else [args.split]
     for split in splits:
         if split == "holdout" and args.record and not args.allow_holdout:
             parser.error("recording the holdout needs --allow-holdout (it is run once, after freezing; see R-007)")
-        if split == "holdout" and not args.record and not (RESULTS / "holdout.json").exists():  # never rerun blind
-            print("holdout: not run yet (skipped)")
+        if split == "hard" and args.record and args.split == "all":
+            continue  # the hard set is recorded only when asked for by name
+        if split in ("holdout", "hard") and not args.record and not (RESULTS / f"{split}.json").exists():
+            print(f"{split}: not run yet (skipped)")  # never run blind by accident
             continue
         report = evaluate(split, Mode.RECORD if args.record else Mode.REPLAY)
         write(report)

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 1.91,
+    "input_tokens": 1287,
+    "output_tokens": 115,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s2",
+        "text": "Prequalifying uses only a soft credit check. A full credit review with a hard credit inquiry is required later, during underwriting."
+      }
+    ],
+    "summary": "Clarified that only prequalification uses a soft credit check and that the loan itself requires a hard credit inquiry during underwriting."
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 7.36,
+    "input_tokens": 2078,
+    "output_tokens": 564,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "you're approved for a home loan",
+        "section_id": "s1",
+        "problem": "The headline tells consumers they have been approved for a home loan. The product only reaches prequalification: an estimate based on self-reported information and a soft credit check. It is not a loan offer, approval, or commitment to lend, and full underwriting is still required.",
+        "offer_facts": [
+          {
+            "path": "stage_reached",
+            "value": "prequalification"
+          },
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          },
+          {
+            "path": "firm_offer",
+            "value": "false"
+          },
+          {
+            "path": "requires_underwriting",
+            "value": "Verification of income and employment; Verification of assets; Property appraisal; Title review; Full credit review with a hard credit inquiry"
+          }
+        ],
+        "rule_ids": [
+          "REG-MORTGAGE-APPROVAL",
+          "CP-APPROVAL-LANGUAGE"
+        ],
+        "suggestion": "You may be prequalified for a home loan: see an estimated loan amount and rate range with a soft credit check. Prequalification is not a loan offer or approval."
+      },
+      {
+        "quote": "Congratulations",
+        "section_id": "s1",
+        "problem": "Opening with congratulations reinforces the impression that the consumer has already secured a loan. In fact, no lending decision has been made and verification, appraisal, and a hard credit inquiry are still required.",
+        "offer_facts": [
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove \"Congratulations\" and describe the result as an estimated loan amount you may qualify for."
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.65,
+    "input_tokens": 3491,
+    "output_tokens": 207,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "other",
+        "description": "The card has about 2 million satisfied cardholders.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Join 2 million happy cardholders.",
+        "section_id": "p1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

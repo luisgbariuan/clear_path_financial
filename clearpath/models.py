@@ -198,6 +198,9 @@ class Asset(Model):
     sections: list[Section] = Field(min_length=1)
     fidelity: Fidelity = Fidelity.EXACT
     source: str | None = None  # the file it came from, e.g. "campaign.eml / offer.pdf"
+    # What a person must know about how this text was read, e.g. hidden text that
+    # was left out of a web page. Any entry sends the ad to a full review.
+    source_warnings: list[str] = []
 
     @model_validator(mode="after")
     def _unique_section_ids(self) -> Asset:
@@ -715,6 +718,10 @@ class CheckResult(Model):
     message: str
     suggestion: str | None = None  # a short revision or a specific evidence request
     sections_checked: list[str] = []  # for disclosure results: where we looked
+    # The offer-sheet lines this check compared the claim with, as the open review cites them
+    # (e.g. "apr", "promos[intro-purchases].applies_to"). A rule's "no issue" only outranks the
+    # AI's finding on the same words when both are about the same fact (see judge.combine).
+    compared: list[str] = []
 
     @model_validator(mode="after")
     def _request_type_iff_needs_evidence(self) -> CheckResult:
@@ -755,3 +762,6 @@ class Flag(Model):
     rule_ids: list[str] = []
     suggestion: str | None = None
     unverified: list[str] = []  # why it isn't tier 2 (empty for tier 2)
+    # True: every citation verified, but a rule check passed the same words, so
+    # it was demoted to tier 3. The rule and the AI disagree: a person must look.
+    demoted: bool = False

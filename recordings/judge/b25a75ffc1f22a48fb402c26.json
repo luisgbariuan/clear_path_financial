@@ -1,0 +1,41 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.87,
+    "input_tokens": 2426,
+    "output_tokens": 746,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "You can also transfer a balance.",
+        "section_id": "p1",
+        "problem": "This sentence sits between the 0% intro offer and \"After that,\" so a consumer could read \"also\" as meaning balance transfers get the 0% intro APR for 12 months. The promotion covers purchases only. Balance transfers get the standard variable APR and a 3% fee.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Move the balance-transfer sentence out of the promo statement and state its terms: \"Balance transfers are also available at a 19.99%\u201327.99% variable APR, with a 3% balance transfer fee; the 0% intro APR does not apply to balance transfers.\""
+      }
+    ]
+  }
+}

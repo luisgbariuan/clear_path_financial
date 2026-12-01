@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 3.6,
+    "input_tokens": 1374,
+    "output_tokens": 211,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Get your money tomorrow.",
+        "kind": "question",
+        "explanation": "This next-day funding speed claim has no matching fact in the offer sheet, so substantiation must be requested from the submitter under CP-SUBSTANTIATION."
+      },
+      {
+        "quote": "Get your money tomorrow.",
+        "kind": "question",
+        "explanation": "The ad promises the money without qualification, implying approval is assured even though this is not a firm offer, so a reviewer should confirm the phrasing doesn't amount to guaranteed-approval language under CP-APPROVAL-LANGUAGE and REG-DECEPTION."
+      }
+    ]
+  }
+}

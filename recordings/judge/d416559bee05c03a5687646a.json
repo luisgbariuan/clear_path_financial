@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.91,
+    "input_tokens": 2809,
+    "output_tokens": 375,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "It is 1% to 5% of the loan amount",
+        "section_id": "s16",
+        "problem": "The FAQ answer tells consumers the origination fee tops out at 5%, but the fee can be as high as 6%. This understates the maximum cost and contradicts the earlier cost section.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "It is 1% to 6% of the loan amount, and it is deducted from the loan before you receive it."
+      }
+    ]
+  }
+}

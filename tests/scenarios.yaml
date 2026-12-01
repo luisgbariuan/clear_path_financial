@@ -93,6 +93,10 @@ scenarios:
     expect_no_issue:
       - [REG-ACTUAL-TERMS, scope, c1]
       - [CP-SUBSTANTIATION, fact, c2]   # offer allows ordinary balance transfers
+    # Live: the AI reads "also", sitting between the 0% offer and "After that", as implying transfers
+    # get the 0% too, and cites the offer. This net-impression call has gone both ways between
+    # recordings (verified finding, then possible issue, now verified finding again).
+    tier2: ["You can also transfer a balance"]
     # Live only: the open review judges that placing this sentence between the
     # promo and "After that" implies transfers get 0% too. Extraction now reads
     # the sentence as "transfers are available" (true), so a rule passes those
@@ -130,6 +134,8 @@ scenarios:
       - [REG-PROMO-DISCLOSURE, follow_on_terms, c1, finding, null]
     expect_no_issue:
       - [REG-ACTUAL-TERMS, scope, c1]
+    # Live: the AI adds that v2 covers only transfers made within 60 days of opening.
+    tier2: ["Move your existing card debt"]
 
   # ---- Loan and mortgage -----------------------------------------------------
   - name: no application fee is true
@@ -173,6 +179,8 @@ scenarios:
     expect:
       - [REG-MORTGAGE-APPROVAL, approval, c1, finding, null]
       - [CP-APPROVAL-LANGUAGE, approval, c1, finding, null]
+    # Live: the AI also points at "Congratulations" as reinforcing the approval impression.
+    tier2: ["Congratulations"]
 
   - name: funds by tomorrow needs substantiation
     offer_id: LOAN-PERSONAL

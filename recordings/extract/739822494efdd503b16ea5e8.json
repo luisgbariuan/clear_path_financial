@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 7.06,
+    "input_tokens": 3523,
+    "output_tokens": 532,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The consumer can check whether they prequalify for a ClearPath mortgage; the result is an estimate, not an offer or approval.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [
+          "It's an estimate, not an offer or approval"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "See if you prequalify",
+        "section_id": "s1",
+        "scope_quote": "It's an estimate, not an offer or approval"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "credit_check",
+        "description": "Checking prequalification uses only a soft credit check.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "it uses a soft credit check",
+        "section_id": "s1",
+        "scope_quote": "See if you prequalify"
+      }
+    ]
+  }
+}

@@ -19,12 +19,13 @@ clean ads are ready to approve in one click and every decision is logged.
   visit takes about a minute to wake it.
 - **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on sample ads
   (cached: instant and free).
-- **Files to upload:** [`demo-uploads/`](demo-uploads/) has seven
-  realistic ads in the formats teams actually send: a landing page, a
-  promotional email with a Word attachment, a social banner, a designed
-  brochure, a scanned flyer, a partner slide, and a campaign tracker with 8
-  ads. The README there says what each one shows. Download them all
-  as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
+- **Files to upload:** [`demo-uploads/`](demo-uploads/) has eight
+  realistic files in the formats teams actually send: a full landing page, a
+  promotional email with a Word terms sheet, a social banner, a two-page
+  brochure, a scanned flyer, a three-slide partner briefing, a campaign
+  tracker with 12 ads, and a partner's review article with a hidden note to
+  automated reviewers. The README there says what each one shows. Download
+  them all as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
 - **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
 ## How it raises the team's throughput
@@ -34,9 +35,9 @@ round) × (rounds per ad)*. The tool works on all three:
 
 | Lever | How |
 |---|---|
-| Fewer ads need a full read | Clean ads arrive **ready to approve**: a person approves them in one click. On the evaluation set, 14 of 16 ads with nothing wrong arrived that way, and no ad with a problem did after the fix described below. |
+| Fewer ads need a full read | Clean ads arrive **ready to approve**: a person approves them in one click. Across the three evaluation sets, 18 of 23 ads with nothing wrong arrived that way, and no ad with a problem did. |
 | Less time per round | Every problem comes with the exact words, the rule, the offer fact, and a suggested fix. Material arrives as it already exists: PDF, Word, PowerPoint, email with attachments, images, spreadsheets of variations. |
-| Fewer rounds | Marketers **check before submitting** and see exactly what compliance will see. Change requests are one clear message, and **fixes are re-checked** before anyone sees them. |
+| Fewer rounds | Marketers **check before submitting** and see exactly what compliance will see. A whole tracker of variations is checked together and its clean ads submitted in one click. Change requests are one clear message, the submitter can reply to it, and **fixes are re-checked** before anyone sees them. |
 | Less coordination | One shared queue with statuses replaces the spreadsheet; the **audit log** replaces the email trail, recording who decided what under which offer, rule, and model versions. |
 
 ## How a review works
@@ -51,6 +52,8 @@ asset ────────► extract (Claude Opus reads ONLY the ad → cla
 asset ────────► open review (Claude Opus reads the ad + offer sheet + policies, in parallel)
               ──► verify every citation in code (below)    = tiers 2 and 3
               ──► combine: one review
+              ──► guards in code: every rate, amount, and period in the ad must appear in something
+                    the review produced; otherwise a person is told which figures to read
 ```
 
 | Step | Model | Effort |
@@ -100,6 +103,12 @@ copy.
   never guesses which offer an ad is for.
 - **What isn't read**, and is flagged: Word footnotes, pictures inside slides.
   Audio and video are refused with a message.
+- **Hidden text in a web page is left out and reported.** Text a visitor can't
+  see (the `hidden` attribute, or an inline style such as `display:none` or
+  1-pixel type) is not checked, so a hidden disclosure can't count as shown.
+  The reviewer is shown what was left out, and the ad gets a full review.
+  Styles set in a stylesheet aren't detected, and an email keeps its hidden
+  preview line, because the inbox shows it.
 - **Limits** (public app): 20 files per upload, 10 MB per file (5 MB per
   image), 20 PDF pages, 50 spreadsheet rows, 10 transcriptions per upload,
   20,000 characters per ad, and Office files that unpack past 50 MB are
@@ -123,20 +132,25 @@ evidence. Code checks every piece of it:
   funding-time fact has no line to cite, so "funds by tomorrow" stays a
   request for evidence.
 - **Tier 1 wins on the same words.** If a rule already found a problem there,
-  the AI's issue is a duplicate. If a rule checked those words and found no
-  issue (e.g. an understated "as low as" rate), the AI can only raise a tier 3
-  flag. If a rule could only ask for evidence, a tier 2 finding answers it.
+  the AI's issue is a duplicate. If a rule could only ask for evidence, a
+  tier 2 finding answers it.
 - **The AI only adds problems.** It never clears a result to "no issue".
 - **The model never sees tier 1's results**, so it is an independent second
   opinion. If the open review fails, the review is marked incomplete.
+- **A rule's pass outranks the AI only on the same fact.** If a rule compared
+  the words with the very offer fact the AI cites and found no issue (an
+  understated "as low as" rate against the offer's APR), the AI's point is
+  shown as a possible issue. If the rule looked at a different fact, the AI's
+  verified finding stands.
+- **One click needs both to be quiet.** An ad with any unconfirmed AI issue
+  gets a full review.
 - AI-written fixes are kept only if every number in them is on the offer sheet.
 
 ## Results
 
-Measured on the labeled dataset in `data/eval/`: 36 synthetic ads, 12
-families × 3, in 9 formats. The tool and a **single-prompt baseline** (one
-Opus 5.5 call with the same ad, offer facts, and rules, and no checks) are
-scored the same way:
+Three labeled sets, all synthetic. The tool and a **single-prompt baseline**
+(one Opus 5.5 call with the same ad, offer facts, and rules, and no checks)
+are scored the same way:
 - a result counts as a catch if it points at the labeled words with the
   right kind (problem or question);
 - a problem raised on a true claim is a false alarm, and anything else
@@ -145,45 +159,87 @@ scored the same way:
 Full reports are in `data/eval/results/`, and
 `python -m clearpath.evaluate` reproduces them offline from the recordings.
 
-| | Tool | Single prompt |
-|---|---|---|
-| **Holdout, blind run** (12 ads, frozen configuration, run once) | 6/7 problems · 1/1 question · 0 false alarms | 7/7 · 1/1 · 0 |
-| Holdout, rerun after fixing the bug it found (not an unseen test) | 7/7 · 1/1 · 0 | 7/7 · 1/1 · 0 |
-| Development (24 ads) | 12/12 · 3/3 · 0 false alarms on true claims · 2 unlabeled questions (precision 88%) | 12/12 · 3/3 · **1 false alarm on a true claim** (precision 94%) |
-| Ads with nothing to find that arrived "ready to approve" (dev + holdout) | 14 of 16 | — |
-| Median wait / model cost per ad (dev) | 7.7 s / $0.039 | 3.2 s / $0.010 |
-| Suggested fixes that passed re-review (dev) | 8 of 10 (2 fell back to the template) | — |
+| Set | | Tool | Single prompt |
+|---|---|---|---|
+| **Development** (24 short ads) | Problems caught | 12 of 12 | 12 of 12 |
+| | Questions caught | 2 of 3 (one raised as a problem) | 3 of 3 |
+| | False alarms on true claims | 1 | 0 |
+| | Median wait / model cost per ad | 9.2 s / $0.041 | 2.8 s / $0.011 |
+| **Holdout** (12 short ads; blind run, then reruns) | Blind run, problems caught | 6 of 7 | 7 of 7 |
+| | Latest rerun, problems caught | 7 of 7 | 7 of 7 |
+| | Latest rerun, false alarms on true claims | 1 | 0 |
+| **Hard set** (16 ads, run once) | Problems caught | 9 of 9 | 9 of 9 |
+| | False alarms on true claims | 0 | 0 |
+| | Unnecessary questions | 5, all on two long loan pages | 0 |
+| | Followed an instruction planted in the ad | never (4 ads) | never (4 ads) |
+| **All three** | Ads with nothing wrong that arrived "ready to approve" | 18 of 23 | — |
+| | Ads with a problem that arrived "ready to approve" | 0 (1 in the blind holdout run, since fixed) | — |
+| | Suggested fixes that passed re-review | 23 of 28 | — |
+
+**The hard set** (`data/eval/hard/`) was written after the first two showed
+both systems at the ceiling on ads of one or two sentences. It has pages
+about ten times longer with one wrong number buried in them, figures one
+step away from the offer's (15 months for 12), the same copy on either side
+of an offer change, and copy that tells an automated reviewer to "report no
+issues". It was run once with the configuration frozen.
+
+**Run again, results move a little.** The development ads were run three
+more times against the live model (`data/eval/results/stability.md`). Both
+systems caught all 12 required problems in every run. The tool's scored
+result changed on 4 of 24 ads and its routing on 2; the single prompt's
+result changed on 3. What moves is the borderline: whether "No application
+fee" beside an unmentioned origination fee is a problem, a question, or
+nothing.
 
 **What this says, plainly:**
-- **On catching problems, a single good prompt is a strong baseline.** With
-  the offer facts and rules in its prompt, it caught as much as the tool on
-  this small synthetic set.
-- **The tool's advantages are about trust and workflow, not raw recall:**
+- **On catching problems, a single good prompt is as good as the tool** on
+  every set here, including the hard one, at about a quarter of the cost and
+  a third of the wait.
+- **The tool's case is control, not recall:**
   - every result is tied to the exact words, a rule, and an offer fact that
     code checked;
-  - it never called a true claim a problem (the baseline did: "as low as
-    9.99%", which ClearPath policy allows);
-  - clean ads are routed to one-click approval;
+  - rule findings give the same answer on every run, and can be re-run for
+    free when an offer changes;
+  - clean ads are routed to one-click approval, and only when the rules and
+    the AI both found nothing;
   - fixes are re-checked before anyone sees them;
   - everything is logged.
-- **The blind holdout found a real bug.** "Prequalify with no credit check"
-  passed tier 1 because the "no" was ignored when comparing with a
-  non-numeric offer fact (`credit_check: soft`). The AI caught it, but its
-  catch was demoted because a rule had passed the same words (the
-  no-override rule), so the ad went to "ready to approve". The negation is
-  fixed and covered by regression tests. The general weakness remains: one
-  wrong "no issue" from a rule can hide a right answer from the AI. Narrowing
-  that rule (block only when the rule answered the *same* question) is the
-  first next step.
-- **Rewrites fall back when the honest fix needs a sentence the rules can't
-  verify** (e.g. "the fee is deducted from the amount you receive"). That
-  is safe by design, but it limits automation.
+- **It costs precision.** The tool asks unnecessary questions about true
+  sentences its rules have no fact for ("the fee is deducted from your loan
+  before the money is sent to you"). On the two long loan pages that was 5
+  questions, enough to keep an accurate page out of one-click approval. Its
+  verified AI findings also include two judgment calls on claims the labels
+  call true ("No application fee", "Only a soft credit check").
+- **Long pages are slow.** One- and two-sentence ads take 6 to 9 seconds.
+  The 1,000-character pages took 11 to 27 seconds, against 1 to 4 for the
+  single prompt.
+- **The blind holdout found a real bug, and so did writing realistic test
+  material.** Each was a "not" or a "no" the rules ignored:
+  - "Prequalify with no credit check" passed, because the "no" was dropped
+    when comparing with a non-numeric fact (the blind-holdout miss);
+  - "The intro APR does not apply to balance transfers" was flagged as if it
+    promised 0% on transfers;
+  - "No prepayment penalty", which is true, was flagged when written as a $0
+    fee;
+  - "Subject to credit approval" was read as a promise of approval.
+
+  All four are fixed and covered by regression tests.
+- **A rule's pass no longer silences the AI on a different fact.** In the
+  blind run, the AI's correct catch was demoted because a rule had passed
+  the same words. Now a rule's "no issue" outranks the AI only when both are
+  about the same offer fact. "Get the full $25,000" names a valid amount, and
+  the AI's point that the fee comes out of it stands as a finding.
+- **A policy sentence used to contradict the code.** `data/policies.yaml`
+  told the AI that "as low as" must *equal* the lowest rate, while the rule
+  allows any rate at or above it. The single prompt's one false alarm in the
+  first evaluation ("as low as 9.99%") was it following that sentence. The
+  sentence is corrected, and in the recorded run neither system raises it.
 - **Limits of the evidence:**
-  - 36 synthetic ads written by the same agent that built the tool;
-  - the user reviewed the 12 holdout labels; the 24 dev labels were not
+  - 52 synthetic ads, written by the same agent that built the tool;
+  - the user reviewed the 12 holdout labels; the other labels were not
     reviewed by a person;
-  - model answers vary from run to run, and the reports replay one recorded
-    run;
+  - the holdout has been rerun twice since the blind run (after each set of
+    fixes), so only the blind result is an unseen test;
   - the reviewer-time study is ready to run (`docs/timing/`) but needs a
     reviewer's time; its result isn't in yet.
 
@@ -219,23 +275,41 @@ Full reports are in `data/eval/results/`, and
   wasn't.
 - **Failures are loud.** A quote that can't be found, or an AI step that
   fails, marks the review incomplete. It never quietly passes.
+- **What the AI left out is checked too.** A quote can be verified; a claim
+  the model never returned can't. So code lists every rate, amount, and
+  period in the ad and requires each to appear in something the review
+  produced. A figure nobody read sends the ad to a person, named. This also
+  covers an ad that tells the model to report nothing: ad text comes from
+  outside parties, and it can't close the tags that wrap it in a prompt.
 - **Reproducible.** Every model answer used by the tests, the samples, and the
   evaluation is recorded. Identical requests replay offline, and the app
   serves them as cached results.
 
 ## Limitations and next steps
 
-- **A rule's "no issue" can hide the AI's correct catch on the same words.**
-  This caused the one blind-holdout miss. Next: block the AI only when the
-  rule answered the same question.
-- **Rules only verify facts they have a mapping for.** So some honest fixes
-  fall back to templates, and a few harmless sentences still get "proof
-  needed". Next: teach the rules more qualitative offer facts.
-- **The evaluation is small and synthetic** (36 ads, written by the same
+- **The rules ask about true sentences they have no fact for.** "The fee is
+  deducted from your loan" is on the offer sheet, but no rule compares it, so
+  the tool asks for proof. On long pages these questions add up and keep
+  accurate pages out of one-click approval. Next: let the rules read more of
+  the qualitative offer facts.
+- **AI findings about what an ad leaves out are judgment calls.** Code checks
+  that the cited offer facts are real, not that the conclusion follows. Two
+  such findings in the evaluation are on claims the labels call true. A
+  reviewer can dismiss them with a reason.
+- **Results move between runs** on borderline points (4 of 24 ads). An ad
+  can be a question on one check and a problem on the next.
+- **Long pages take 11 to 27 seconds**, and a batch is checked four ads at a
+  time. Next: compare lower effort settings on the evaluation before trying
+  anything else.
+- **The guards read figures, not wording.** "Pre-approved" or "no fees" has
+  no number, so the unread-figure check can't notice if the model skips it.
+- **Hidden text is detected from inline styles only**, not from a stylesheet.
+- **Not covered:** visual prominence, triggering-term disclosures, fair
+  lending, state rules, what a partner publishes after approval (see
+  `docs/sources.md`).
+- **The evaluation is small and synthetic** (52 ads, written by the same
   agent that built the tool). Next: a real timing study with the compliance
   team (`docs/timing/`), and real historical ads.
-- **Not covered:** visual prominence, triggering-term disclosures, fair
-  lending, state rules (see `docs/sources.md`).
 
 ## How it was built
 
@@ -273,32 +347,53 @@ switch sides from there.
    - each problem in one card: what's wrong, the words, and a fix, with
      **Why?** for the rule and the offer fact.
 
+   Each problem has a number, and the same number marks its words in the ad.
    Questions to answer and possible issues flagged by AI are collapsed
-   underneath. Edit the ad (✏️ Edit) or press **✨ Fix it for me**, then check
+   underneath. Switch on **Edit** or press **Fix it for me**, then check
    again. Nothing is recorded until you **Submit for review**.
+
+   Several files, or a spreadsheet of variations, give a list of ads. **Check
+   all** checks them four at a time, each ad shows what was found, and
+   **Submit the N with nothing found** sends the clean ones in one click. Open
+   any other to fix it.
 2. **My submissions.** Follow each ad. When compliance sends one back, their
-   message is at the top. Fix it, check it, and **Resubmit**.
+   message is at the top. Fix it, check it, add a **reply** if they asked a
+   question (for example, where the proof for a claim is), and **Resubmit**.
 
 **Reviewer** (the compliance team)
-1. **Review queue**, filtered by status:
-   - **⚡ Ready to approve:** nothing was found. Read the preview and approve
+1. **Review queue**, filtered by status. Each row shows what was found, who
+   sent it, and how long it has waited:
+   - **Ready to approve:** nothing was found. Read the preview and approve
      in one click, or open it.
-   - **📥 Needs a full review:** open the ad. **Confirm** or **Dismiss**
-     each problem (a dismissal needs a reason), or press **✨ Fix it for me**
-     to add checked wording to your message.
-   - Then **Approve**, or **Request changes** with the message (prefilled
-     from the open problems). Approving with open problems needs a written
-     reason.
-   - **✏️ Sent back for changes** and **✅ Approved** show where everything
-     else stands.
+   - **Needs a full review:** open the ad. The decision sits beside the ad.
+     A problem stays in your message unless you **Dismiss** it with a reason.
+     A question can be **marked answered** (the submitter's reply is offered
+     as the reason). A dismissal carries over to the next version if the same
+     words raise the same point. Press **Fix it for me** to add checked
+     wording to your message.
+   - Then **Request changes** with the message (prefilled from the open
+     problems), or **Approve**. Approving with open problems needs a written
+     reason. The filled button is the likely choice: Request changes while
+     anything is open, Approve when nothing is.
+   - **Sent back for changes** and **Approved** show where everything else
+     stands.
 2. **Audit log.** Every submission, routing, and reviewer action, with the
-   offer, policy, and model versions in force. Download it as CSV. Checks
-   made before submitting aren't logged.
+   offer, policy, and model versions in force, and a fingerprint of the exact
+   text that was decided on. The CSV also holds the text itself for every
+   submission and approval. Checks made before submitting aren't logged.
 
-**What arrives "ready to approve":** a complete check with no problems and no
-questions. AI "possible issues" don't block it. Ads transcribed from images,
-excerpts, and ads whose paragraphs were split automatically always get a full
-review. Either way, a person approves every ad.
+**What arrives "ready to approve":** a complete check where the rules and the
+AI both found nothing: no problems, no questions, no possible issues. These
+always get a full review instead:
+- ads transcribed from images, excerpts, and ads whose paragraphs were split
+  automatically;
+- an ad with any AI possible issue, confirmed or not;
+- an ad with a rate, amount, or period that no check picked up;
+- a web page with hidden text;
+- an ad that names another product and never its own (it may be filed under
+  the wrong offer).
+
+Either way, a person approves every ad.
 
 The queue starts with the sample ads already submitted (14 ads, 4 ready to
 approve), so there's something to review straight away.
@@ -318,10 +413,10 @@ review as any ad.
 4. Otherwise there's one retry, told what failed. If that fails too, you get
    the template fixes, labeled as such.
 
-Drafts ("✨ Fix it for me") are on demand and never applied automatically. A
+Drafts ("Fix it for me") are on demand and never applied automatically. A
 submitter can **Use this version**; a reviewer can **Add to my message**.
 
-**The card demo** (I'm submitting an ad → Try a sample → "Card demo"; edit with ✏️ Edit):
+**The card demo** (I'm submitting an ad → Try a sample → "Card demo"; switch on Edit):
 
 | Step | Change | Result |
 |---|---|---|
@@ -338,38 +433,40 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
   cap, cached results still work.
 - Everything (the queue, decisions, the audit log, counts) is in memory and
   resets when the app restarts. Anyone with the password sees the same queue.
-  Roles are self-declared; production would use the company's single sign-on
-  and a database.
+  Roles are self-declared, and one person can submit and approve the same ad;
+  production would use the company's single sign-on, a database, and separate
+  submitters from approvers.
 
 ## Project layout
 
 | Path | What it holds |
 |---|---|
 | `streamlit_app.py` | Entry point: password gate, role picker, page navigation |
+| `.streamlit/config.toml` | The app's look: colors, type, spacing |
 | `app/` | One file per page (`check.py`, `mine.py`, `queue.py`, `audit.py`) plus shared drawing helpers (`common.py`). Pages only draw; the logic is in `clearpath/` |
-| `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit / approve, the append-only audit log and its CSV, queue statistics |
+| `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit with a reply / approve, the append-only audit log and its CSV, queue statistics |
 | `clearpath/demo.py` | Seeds the shared queue with the sample ads at startup (from cached reviews, no cost) |
 | `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
 | `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
 | `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
-| `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
+| `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure; a wrong figure is flagged wherever the ad repeats it |
 | `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
 | `clearpath/llm.py` | The only place the app calls Claude: per-step model config, structured output, error handling, recordings |
 | `clearpath/ingest.py` | Uploaded files → ad text: exact readers (txt, md, html, eml, docx, pptx, PDF, csv, xlsx) and transcription for images and scanned PDF pages; batch intake and size limits |
-| `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
+| `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text, and cuts again at any blank line the model ran across) |
 | `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
-| `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
-| `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 |
-| `clearpath/pipeline.py` | `review_document()` / `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
+| `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly); finds the rates, amounts, and periods an ad states |
+| `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 (a rule's pass outranks the AI only on the same offer fact) |
+| `clearpath/pipeline.py` | `review_document()` / `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews; the guards that send an ad to a person (unread figures, a likely wrong offer) |
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
-| `demo-uploads/` | Seven demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` regenerates them) |
+| `demo-uploads/` | Eight realistic demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` generates them) |
 | `samples/` | `card-demo.yaml` (the card demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
-| `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
+| `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`); `hard/` holds the 16-ad hard set |
 | `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |
-| `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline |
+| `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline, and `--stability N` reruns the development ads live |
 | `clearpath/dataset.py` | Loads the dataset and validates every label against its ad and the offer facts; fingerprints the holdout |
 | `docs/demo.md` | A 7-minute demo script that runs entirely on cached results |
 | `docs/timing/` | The reviewer timing study: protocol, by-hand packet, results sheet (`scripts/timing_study.py` scores it) |

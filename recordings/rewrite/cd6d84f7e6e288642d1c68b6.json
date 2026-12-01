@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.13,
+    "input_tokens": 1404,
+    "output_tokens": 109,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "0% intro APR on purchases for 12 months. After that, a 19.99%\u201327.99% variable purchase APR applies."
+      }
+    ],
+    "summary": "Corrected the post-intro variable purchase APR range to match the offer sheet (19.99%\u201327.99%)."
+  }
+}

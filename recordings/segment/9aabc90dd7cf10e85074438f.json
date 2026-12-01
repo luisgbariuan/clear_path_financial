@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "step": "segment",
+    "model": "claude-haiku-5-5",
+    "seconds": 2.32,
+    "input_tokens": 1415,
+    "output_tokens": 500,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "first_line": 1,
+        "last_line": 1,
+        "role": "footer"
+      },
+      {
+        "first_line": 2,
+        "last_line": 2,
+        "role": "headline"
+      },
+      {
+        "first_line": 3,
+        "last_line": 3,
+        "role": "headline"
+      },
+      {
+        "first_line": 4,
+        "last_line": 4,
+        "role": "headline"
+      },
+      {
+        "first_line": 5,
+        "last_line": 7,
+        "role": "body"
+      },
+      {
+        "first_line": 8,
+        "last_line": 8,
+        "role": "subhead"
+      },
+      {
+        "first_line": 9,
+        "last_line": 9,
+        "role": "body"
+      },
+      {
+        "first_line": 10,
+        "last_line": 13,
+        "role": "body"
+      },
+      {
+        "first_line": 14,
+        "last_line": 14,
+        "role": "subhead"
+      },
+      {
+        "first_line": 15,
+        "last_line": 16,
+        "role": "body"
+      },
+      {
+        "first_line": 17,
+        "last_line": 17,
+        "role": "footnote"
+      },
+      {
+        "first_line": 18,
+        "last_line": 18,
+        "role": "cta"
+      },
+      {
+        "first_line": 19,
+        "last_line": 19,
+        "role": "footer"
+      },
+      {
+        "first_line": 20,
+        "last_line": 20,
+        "role": "headline"
+      },
+      {
+        "first_line": 21,
+        "last_line": 21,
+        "role": "subhead"
+      },
+      {
+        "first_line": 22,
+        "last_line": 26,
+        "role": "disclosure_block"
+      },
+      {
+        "first_line": 27,
+        "last_line": 27,
+        "role": "subhead"
+      },
+      {
+        "first_line": 28,
+        "last_line": 29,
+        "role": "body"
+      },
+      {
+        "first_line": 30,
+        "last_line": 30,
+        "role": "subhead"
+      },
+      {
+        "first_line": 31,
+        "last_line": 31,
+        "role": "body"
+      },
+      {
+        "first_line": 32,
+        "last_line": 32,
+        "role": "footer"
+      }
+    ]
+  }
+}

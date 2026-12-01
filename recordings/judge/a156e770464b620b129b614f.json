@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.85,
+    "input_tokens": 2123,
+    "output_tokens": 380,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Have funds in your account by tomorrow.",
+        "section_id": "p1",
+        "problem": "Consumers would expect to receive loan funds by the next day. The offer sheet has nothing on funding speed, so this claim needs substantiation from the submitter before it can run.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": "Request funding-time substantiation from the submitter. If none is on file, remove the next-day claim."
+      }
+    ]
+  }
+}

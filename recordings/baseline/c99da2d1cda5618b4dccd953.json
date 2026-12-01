@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "step": "baseline",
+    "model": "claude-opus-5-5",
+    "seconds": 5.08,
+    "input_tokens": 1346,
+    "output_tokens": 335,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "You're pre-approved!",
+        "kind": "problem",
+        "explanation": "The product only reaches prequalification and is not a firm offer, so \"pre-approved\" language misstates the consumer's approval status and violates CP-APPROVAL-LANGUAGE and REG-MORTGAGE-APPROVAL."
+      },
+      {
+        "quote": "Your home loan is pre-approved.",
+        "kind": "problem",
+        "explanation": "Prequalification does not establish a loan offer, approval, or commitment to lend, so claiming the home loan is pre-approved exceeds the actual stage and uses prohibited approval language."
+      },
+      {
+        "quote": "Lock in your new home today.",
+        "kind": "problem",
+        "explanation": "This implies the consumer can secure the loan or a locked rate now, but prequalification does not establish a locked interest rate or commitment to lend, and underwriting (verification, appraisal, title review, hard credit inquiry) is still required, creating a misleading overall impression under REG-DECEPTION."
+      }
+    ]
+  }
+}

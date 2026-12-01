@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.19,
+    "input_tokens": 1446,
+    "output_tokens": 173,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "Need $25,000? Borrow $25,000 with a personal loan. An origination fee of 1% to 6% is deducted from your loan proceeds, so the amount deposited in your account will be less than the amount you borrow."
+      }
+    ],
+    "summary": "Replaced the false 'full $25,000 deposited' claim with a disclosure that the 1%\u20136% origination fee is deducted from the proceeds, using only offer-sheet figures and no computed deposit amounts."
+  }
+}

@@ -26,8 +26,8 @@ and forth by email. This tool does three things:
      APR after the promotion isn't stated.
    - The problem words are highlighted in the ad. **Why?** shows the rule
      and the offer fact behind each problem.
-3. **✏️ Edit**: change the headline to `Pay 0% intro APR on new purchases for
-   12 months.` → **Check this version** → 1 fixed, 1 still open.
+3. Switch on **Edit**: change the headline to `Pay 0% intro APR on new
+   purchases for 12 months.` → **Check this version** → 1 fixed, 1 still open.
 4. Edit again and add `After that, a 19.99%–27.99% variable purchase APR
    applies.` in the same box → **Check this version** → nothing found.
 5. **Submit for review**. It arrives **ready to approve**.
@@ -35,18 +35,20 @@ and forth by email. This tool does three things:
 ## 3. The compliance reviewer (2.5 min)
 
 1. Home → **I'm reviewing ads**. The queue was seeded with 14 sample ads.
-2. **⚡ Ready to approve**: nothing was found on these. Read the preview, then
+2. **Ready to approve**: nothing was found on these. Read the preview, then
    **Approve** in one click. (The ad you just submitted is here too.)
-3. **📥 Needs a full review**: open "Card demo: affiliate card headline"
-   (the seeded copy, which still has both problems).
-   - Press **✨ Fix it for me**. The AI drafts new wording, and the draft is
-     **re-checked like any ad** before it's shown. **Add to my message**.
-   - **Request changes**. The message lists both problems and the checked
-     wording.
-   - (Optional: **Confirm** or **Dismiss** a problem first. A dismissal needs
-     a reason and is logged.)
+3. **Needs a full review**: open "Card demo: affiliate card headline"
+   (the seeded copy, which still has both problems). Each problem's number
+   marks its words in the ad, and the decision sits beside the ad.
+   - Press **Fix it for me**. The AI drafts new wording, and the draft is
+     **re-checked like any ad** before it's shown, with the changed words
+     marked. **Add to my message**.
+   - **Request changes** (the filled button while anything is open). The
+     message lists both problems and the checked wording.
+   - (Optional: **Dismiss** a problem first. A dismissal needs a reason and
+     is logged.)
 4. **Audit log**: every step, with the offer, policy, and model versions in
-   force. **Download the CSV**.
+   force and a fingerprint of the exact text. **Download the CSV**.
 
 ## 4. Can it be trusted? (1.5 min)
 
@@ -54,23 +56,32 @@ and forth by email. This tool does three things:
   1. Rule findings are checked entirely in code.
   2. AI findings are shown only if code verified the offer facts they cite.
   3. Anything else is a *possible issue*.
+- **A disagreement goes to a person.** If the AI disputes wording a rule
+  passed and its evidence checks out, the ad can't be approved in one click.
+  So can't an ad with a rate or amount that no check picked up.
 - **It never says "compliant".** "What was checked" lists what it can't
   check (visual prominence, out-of-scope rules).
-- **Results** (README and `data/eval/results/`). On 36 labeled ads, the tool
-  caught every required issue on dev, and 6 of 7 on the blind holdout run.
-  The blind run exposed a real bug, now fixed. A single AI prompt caught as
-  much, but it called a true claim false, and none of its answers are
-  checked. The tool's value is trust and workflow, not raw recall.
+- **Results** (README and `data/eval/results/`). On 52 labeled ads the tool
+  caught every required problem, except one in the blind holdout run, which
+  exposed a real bug (since fixed). A single AI prompt caught as much, faster
+  and cheaper. The tool's case is control: results tied to words, rules, and
+  checked offer facts; the same rule answer every run; one-click approval only
+  when the rules and the AI both found nothing. Its cost is unnecessary
+  questions on long pages. The README says all of this.
 
 ## 5. If asked
 
-- **Other formats:** upload the files in `demo-uploads/`: a web page, an
-  email with a Word attachment, an image, a PDF, a scanned PDF, a
-  PowerPoint slide, and a spreadsheet of 8 ads. They answer instantly from
-  the cache, and that folder's README says what each one shows.
+- **Other formats and batches:** upload the files in `demo-uploads/`: a web
+  landing page, an email with a Word attachment, an image, a brochure, a
+  scanned flyer, a slide deck, a spreadsheet of 12 ads, and a partner's
+  review article that hides a note to automated reviewers. They become one
+  list: **Check all**, then **Submit the ones with nothing found** in one
+  click. They answer instantly from the cache, and that folder's README says
+  what each one shows.
 - **What I'd do next:**
-  - narrow the rule that keeps the AI from overruling a rule's "no issue"
-    (the holdout miss);
+  - let the rules read more of the offer's qualitative facts, to cut the
+    unnecessary questions on long pages;
+  - compare lower effort settings to shorten the wait on long pages;
   - teach the rules more offer facts, so more fixes can be verified;
   - add a database and single sign-on for production;
   - run a real timing study with the compliance team.
