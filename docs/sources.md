@@ -46,6 +46,17 @@ ad text.
 | Not encoded | The underwriting list in `offers.yaml` is ClearPath internal policy. The CFPB page doesn't use the word "underwriting". |
 | Assumption | Reg N applies to persons under FTC jurisdiction. ClearPath is assumed to be a non-bank. If it were a bank, the same claim would still be flagged as deceptive under UDAAP, with a different citation. |
 
+### REG-DECEPTION: The ad's overall impression must not mislead
+
+| | |
+|---|---|
+| Provisions | 12 U.S.C. 5531 and 5536(a)(1)(B) (Consumer Financial Protection Act, UDAAP); 15 U.S.C. 45(a)(1) (FTC Act §5). Interpretive: FTC Policy Statement on Deception (1983) |
+| Links | https://www.govinfo.gov/link/uscode/12/5531?link-type=html · https://www.govinfo.gov/link/uscode/12/5536?link-type=html · https://www.govinfo.gov/link/uscode/15/45?link-type=html · https://www.ftc.gov/legal-library/browse/ftc-policy-statement-deception |
+| Accessed | 2026-11-30 |
+| Key text | 5536(a)(1)(B): it is unlawful for a covered person "to engage in any unfair, deceptive, or abusive act or practice." 45(a)(1): "unfair or deceptive acts or practices in or affecting commerce, are hereby declared unlawful." The FTC Policy Statement treats a practice as deceptive when a representation is likely to mislead a consumer acting reasonably and is material, judged by the net impression, including implied claims. |
+| Encoded | No tier 1 check. This is the general standard the AI open review cites for issues no specific rule describes. A tier 2 finding under it must cite an offer fact that contradicts the ad, and code verifies that fact; otherwise the issue stays advisory (tier 3). |
+| Not encoded | Unfairness and abusiveness. Materiality and the reasonable-consumer test are the reviewer's call; the tool only verifies the evidence. |
+
 ## Internal rules (synthetic ClearPath policy)
 
 ### CP-SUBSTANTIATION: Speed, odds, and performance claims need substantiation

@@ -92,6 +92,33 @@ rules:
       stage_limit: offer        # no further than the offer's stage_reached
       forbid_guarantee: true    # "guaranteed approval" misstates likelihood
 
+  - rule_id: REG-DECEPTION
+    kind: regulatory
+    title: The ad's overall impression must not mislead
+    checks: [judgment]    # no tier 1 check: cited only by the AI open review
+    applies_to_products: [credit_card, personal_loan, mortgage_prequal]
+    trigger: >-
+      Any representation, express or implied, that is likely to mislead a
+      reasonable consumer about the product, judged by the ad's net impression.
+    required_evidence: >-
+      A statement or implication in the ad that the offer facts contradict, and
+      that matters to a consumer's decision.
+    scope_note: >-
+      The general standard behind the specific rules. Used only for issues no
+      specific rule describes. A tier 2 finding under this rule must cite an
+      offer fact that contradicts the ad; without one it stays advisory
+      (tier 3). Unfairness and abusiveness are not encoded.
+    sources:
+      - citation: 12 U.S.C. 5531 and 5536 (Consumer Financial Protection Act, UDAAP)
+        url: https://www.govinfo.gov/link/uscode/12/5531?link-type=html
+        accessed: 2026-11-30
+      - citation: 15 U.S.C. 45(a) (FTC Act section 5)
+        url: https://www.govinfo.gov/link/uscode/15/45?link-type=html
+        accessed: 2026-11-30
+      - citation: FTC Policy Statement on Deception (1983), net impression and materiality
+        url: https://www.ftc.gov/legal-library/browse/ftc-policy-statement-deception
+        accessed: 2026-11-30
+
   - rule_id: CP-SUBSTANTIATION
     kind: internal
     title: Speed, odds, and performance claims need substantiation on file

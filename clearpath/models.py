@@ -228,6 +228,9 @@ class CardTerms(Model):
     balance_transfer_fee_pct: Decimal | None = Field(default=None, ge=0)
     cash_advance_apr: PercentRange | None = None
     annual_fee_usd: Decimal = Field(ge=0)
+    # Stated explicitly, "none" included: the open review can only call a
+    # rewards claim wrong if the offer sheet says what the card really earns.
+    rewards: str = Field(min_length=1)
     firm_offer: bool = False  # a prescreened "firm offer of credit" (FCRA)
 
     @model_validator(mode="after")
@@ -328,6 +331,7 @@ class CheckType(StrEnum):
     VALUE = "value"  # A: does a stated number/range match the offer?
     SCOPE = "scope"  # B: does the promise apply to the right transaction/stage?
     DISCLOSURE = "disclosure"  # C: is the required companion disclosure present?
+    JUDGMENT = "judgment"  # tiers 2-3: AI open review, citations verified by code
 
 
 class ClaimType(StrEnum):
@@ -384,7 +388,9 @@ class PolicyRule(Model):
     checks: list[CheckType] = Field(min_length=1)
     applies_to_products: list[Product] = Field(min_length=1)
     applies_to_channels: list[Channel] | None = None  # None = every channel
-    trigger_claim_types: list[ClaimType] = Field(min_length=1)
+    # Empty only for judgment-only rules: no tier 1 check runs on claims; the
+    # open review cites the rule instead.
+    trigger_claim_types: list[ClaimType] = []
     trigger: str  # plain-English description of what triggers the rule
     required_evidence: str
     scope_note: str  # limits: what this rule does not or cannot decide
@@ -415,6 +421,20 @@ class PolicyRule(Model):
             s.url and s.accessed for s in self.sources
         ):
             raise ValueError("regulatory rules need a source url and access date")
+        return self
+
+    @property
+    def judgment_only(self) -> bool:
+        return self.checks == [CheckType.JUDGMENT]
+
+    @model_validator(mode="after")
+    def _triggers_match_checks(self) -> PolicyRule:
+        if CheckType.JUDGMENT in self.checks and not self.judgment_only:
+            raise ValueError(f"{self.rule_id}: a judgment rule can't also run tier 1 checks")
+        if self.judgment_only == bool(self.trigger_claim_types):
+            raise ValueError(f"{self.rule_id}: tier 1 rules need trigger claim types; judgment-only rules have none")
+        if self.judgment_only and self.fallback:
+            raise ValueError(f"{self.rule_id}: the fallback rule must run a tier 1 check")
         return self
 
     @model_validator(mode="after")
@@ -657,6 +677,7 @@ class RequestType(StrEnum):
 
 
 class CheckResult(Model):
+    tier: Literal[1, 2] = 1  # 1: rule check in code; 2: AI judgment with code-verified citations
     rule_id: str
     rule_kind: RuleKind
     check: CheckType
@@ -677,3 +698,37 @@ class CheckResult(Model):
         if (self.outcome is Outcome.NEEDS_EVIDENCE) != (self.request_type is not None):
             raise ValueError("request_type is required for needs_evidence, and only for it")
         return self
+
+
+# --------------------------------------------------------------------------
+# 7. Open review (judgment tiers 2 and 3)
+# --------------------------------------------------------------------------
+
+
+class FactCheck(Model):
+    """One offer-sheet line the AI cited, checked by code."""
+
+    path: str  # e.g. "rewards" or "promos[intro-purchases].applies_to"
+    cited: str  # the value the AI says the sheet holds
+    actual: str | None  # what the sheet really holds; None = no such line
+    ok: bool
+
+
+class Flag(Model):
+    """An issue the AI reported, after code checked its evidence.
+
+    tier 2: the quote is in the ad, every cited offer fact holds the cited
+            value, every cited rule exists and applies; shown as a finding.
+    tier 3: the quote is in the ad but some evidence is missing or wrong;
+            shown as "needs your judgment", with the reasons.
+    """
+
+    tier: Literal[2, 3]
+    quote: str  # the span from the SOURCE text
+    section_id: str
+    match: str  # how the quote was found: exact / normalized / fuzzy
+    problem: str
+    facts: list[FactCheck] = []
+    rule_ids: list[str] = []
+    suggestion: str | None = None
+    unverified: list[str] = []  # why it isn't tier 2 (empty for tier 2)

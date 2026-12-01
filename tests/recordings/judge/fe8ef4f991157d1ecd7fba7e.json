@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.28,
+    "input_tokens": 1989,
+    "output_tokens": 401,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "your mortgage is already approved",
+        "section_id": "headline",
+        "problem": "A consumer would believe they have a mortgage approval and a commitment to lend. In fact the product only reaches prequalification. It is based on self-reported information and a soft credit check, and it still requires full underwriting.",
+        "offer_facts": [
+          {
+            "path": "stage_reached",
+            "value": "prequalification"
+          },
+          {
+            "path": "does_not_establish",
+            "value": "A loan offer, approval, or commitment to lend; A locked interest rate"
+          },
+          {
+            "path": "firm_offer",
+            "value": "false"
+          },
+          {
+            "path": "requires_underwriting",
+            "value": "Verification of income and employment; Verification of assets; Property appraisal; Title review; Full credit review with a hard credit inquiry"
+          }
+        ],
+        "rule_ids": [
+          "REG-MORTGAGE-APPROVAL",
+          "CP-APPROVAL-LANGUAGE",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "See your estimated loan amount and interest rate range with a prequalification. It uses a soft credit check and is not a loan offer or approval. Final approval requires verification of income, employment, and assets, a property appraisal, title review, and a full credit review with a hard inquiry."
+      }
+    ]
+  }
+}

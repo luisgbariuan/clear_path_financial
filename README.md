@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 3a (AI reading layer: segmentation, extraction, quote verification). Architecture,
+> **Status:** Stage 3b (judgment tiers: AI open review with code-verified citations). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -26,9 +26,10 @@ decision.
 | `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
 | `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
 | `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
-| `clearpath/pipeline.py` | `review_text()` / `review_asset()`: segment → extract → check, flagging incomplete reviews |
+| `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 |
+| `clearpath/pipeline.py` | `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
-| `data/policies.yaml` | Policy list: 3 regulatory rules (simplified from real law) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
+| `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
@@ -43,7 +44,10 @@ pasted text ──► segment (Claude Haiku labels line ranges; code cuts the te
 asset ────────► extract (Claude Opus reads ONLY the ad → claims with exact quotes)
               ──► verify every quote in code (exact → normalized → fuzzy; one repair retry)
                     unverifiable → claim dropped, review marked INCOMPLETE (never "no issue")
-              ──► checks (below)
+              ──► checks (below)                          = tier 1
+asset ────────► open review (Claude Opus reads the ad + offer sheet + policies, in parallel)
+              ──► verify every citation in code (below)    = tiers 2 and 3
+              ──► combine: one review
 ```
 
 | Step | Model | Effort |
@@ -51,6 +55,7 @@ asset ────────► extract (Claude Opus reads ONLY the ad → cla
 | Segmentation | `claude-haiku-5-5` | low |
 | Claim extraction | `claude-opus-5-5` (server-side refusal fallback on) | medium |
 | Quote repair | `claude-haiku-5-5` | low |
+| Open review | `claude-opus-5-5` (server-side refusal fallback on) | medium |
 
 ### Checks
 
@@ -69,6 +74,31 @@ Results cite the offer field compared (e.g. `CARD-MAIN v1 · promos[intro-purcha
 the expected fact, and a suggested revision built from offer facts. A claim
 that no rule covers still gets a result through the fallback rule.
 
+### Judgment tiers
+
+Rules only catch what someone wrote a rule for. The open review is one model
+call that reports anything misleading, rule or no rule, and must show its
+evidence. Code checks every piece of it:
+
+| Tier | Who judges | What code verifies | Shown as |
+|---|---|---|---|
+| 1. Rule findings | Code (checks A/B/C) | Everything | Finding / needs evidence |
+| 2. Verified AI findings | AI | The quote is in the ad; each cited offer line exists **and holds the cited value**; each cited rule exists and covers the product; at least one offer fact and one rule are cited | Finding, labeled "AI judgment, evidence verified" |
+| 3. AI flags | AI | The quote is in the ad only | "Needs your judgment", with the reason it isn't tier 2 |
+
+- **Missing information is not a contradiction.** The offer sheet the model
+  sees lists only facts that exist (e.g. `rewards: none`); a loan with no
+  funding-time fact has no line to cite, so "funds by tomorrow" stays a
+  request for evidence.
+- **Tier 1 wins on the same words.** If a rule already found a problem there,
+  the AI's issue is a duplicate. If a rule checked those words and found no
+  issue (e.g. an understated "as low as" rate), the AI can only raise a tier 3
+  flag. If a rule could only ask for evidence, a tier 2 finding answers it.
+- **The AI only adds problems.** It never clears a result to "no issue".
+- **The model never sees tier 1's results**, so it is an independent second
+  opinion. If the open review fails, the review is marked incomplete.
+- AI-written fixes are kept only if every number in them is on the offer sheet.
+
 ## Local setup
 
 Requires Python 3.12.
@@ -81,7 +111,7 @@ pip install -r requirements-dev.txt
 cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then edit values
 streamlit run streamlit_app.py
 pytest                                   # offline: model calls replay from tests/recordings
-CLEARPATH_RECORD=1 pytest tests/test_live.py   # re-record against the live API (needs ANTHROPIC_API_KEY)
+CLEARPATH_RECORD=1 pytest tests/test_live.py   # record new model requests against the live API (needs ANTHROPIC_API_KEY)
 ```
 
 ## Configuration
@@ -93,7 +123,7 @@ go in version control.
 | Name | Purpose |
 |---|---|
 | `APP_PASSWORD` | Shared password that gates the whole app. If it's unset, the app stays locked. |
-| `ANTHROPIC_API_KEY` | Server-side key for claim extraction (from Stage 3). |
+| `ANTHROPIC_API_KEY` | Server-side key for the model steps: segmentation, extraction, open review (from Stage 3). |
 
 ## Deploy (Streamlit Community Cloud)
 

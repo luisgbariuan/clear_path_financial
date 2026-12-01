@@ -23,6 +23,7 @@ from clearpath.models import (
     Offer,
     OfferCatalog,
     PolicyList,
+    PolicyRule,
     Product,
     Promo,
     Range,
@@ -79,10 +80,29 @@ def test_loan_has_origination_fee_but_no_application_fee_or_funding_time(catalog
     assert loan.terms.funding_time is None
 
 
-def test_policy_list_has_three_regulatory_and_two_internal_rules(policies):
+def test_policy_list_has_four_regulatory_and_two_internal_rules(policies):
     kinds = [r.kind for r in policies.rules]
-    assert kinds.count(RuleKind.REGULATORY) == 3
+    assert kinds.count(RuleKind.REGULATORY) == 4
     assert kinds.count(RuleKind.INTERNAL) == 2
+
+
+def test_judgment_only_rule_never_receives_claims(policies):
+    deception = policies.rule("REG-DECEPTION")
+    assert deception.judgment_only and deception.trigger_claim_types == []
+    for product in Product:
+        for claim_type in ClaimType:
+            assert deception not in policies.rules_for(product, claim_type)
+
+
+@pytest.mark.parametrize("change", [
+    {"checks": ["judgment"], "trigger_claim_types": ["fee"]},  # judgment-only with triggers
+    {"checks": ["value"], "trigger_claim_types": []},  # tier 1 rule without triggers
+    {"checks": ["value", "judgment"]},  # mixed
+])
+def test_rule_triggers_must_match_its_checks(policies, change):
+    data = policies.rule("REG-ACTUAL-TERMS").model_dump() | change
+    with pytest.raises(ValidationError):
+        PolicyRule.model_validate(data)
 
 
 def test_sources_doc_covers_every_rule(policies):
@@ -163,6 +183,7 @@ def test_card_rejects_transfer_promo_when_transfers_not_allowed():
             promos=[promo],
             balance_transfers_allowed=False,
             annual_fee_usd=0,
+            rewards="none",
         )
 
 

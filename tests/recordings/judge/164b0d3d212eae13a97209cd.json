@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 4.43,
+    "input_tokens": 2004,
+    "output_tokens": 281,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Have funds in your account by tomorrow.",
+        "section_id": "p1",
+        "problem": "Consumers would expect to receive loan funds by the next day. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

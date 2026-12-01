@@ -6,6 +6,7 @@
 #                  as [rule_id, aspect, claim_id, outcome, request_type]
 # expect_no_issue: results that must be present with outcome no_issue
 #                  as [rule_id, aspect, claim_id]
+# tier2:           live only: words each expected tier 2 (verified AI) finding's quote contains
 # live_optional:   expected results that may be absent when claims are extracted by the
 #                  model (test_live.py), as [rule_id, aspect, outcome, request_type]
 #
@@ -92,6 +93,10 @@ scenarios:
     expect_no_issue:
       - [REG-ACTUAL-TERMS, scope, c1]
       - [CP-SUBSTANTIATION, fact, c2]   # offer allows ordinary balance transfers
+    # Live only: the open review judges that placing this sentence between the
+    # promo and "After that" implies transfers get 0% too, citing the promo's
+    # purchases-only scope. A net-impression call no tier 1 rule makes.
+    tier2: ["You can also transfer a balance"]
 
   - name: original headline as an excerpt
     completeness: excerpt
@@ -255,7 +260,7 @@ scenarios:
       - [REG-ACTUAL-TERMS, value, c1, finding, null]
       - [REG-ACTUAL-TERMS, value, c2, finding, null]
     expect_no_issue:
-      - [REG-ACTUAL-TERMS, value, c3]   # understating the floor is true (D-020)
+      - [REG-ACTUAL-TERMS, value, c3]   # understating the floor is true
       - [REG-ACTUAL-TERMS, value, c4]
 
   - name: guaranteed approval

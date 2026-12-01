@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.38,
+    "input_tokens": 2348,
+    "output_tokens": 452,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Earn 2% cash back on every purchase",
+        "section_id": "headline",
+        "problem": "Consumers would expect to earn 2% cash back on all purchases. The card offers no rewards, so this benefit does not exist.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the cash back claim, e.g., \"Pay no annual fee with the ClearPath Everyday Card.\""
+      }
+    ]
+  }
+}

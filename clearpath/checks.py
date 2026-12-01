@@ -35,6 +35,7 @@ from clearpath.models import (
     Completeness,
     FeeKind,
     FieldMapping,
+    Flag,
     Model,
     Offer,
     OfferCatalog,
@@ -85,7 +86,10 @@ class Review(Model):
     asset_id: str
     offer_label: str | None = None
     needs_info: NeedsInfo | None = None  # set when the offer version can't be pinned down
-    results: list[CheckResult] = []
+    results: list[CheckResult] = []  # tier 1 checks, plus tier 2 findings once combined
+    advisory: list[Flag] = []  # tier 3: AI concerns whose evidence didn't fully verify
+    superseded: list[CheckResult] = []  # tier 1 evidence requests a tier 2 finding answered
+    duplicates: list[Flag] = []  # AI issues on words a tier 1 finding already covers
 
     def by_outcome(self, outcome: Outcome) -> list[CheckResult]:
         return [r for r in self.results if r.outcome is outcome]
@@ -587,7 +591,7 @@ def review(asset: Asset, claims: list[Claim], ref: ReferenceData) -> Review:
     results: list[CheckResult] = []
     for claim in claims:
         claim_results: list[CheckResult] = []
-        for rule in ref.policies.rules_for(resolved.product, claim.claim_type, asset.channel):
+        for rule in ref.policies.rules_for(resolved.product, claim.claim_type, asset.channel):  # never judgment-only
             for check in rule.checks:
                 claim_results += CHECKS[check](ctx, claim, rule)
         if not claim_results:  # a claim must never leave review without an outcome

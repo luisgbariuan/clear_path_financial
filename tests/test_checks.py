@@ -104,7 +104,7 @@ def test_duplicate_claims_on_same_words_are_merged(ref):
     assert len(keys) == len(set(keys))
 
 
-# -- the generic comparator (D-020 #2) --------------------------------------
+# -- the generic comparator -------------------------------------------------
 
 APR = Range(min=19.99, max=27.99, unit="percent")
 

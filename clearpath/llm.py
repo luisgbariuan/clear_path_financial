@@ -1,7 +1,7 @@
 """The one place the app talks to Claude.
 
 Every model call goes through `LLM.call()`, which:
-  - picks the model and effort for each pipeline step (one config, D-014)
+  - picks the model and effort for each pipeline step (one config)
   - asks for structured output validated into a Pydantic model
   - turns API errors, refusals, and truncation into LLMError, so callers can
     mark the review incomplete instead of crashing or passing silently
@@ -34,11 +34,12 @@ class StepConfig:
     effort: str  # low | medium | high | xhigh | max
 
 
-# Starting picks (D-014). The Stage 8 evaluation decides the final choice.
+# Starting picks. The Stage 8 evaluation decides the final choice.
 STEPS: dict[str, StepConfig] = {
     "segment": StepConfig("claude-haiku-5-5", "low"),  # label line ranges with roles
     "extract": StepConfig("claude-opus-5-5", "medium"),  # the hard part: implied claims, scope
     "repair": StepConfig("claude-haiku-5-5", "low"),  # re-copy one quote verbatim
+    "judge": StepConfig("claude-opus-5-5", "medium"),  # open review: judgment over the whole ad
 }
 # Models that support server-side refusal fallbacks: if the model declines,
 # the API retries the same request on a fallback model inside the same call.
@@ -53,7 +54,7 @@ class LLMError(Exception):
 class Mode(StrEnum):
     LIVE = "live"  # call the API; if a recording exists and the API fails, use it (marked cached)
     REPLAY = "replay"  # recordings only; never touches the network (tests)
-    RECORD = "record"  # call the API and save every response
+    RECORD = "record"  # replay what's recorded; call the API only for new requests, and save them
 
 
 class CallMeta(Model):
@@ -125,11 +126,12 @@ class LLM:
 
     def call(self, step: str, system: str, user: str, output_model: type[T]) -> tuple[T, CallMeta]:
         path = self._path(step, self._key(step, system, user, output_model))
-        if self.mode is Mode.REPLAY:
+        if self.mode in (Mode.REPLAY, Mode.RECORD):
             recorded = self._load(path, output_model)
-            if recorded is None:
-                raise LLMError(f"No recording for this {step} request (re-record with CLEARPATH_RECORD=1).")
-            return recorded
+            if recorded is not None:
+                return recorded
+            if self.mode is Mode.REPLAY:
+                raise LLMError(f"No recording for this {step} request (record it with CLEARPATH_RECORD=1).")
         try:
             output, meta = self._live(step, system, user, output_model)
         except LLMError:

@@ -29,6 +29,7 @@ offers:
       balance_transfer_fee_pct: 3
       cash_advance_apr: {min: 29.99, max: 29.99, unit: percent}
       annual_fee_usd: 0
+      rewards: none   # no cash back, points, or miles
 
   # Main credit card, version 2: the same intro APR now ALSO covers balance
   # transfers made within 60 days of opening. Used to test that changing the
@@ -59,6 +60,7 @@ offers:
       balance_transfer_fee_pct: 3
       cash_advance_apr: {min: 29.99, max: 29.99, unit: percent}
       annual_fee_usd: 0
+      rewards: none   # no cash back, points, or miles
 
   # Personal loan: has an origination fee but NO application fee.
   # The origination fee is deducted from the loan proceeds (and included in

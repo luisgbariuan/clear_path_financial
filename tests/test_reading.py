@@ -197,7 +197,7 @@ def test_pipeline_reviews_verified_claims():
         _claim("c2", "After that, a 19.99%–27.99% variable purchase APR applies.", section="fn1",
                claim_type="ongoing_apr", applies_to=["purchases"],
                value={"min": 19.99, "max": 27.99, "unit": "percent", "qualifier": "range"}),
-    ]}])
+    ]}], judge=[{"issues": []}])
     run = review_asset(ASSET, llm, load_reference_data())
     assert run.complete
     findings = {(r.rule_id, r.aspect) for r in run.review.by_outcome(Outcome.FINDING)}
@@ -208,6 +208,7 @@ def test_review_text_segments_then_reviews():
     llm = FakeLLM(
         segment=[_groups((1, 1, "headline"))],
         extract=[{"claims": []}],
+        judge=[{"issues": []}],
     )
     run = review_text("Low rates for everyone.", asset_id="x", title="x", channel="social", completeness="complete",
                       offer_id="CARD-MAIN", campaign_date=date(2026, 12, 1), llm=llm, ref=load_reference_data())
