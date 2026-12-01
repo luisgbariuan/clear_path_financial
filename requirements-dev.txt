@@ -1,3 +1,4 @@
 # Local development and tests.
 -r requirements.txt
 pytest==9.2.0
+reportlab==5.1.2   # only for samples/make_samples.py (builds the sample PDFs)

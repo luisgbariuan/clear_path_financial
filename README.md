@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 3b (judgment tiers: AI open review with code-verified citations). Architecture,
+> **Status:** Stage 4 (file ingestion: any common format, batch intake). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -23,14 +23,16 @@ decision.
 | `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
 | `clearpath/suggestions.py` | Revision templates built from offer facts, and the combined revision request |
 | `clearpath/llm.py` | The only place the app calls Claude: per-step model config, structured output, error handling, recordings |
+| `clearpath/ingest.py` | Uploaded files → ad text: exact readers (txt, md, html, eml, docx, pptx, PDF, csv, xlsx) and transcription for images and scanned PDF pages; batch intake and size limits |
 | `clearpath/segment.py` | Pasted copy → one-paragraph sections with roles (the model labels line ranges; code cuts the original text) |
 | `clearpath/extract.py` | Ad → claims (the model sees only the ad), then every quote is verified in code |
 | `clearpath/locate.py` | Code quote locator: exact → normalized → fuzzy (numbers must match exactly) |
 | `clearpath/judge.py` | The AI open review (tiers 2–3): the model's citations are verified in code, then merged with tier 1 |
-| `clearpath/pipeline.py` | `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
+| `clearpath/pipeline.py` | `review_document()` / `review_text()` / `review_asset()`: segment → (extract → check) ∥ open review → combine, flagging incomplete reviews |
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
+| `samples/` | Sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
 | `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |
@@ -40,6 +42,7 @@ decision.
 ## How a review works
 
 ```
+uploaded files ─► ingest (code reads the text; images and scanned pages are transcribed by Claude Opus)
 pasted text ──► segment (Claude Haiku labels line ranges; code cuts the text)
 asset ────────► extract (Claude Opus reads ONLY the ad → claims with exact quotes)
               ──► verify every quote in code (exact → normalized → fuzzy; one repair retry)
@@ -52,6 +55,7 @@ asset ────────► open review (Claude Opus reads the ad + offer 
 
 | Step | Model | Effort |
 |---|---|---|
+| Transcription (images, scanned pages) | `claude-opus-5-5` | low |
 | Segmentation | `claude-haiku-5-5` | low |
 | Claim extraction | `claude-opus-5-5` (server-side refusal fallback on) | medium |
 | Quote repair | `claude-haiku-5-5` | low |
@@ -73,6 +77,33 @@ missing material, substantiation, placement, offer info, or clarification.
 Results cite the offer field compared (e.g. `CARD-MAIN v1 · promos[intro-purchases].applies_to`),
 the expected fact, and a suggested revision built from offer facts. A claim
 that no rule covers still gets a result through the fallback rule.
+
+### File ingestion
+
+Reviewers upload what they already receive. Every format becomes plain text
+with a blank line between paragraphs, then follows the same path as pasted
+copy.
+
+| Kind | Formats | How the text is read | Label |
+|---|---|---|---|
+| Exact | .txt, .md, .html, .eml, .docx, .pptx, PDF with a text layer, .csv, .xlsx | Code reads the file's own text | — |
+| Transcribed | .png, .jpg, .gif, .webp, and PDF pages with almost no text layer | Claude types out the visible text; quotes are checked against the transcription | "Transcribed", with the original kept for side-by-side display and the model's layout hints (unverified) |
+
+- **Batch intake:** each spreadsheet row is its own ad (a column named `copy`,
+  `ad copy`, `text`, `content`, or `body` holds the text; optional `asset_id`,
+  `title`, `channel`, `offer_id`, `campaign_date`, `completeness` columns
+  override the upload's defaults). An `.eml` is the marketing email itself
+  (subject + body), and each attachment is its own ad. Several files give one
+  ad each; a PDF or a slide deck is one ad.
+- **The reviewer sets the offer, channel, and date** once per upload. The AI
+  never guesses which offer an ad is for.
+- **What isn't read**, and is flagged: Word footnotes, pictures inside slides.
+  Audio and video are refused with a message.
+- **Limits** (public app): 20 files per upload, 10 MB per file (5 MB per
+  image), 20 PDF pages, 50 spreadsheet rows, 10 transcriptions per upload,
+  20,000 characters per ad, and Office files that unpack past 50 MB are
+  refused. Anything over a limit is refused with a message, never silently
+  cut; one bad file never stops the rest.
 
 ### Judgment tiers
 
