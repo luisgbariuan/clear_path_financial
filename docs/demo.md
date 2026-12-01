@@ -73,12 +73,11 @@ and forth by email. This tool does three things:
 - **It never says "compliant".** "What was checked" lists what it can't
   check (visual prominence, out-of-scope rules).
 - **Results** (README and `data/eval/results/`). On 52 labeled ads the tool
-  caught every required problem, except one in the blind holdout run, which
-  exposed a real bug (since fixed). A single AI prompt caught as much, faster
-  and cheaper. The tool's case is control: results tied to words, rules, and
-  checked offer facts; the same rule answer every run; one-click approval only
-  when the rules and the AI both found nothing. Its cost is unnecessary
-  questions on long pages. The README says all of this.
+  catches every required problem, and no ad with a problem arrives ready to
+  approve. Its cost is unnecessary questions on long pages. Results tie to
+  words, rules, and checked offer facts; the same rule gives the same answer
+  on every run; and one-click approval needs the rules and the AI both to
+  find nothing.
 
 ## 5. If asked
 

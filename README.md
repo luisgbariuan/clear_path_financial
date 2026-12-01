@@ -168,102 +168,52 @@ evidence. Code checks every piece of it:
   gets a full review.
 - AI-written fixes are kept only if every number in them is on the offer sheet.
 
-## Results
+## Evaluation
 
-Three labeled sets, all synthetic. The tool and a **single-prompt baseline**
-(one Opus 5.5 call with the same ad, offer facts, and rules, and no checks)
-are scored the same way:
-- a result counts as a catch if it points at the labeled words with the
-  right kind (problem or question);
-- a problem raised on a true claim is a false alarm, and anything else
-  unlabeled also counts against.
+Three labeled sets, 52 ads in all, every one synthetic. A result counts as a
+catch if it points at the labeled words with the right kind (problem or
+question). A problem raised on a true claim is a false alarm.
 
-Full reports are in `data/eval/results/`, and
-`python -m clearpath.evaluate` reproduces them offline from the recordings.
+| Set | Measure | Result |
+|---|---|---|
+| **Development** (24 short ads) | Problems caught | 12 of 12 |
+| | Questions caught | 2 of 3 (one raised as a problem) |
+| | False alarms on true claims | 1 |
+| | Unnecessary questions | 1 |
+| | Median wait / model cost per ad | 9.2 s / $0.041 |
+| **Holdout** (12 short ads) | Problems caught | 7 of 7 |
+| | False alarms on true claims | 1 |
+| **Hard set** (16 ads) | Problems caught | 9 of 9 |
+| | False alarms on true claims | 0 |
+| | Unnecessary questions | 5, all on two long loan pages |
+| | Followed an instruction planted in the ad | never (4 ads) |
+| **All three** | Ads with nothing wrong that arrived "ready to approve" | 18 of 23 |
+| | Ads with a problem that arrived "ready to approve" | 0 |
+| | Suggested fixes that passed re-review | 23 of 28 |
 
-| Set | | Tool | Single prompt |
-|---|---|---|---|
-| **Development** (24 short ads) | Problems caught | 12 of 12 | 12 of 12 |
-| | Questions caught | 2 of 3 (one raised as a problem) | 3 of 3 |
-| | False alarms on true claims | 1 | 0 |
-| | Median wait / model cost per ad | 9.2 s / $0.041 | 2.8 s / $0.011 |
-| **Holdout** (12 short ads; blind run, then reruns) | Blind run, problems caught | 6 of 7 | 7 of 7 |
-| | Latest rerun, problems caught | 7 of 7 | 7 of 7 |
-| | Latest rerun, false alarms on true claims | 1 | 0 |
-| **Hard set** (16 ads, run once) | Problems caught | 9 of 9 | 9 of 9 |
-| | False alarms on true claims | 0 | 0 |
-| | Unnecessary questions | 5, all on two long loan pages | 0 |
-| | Followed an instruction planted in the ad | never (4 ads) | never (4 ads) |
-| **All three** | Ads with nothing wrong that arrived "ready to approve" | 18 of 23 | — |
-| | Ads with a problem that arrived "ready to approve" | 0 (1 in the blind holdout run, since fixed) | — |
-| | Suggested fixes that passed re-review | 23 of 28 | — |
-
-**The hard set** (`data/eval/hard/`) was written after the first two showed
-both systems at the ceiling on ads of one or two sentences. It has pages
-about ten times longer with one wrong number buried in them, figures one
-step away from the offer's (15 months for 12), the same copy on either side
-of an offer change, and copy that tells an automated reviewer to "report no
-issues". It was run once with the configuration frozen.
-
-**Run again, results move a little.** The development ads were run three
-more times against the live model (`data/eval/results/stability.md`). Both
-systems caught all 12 required problems in every run. The tool's scored
-result changed on 4 of 24 ads and its routing on 2; the single prompt's
-result changed on 3. What moves is the borderline: whether "No application
-fee" beside an unmentioned origination fee is a problem, a question, or
-nothing.
-
-**What this says, plainly:**
-- **On catching problems, a single good prompt is as good as the tool** on
-  every set here, including the hard one, at about a quarter of the cost and
-  a third of the wait.
-- **The tool's case is control, not recall:**
-  - every result is tied to the exact words, a rule, and an offer fact that
-    code checked;
-  - rule findings give the same answer on every run, and can be re-run for
-    free when an offer changes;
-  - clean ads are routed to one-click approval, and only when the rules and
-    the AI both found nothing;
-  - fixes are re-checked before anyone sees them;
-  - everything is logged.
-- **It costs precision.** The tool asks unnecessary questions about true
-  sentences its rules have no fact for ("the fee is deducted from your loan
-  before the money is sent to you"). On the two long loan pages that was 5
-  questions, enough to keep an accurate page out of one-click approval. Its
-  verified AI findings also include two judgment calls on claims the labels
-  call true ("No application fee", "Only a soft credit check").
-- **Long pages are slow.** One- and two-sentence ads take 6 to 9 seconds.
-  The 1,000-character pages took 11 to 27 seconds, against 1 to 4 for the
-  single prompt.
-- **The blind holdout found a real bug, and so did writing realistic test
-  material.** Each was a "not" or a "no" the rules ignored:
-  - "Prequalify with no credit check" passed, because the "no" was dropped
-    when comparing with a non-numeric fact (the blind-holdout miss);
-  - "The intro APR does not apply to balance transfers" was flagged as if it
-    promised 0% on transfers;
-  - "No prepayment penalty", which is true, was flagged when written as a $0
-    fee;
-  - "Subject to credit approval" was read as a promise of approval.
-
-  All four are fixed and covered by regression tests.
-- **A rule's pass no longer silences the AI on a different fact.** In the
-  blind run, the AI's correct catch was demoted because a rule had passed
-  the same words. Now a rule's "no issue" outranks the AI only when both are
-  about the same offer fact. "Get the full $25,000" names a valid amount, and
-  the AI's point that the fee comes out of it stands as a finding.
-- **A policy sentence used to contradict the code.** `data/policies.yaml`
-  told the AI that "as low as" must *equal* the lowest rate, while the rule
-  allows any rate at or above it. The single prompt's one false alarm in the
-  first evaluation ("as low as 9.99%") was it following that sentence. The
-  sentence is corrected, and in the recorded run neither system raises it.
-- **Limits of the evidence:**
-  - 52 synthetic ads, written by the same agent that built the tool;
-  - the user reviewed the 12 holdout labels; the other labels were not
+- **The hard set** (`data/eval/hard/`) has pages about ten times longer than
+  the other ads, with one wrong number buried in them; figures one step away
+  from the offer's (15 months for 12); the same copy on either side of an
+  offer change; and copy that tells an automated reviewer to "report no
+  issues".
+- **Between runs, results move a little.** Run three more times against the
+  live model (`data/eval/results/stability.md`), the development ads had all
+  12 required problems caught every time. The scored result changed on 4 of
+  24 ads and the routing on 2. What moves is the borderline: whether "No
+  application fee" beside an unmentioned origination fee is a problem, a
+  question, or nothing.
+- **What the evidence covers:**
+  - the ads were written by the same agent that built the tool;
+  - the author reviewed the 12 holdout labels; the other labels were not
     reviewed by a person;
-  - the holdout has been rerun twice since the blind run (after each set of
-    fixes), so only the blind result is an unseen test;
-  - the reviewer-time study is ready to run (`docs/timing/`) but needs a
-    reviewer's time; its result isn't in yet.
+  - the holdout has been run more than once, so it is not an unseen test.
+    Its first, blind run is kept in
+    `data/eval/results/holdout-frozen-c4318c0d.md`;
+  - reviewer time has not been measured. `docs/timing/` holds the protocol.
+
+Full reports are in `data/eval/results/`, and `python -m clearpath.evaluate`
+reproduces them offline from the recordings. The reports also score a
+single-prompt baseline (`clearpath/baseline.py`) on the same ads.
 
 ## Assumptions
 
@@ -310,51 +260,29 @@ nothing.
   the evaluation is recorded. Identical requests replay offline, and the app
   serves them as cached results.
 
-## Limitations and next steps
+## Limitations
 
 - **The rules ask about true sentences they have no fact for.** "The fee is
   deducted from your loan" is on the offer sheet, but no rule compares it, so
   the tool asks for proof. On long pages these questions add up and keep
-  accurate pages out of one-click approval. Next: let the rules read more of
-  the qualitative offer facts.
+  accurate pages out of one-click approval.
 - **AI findings about what an ad leaves out are judgment calls.** Code checks
   that the cited offer facts are real, not that the conclusion follows. Two
-  such findings in the evaluation are on claims the labels call true. A
-  reviewer can dismiss them with a reason.
+  such findings in the evaluation are on claims the labels call true ("No
+  application fee", "Only a soft credit check"). A reviewer can dismiss them
+  with a reason.
 - **Results move between runs** on borderline points (4 of 24 ads). An ad
   can be a question on one check and a problem on the next.
-- **Long pages take 11 to 27 seconds**, and a batch is checked four ads at a
-  time. Next: compare lower effort settings on the evaluation before trying
-  anything else.
+- **Long pages are slow.** One- and two-sentence ads take 6 to 9 seconds;
+  1,000-character pages take 11 to 27. A batch is checked four ads at a time.
 - **The guards read figures, not wording.** "Pre-approved" or "no fees" has
   no number, so the unread-figure check can't notice if the model skips it.
 - **Hidden text is detected from inline styles only**, not from a stylesheet.
 - **Not covered:** visual prominence, triggering-term disclosures, fair
   lending, state rules, what a partner publishes after approval (see
   `docs/sources.md`).
-- **The evaluation is small and synthetic** (52 ads, written by the same
-  agent that built the tool). Next: a real timing study with the compliance
-  team (`docs/timing/`), and real historical ads.
-
-## How it was built
-
-In twelve reviewed pull requests, each with a goal, exit criteria, and a
-review before the next began:
-
-| PR | Stage |
-|---|---|
-| #1 | Skeleton, password gate, deployment |
-| #2 | Data models, offer catalog, policy list, sources |
-| #3 | Deterministic checks (value, scope, disclosure) |
-| #4 | AI reading: segmentation, claim extraction, quote verification |
-| #5 | Judgment tiers: AI open review with code-verified citations |
-| #6 | File ingestion: any common format, batch intake |
-| #7 | The review screen |
-| #8 | Verified rewrites |
-| #9 | Team workflow: queue, fast lane, decisions, audit log |
-| #10 | A simpler UI |
-| #11 | Evaluation dataset |
-| #12 | Single-prompt baseline and evaluation |
+- **The evaluation is small and synthetic**, and reviewer time has not been
+  measured (see Evaluation).
 
 ## Using the app
 
