@@ -70,3 +70,9 @@ def test_committed_results_reproduce_exactly(split):
     report = evaluate(split)
     assert report == json.loads(committed.read_text(encoding="utf-8"))
     assert markdown(report) == (RESULTS / f"{split}.md").read_text(encoding="utf-8")
+
+
+def test_the_blind_holdout_run_is_archived_with_the_frozen_configuration():
+    from clearpath.evaluate import FROZEN
+    frozen = json.loads((RESULTS / f"holdout-frozen-{FROZEN[:8]}.json").read_text(encoding="utf-8"))
+    assert frozen["fingerprint"] == FROZEN and frozen["split"] == "holdout"

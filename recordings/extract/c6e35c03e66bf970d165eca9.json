@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 2.36,
+    "input_tokens": 3258,
+    "output_tokens": 181,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "promo_apr",
+        "description": "Balance transfers get a 0% introductory APR for 12 months.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": {
+          "min": "12",
+          "max": "12",
+          "unit": "months",
+          "qualifier": "exact"
+        },
+        "fee_kind": null,
+        "applies_to": [
+          "balance_transfers"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "pay 0% intro APR for 12 months",
+        "section_id": "s1",
+        "scope_quote": "Transfer your balance"
+      }
+    ]
+  }
+}

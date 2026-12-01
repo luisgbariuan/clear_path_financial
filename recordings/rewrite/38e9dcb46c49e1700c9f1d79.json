@@ -2,9 +2,9 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 2.05,
+    "seconds": 2.41,
     "input_tokens": 1227,
-    "output_tokens": 97,
+    "output_tokens": 104,
     "cached": false
   },
   "output": {
@@ -14,6 +14,6 @@
         "text": "No application fee. Just a simple personal loan."
       }
     ],
-    "summary": "Replaced the false \"Zero fees\" claim with \"No application fee,\" since the offer carries a 1%\u20136% origination fee but no application fee."
+    "summary": "Replaced the false \"Zero fees\" claim with the accurate \"No application fee,\" since the loan carries a 1%\u20136% origination fee deducted from proceeds."
   }
 }

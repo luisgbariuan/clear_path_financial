@@ -1,6 +1,6 @@
 {
  "split": "holdout",
- "fingerprint": "c4318c0d4b6763d0",
+ "fingerprint": "9f6576e454418904",
  "holdout_lock": "20a59a91bbec2383aa55f17bd582904562e57ab221beded843adc7dcbff76eef",
  "ads": [
   {
@@ -66,9 +66,9 @@
     "baseline": 3.42
    },
    "cost": {
-    "tool": 0.0376,
+    "tool": 0.0381,
     "baseline": 0.0106,
-    "rewrite": 0.0375
+    "rewrite": 0.0384
    }
   },
   {
@@ -122,11 +122,11 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.13,
+    "tool": 4.26,
     "baseline": 1.9
    },
    "cost": {
-    "tool": 0.0322,
+    "tool": 0.0324,
     "baseline": 0.0082,
     "rewrite": 0.0
    }
@@ -182,11 +182,11 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 5.41,
+    "tool": 5.45,
     "baseline": 2.11
    },
    "cost": {
-    "tool": 0.0315,
+    "tool": 0.0317,
     "baseline": 0.0085,
     "rewrite": 0.0
    }
@@ -256,9 +256,9 @@
     "baseline": 2.75
    },
    "cost": {
-    "tool": 0.0343,
+    "tool": 0.0344,
     "baseline": 0.0083,
-    "rewrite": 0.0381
+    "rewrite": 0.0375
    }
   },
   {
@@ -312,7 +312,7 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 7.16,
+    "tool": 7.32,
     "baseline": 2.12
    },
    "cost": {
@@ -384,9 +384,9 @@
     "baseline": 2.17
    },
    "cost": {
-    "tool": 0.0404,
+    "tool": 0.0406,
     "baseline": 0.0072,
-    "rewrite": 0.0401
+    "rewrite": 0.0403
    }
   },
   {
@@ -456,7 +456,7 @@
     "baseline": 2.75
    },
    "cost": {
-    "tool": 0.0305,
+    "tool": 0.0306,
     "baseline": 0.0084,
     "rewrite": 0.0341
    }
@@ -512,11 +512,11 @@
    "rewrite": null,
    "rewrite_attempts": 0,
    "seconds": {
-    "tool": 4.82,
+    "tool": 4.39,
     "baseline": 3.39
    },
    "cost": {
-    "tool": 0.0285,
+    "tool": 0.0286,
     "baseline": 0.0096,
     "rewrite": 0.0
    }
@@ -584,9 +584,9 @@
     "baseline": 1.77
    },
    "cost": {
-    "tool": 0.031,
+    "tool": 0.0311,
     "baseline": 0.0067,
-    "rewrite": 0.0335
+    "rewrite": 0.0348
    }
   },
   {
@@ -599,23 +599,23 @@
    "expected": 1,
    "clean_ad": false,
    "complete": true,
-   "route": "fast_lane",
+   "route": "needs_review",
    "scores": {
     "rules": {
-     "caught": [],
-     "missed": [
+     "caught": [
       "problem: no credit check"
      ],
+     "missed": [],
      "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [],
      "neutral": []
     },
     "tool": {
-     "caught": [],
-     "missed": [
+     "caught": [
       "problem: no credit check"
      ],
+     "missed": [],
      "wrong_kind": [],
      "false_alarms": [],
      "unlabeled": [],
@@ -633,28 +633,28 @@
     }
    },
    "flags": {
-    "caught": [
+    "caught": [],
+    "missed": [
      "problem: no credit check"
     ],
-    "missed": [],
     "wrong_kind": [],
     "false_alarms": [],
     "unlabeled": [],
     "neutral": []
    },
-   "demoted_correct": 1,
+   "demoted_correct": 0,
    "claims": 1,
    "other_claims": 0,
-   "rewrite": null,
-   "rewrite_attempts": 0,
+   "rewrite": "passed",
+   "rewrite_attempts": 1,
    "seconds": {
-    "tool": 5.44,
+    "tool": 6.04,
     "baseline": 3.66
    },
    "cost": {
-    "tool": 0.0302,
+    "tool": 0.0348,
     "baseline": 0.0095,
-    "rewrite": 0.0
+    "rewrite": 0.0332
    }
   },
   {
@@ -703,7 +703,7 @@
     "neutral": []
    },
    "demoted_correct": 0,
-   "claims": 2,
+   "claims": 1,
    "other_claims": 0,
    "rewrite": null,
    "rewrite_attempts": 0,
@@ -712,7 +712,7 @@
     "baseline": 2.66
    },
    "cost": {
-    "tool": 0.0283,
+    "tool": 0.0268,
     "baseline": 0.0075,
     "rewrite": 0.0
    }
@@ -782,7 +782,7 @@
     "baseline": 4.89
    },
    "cost": {
-    "tool": 0.0421,
+    "tool": 0.036,
     "baseline": 0.0108,
     "rewrite": 0.0
    }

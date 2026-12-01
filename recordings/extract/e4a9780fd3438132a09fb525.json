@@ -1,0 +1,56 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.86,
+    "input_tokens": 3286,
+    "output_tokens": 256,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "loan_amount",
+        "description": "Borrowers can get a loan of up to $25,000.",
+        "value": {
+          "min": null,
+          "max": "25000",
+          "unit": "usd",
+          "qualifier": "up_to"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Borrow up to $25,000",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "fee",
+        "description": "An origination fee of 1% to 6% is charged and deducted from the loan proceeds before deposit.",
+        "value": {
+          "min": "1",
+          "max": "6",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": "origination",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a 1%\u20136% origination fee deducted from your loan proceeds before they're deposited in your account",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

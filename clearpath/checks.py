@@ -224,7 +224,9 @@ def check_value(ctx: Context, claim: Claim, rule: PolicyRule) -> list[CheckResul
     ref = f"{ctx.offer.label} · {mapping.field}"
 
     if mapping.expect is not None:  # a non-numeric fact, e.g. balance_transfers_allowed
-        ok = fact == mapping.expect
+        # `expect` makes the claim true as stated without "no"; a negated claim
+        # ("no credit check") is true only when the fact is NOT that value.
+        ok = (fact == mapping.expect) != claim.negated
         return [_result(
             rule, CheckType.VALUE, "fact", Outcome.NO_ISSUE if ok else Outcome.FINDING,
             "The offer supports this claim." if ok else f"The offer does not support this claim ({mapping.field} is {fact}).",

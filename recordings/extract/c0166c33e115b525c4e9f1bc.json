@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 1.86,
+    "input_tokens": 3251,
+    "output_tokens": 96,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The ad tells the consumer their mortgage is already approved.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "your mortgage is already approved",
+        "section_id": "headline",
+        "scope_quote": "already approved"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 2.34,
+    "input_tokens": 1324,
+    "output_tokens": 119,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s1",
+        "text": "See what you may qualify for on your new home loan. Prequalification is not an approval or a commitment to lend."
+      }
+    ],
+    "summary": "Replaced the false \"already approved\" claim with prequalification language and noted it is not an approval or commitment to lend, matching the offer's prequalification-only stage."
+  }
+}

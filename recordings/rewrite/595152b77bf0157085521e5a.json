@@ -2,7 +2,7 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 2.12,
+    "seconds": 2.26,
     "input_tokens": 1480,
     "output_tokens": 148,
     "cached": false

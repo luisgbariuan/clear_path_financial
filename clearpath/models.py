@@ -604,8 +604,9 @@ class Claim(Model):
     )
     negated: bool = Field(
         default=False,
-        description='True only when the ad DENIES the promise, e.g. "not a commitment to lend", '
-        '"won\'t affect your credit score". Not for "no X fee" (use value 0).',
+        description='True only when the ad DENIES the thing exists or happens, e.g. "no credit check", '
+        '"not a commitment to lend". Not for "no X fee" (use value 0). "Won\'t affect your credit score" '
+        'or "only a soft check" describes a soft credit check: negated false.',
     )
     implied: bool = Field(
         default=False, description="True if communicated by net impression rather than stated literally."

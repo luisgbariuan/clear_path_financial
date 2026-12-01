@@ -2,9 +2,9 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 3.83,
+    "seconds": 4.39,
     "input_tokens": 1577,
-    "output_tokens": 345,
+    "output_tokens": 371,
     "cached": false
   },
   "output": {
@@ -18,6 +18,6 @@
         "text": ""
       }
     ],
-    "summary": "Deleted the cash back claim in s2 because the card has no rewards, and replaced the rewards-implying subject line with one based on the card's actual no-annual-fee term."
+    "summary": "Deleted the cash back claim in s2 because the card has no rewards, and replaced the rewards-implying subject line in s1 with one based on the card's real no-annual-fee term."
   }
 }

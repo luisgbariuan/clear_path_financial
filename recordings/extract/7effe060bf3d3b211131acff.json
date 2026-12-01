@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 6.58,
+    "input_tokens": 3330,
+    "output_tokens": 549,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "benefit",
+        "description": "Earn 2% cash back on every purchase.",
+        "value": {
+          "min": "2",
+          "max": "2",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Earn 2% cash back on every purchase",
+        "section_id": "headline",
+        "scope_quote": "on every purchase"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "promo_apr",
+        "description": "0% intro APR on purchases for 12 months.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "percent",
+          "qualifier": "exact"
+        },
+        "duration": {
+          "min": "12",
+          "max": "12",
+          "unit": "months",
+          "qualifier": "exact"
+        },
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Pay 0% intro APR on purchases for 12 months.",
+        "section_id": "p1",
+        "scope_quote": "on purchases"
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "ongoing_apr",
+        "description": "After the intro period, a variable purchase APR of 19.99% to 27.99% applies.",
+        "value": {
+          "min": "19.99",
+          "max": "27.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [
+          "purchases"
+        ],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "a 19.99%\u201327.99% variable purchase APR applies",
+        "section_id": "p1",
+        "scope_quote": "variable purchase APR"
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "fee",
+        "description": "The card has no annual fee.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "annual",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "No annual fee.",
+        "section_id": "p1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

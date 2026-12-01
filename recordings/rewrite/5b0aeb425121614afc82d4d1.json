@@ -2,9 +2,9 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 1.89,
+    "seconds": 1.95,
     "input_tokens": 1367,
-    "output_tokens": 107,
+    "output_tokens": 115,
     "cached": false
   },
   "output": {
@@ -14,6 +14,6 @@
         "text": "0% intro APR for 12 months on purchases. After that, 19.99%\u201327.99% variable APR."
       }
     ],
-    "summary": "Added \"intro\" to the 0% APR phrase in the headline so the promotional rate is clearly labeled as introductory."
+    "summary": "Labeled the 0% purchase rate as an introductory APR (\"0% intro APR\") so the promotional rate is clearly identified as introductory."
   }
 }

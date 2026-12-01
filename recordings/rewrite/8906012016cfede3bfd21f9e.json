@@ -2,9 +2,9 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 2.82,
+    "seconds": 2.5,
     "input_tokens": 1414,
-    "output_tokens": 158,
+    "output_tokens": 139,
     "cached": false
   },
   "output": {
@@ -14,6 +14,6 @@
         "text": ""
       }
     ],
-    "summary": "Deleted s2 because the card offers no rewards, so the points claim can't be made true; per the rules it was removed rather than replaced with a different message such as the intro APR."
+    "summary": "Deleted the rewards-points claim in s2 because the card offers no rewards, so the claim cannot be made true with the offer facts."
   }
 }

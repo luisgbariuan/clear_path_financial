@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 7 (evaluation dataset). Architecture,
+> **Status:** Stage 8 (baseline and evaluation). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -39,6 +39,8 @@ decision.
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `samples/` | `card-demo.yaml` (the brief's demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
+| `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |
+| `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline |
 | `clearpath/dataset.py` | Loads the dataset and validates every label against its ad and the offer facts; fingerprints the holdout |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
@@ -222,6 +224,61 @@ samples, 7 of 7 drafts passed on the first try.
   resets when the app restarts. Anyone with the password sees the same queue.
   Roles are self-declared; production would use the company's single sign-on
   and a database.
+
+## Results
+
+Measured on the labeled dataset in `data/eval/`: 36 synthetic ads, 12
+families × 3, in 9 formats. The tool and a **single-prompt baseline** (one
+Opus 5.5 call with the same ad, offer facts, and rules, and no checks) are
+scored the same way:
+- a result counts as a catch if it points at the labeled words with the
+  right kind (problem or question);
+- a problem raised on a true claim is a false alarm, and anything else
+  unlabeled also counts against.
+
+Full reports are in `data/eval/results/`, and
+`python -m clearpath.evaluate` reproduces them offline from the recordings.
+
+| | Tool | Single prompt |
+|---|---|---|
+| **Holdout, blind run** (12 ads, frozen configuration, run once) | 6/7 problems · 1/1 question · 0 false alarms | 7/7 · 1/1 · 0 |
+| Holdout, rerun after fixing the bug it found (not an unseen test) | 7/7 · 1/1 · 0 | 7/7 · 1/1 · 0 |
+| Development (24 ads) | 12/12 · 3/3 · 0 false alarms on true claims · 2 unlabeled questions (precision 88%) | 12/12 · 3/3 · **1 false alarm on a true claim** (precision 94%) |
+| Ads with nothing to find that arrived "ready to approve" (dev + holdout) | 14 of 16 | — |
+| Median wait / model cost per ad (dev) | 7.7 s / $0.039 | 3.2 s / $0.010 |
+| Suggested fixes that passed re-review (dev) | 8 of 10 (2 fell back to the template) | — |
+
+**What this says, plainly:**
+- **On catching problems, a single good prompt is a strong baseline.** With
+  the offer facts and rules in its prompt, it caught as much as the tool on
+  this small synthetic set.
+- **The tool's advantages are about trust and workflow, not raw recall:**
+  - every result is tied to the exact words, a rule, and an offer fact that
+    code checked;
+  - it never called a true claim a problem (the baseline did: "as low as
+    9.99%", which ClearPath policy allows);
+  - clean ads are routed to one-click approval;
+  - fixes are re-checked before anyone sees them;
+  - everything is logged.
+- **The blind holdout found a real bug.** "Prequalify with no credit check"
+  passed tier 1 because the "no" was ignored when comparing with a
+  non-numeric offer fact (`credit_check: soft`). The AI caught it, but its
+  catch was demoted because a rule had passed the same words (the
+  no-override rule), so the ad went to "ready to approve". The negation is
+  fixed and covered by regression tests. The general weakness remains: one
+  wrong "no issue" from a rule can hide a right answer from the AI. Narrowing
+  that rule (block only when the rule answered the *same* question) is the
+  first next step.
+- **Rewrites fall back when the honest fix needs a sentence the rules can't
+  verify** (e.g. "the fee is deducted from the amount you receive"). That
+  is safe by design, but it limits automation.
+- **Limits of the evidence:**
+  - 36 synthetic ads written by the same agent that built the tool;
+  - the user reviewed the 12 holdout labels; the 24 dev labels were not
+    reviewed by a person;
+  - model answers vary from run to run, and the reports replay one recorded
+    run;
+  - the reviewer-time study is Stage 9.
 
 ## Local setup
 

@@ -2,7 +2,7 @@
   "meta": {
     "step": "rewrite",
     "model": "claude-opus-5-5",
-    "seconds": 4.74,
+    "seconds": 4.93,
     "input_tokens": 1614,
     "output_tokens": 342,
     "cached": false
@@ -11,9 +11,9 @@
     "paragraphs": [
       {
         "section_id": "s3",
-        "text": "Use the ClearPath Everyday Card for purchases and pay 0% intro APR on purchases for 12 months after account opening. After that, a 19.99%\u201327.99% variable purchase APR applies."
+        "text": "Make your purchases with the ClearPath Everyday Card and pay 0% intro APR on purchases for 12 months, for purchases made in the first 12 months after account opening. After that, a 19.99%\u201327.99% variable purchase APR applies."
       }
     ],
-    "summary": "Reworded s3 so the 0% intro APR applies to purchases only, not balance transfers, and kept the variable purchase APR that applies after the promotion in the same paragraph."
+    "summary": "Rewrote s3 so the 0% intro APR applies only to purchases, not balance transfers, and kept the 19.99%\u201327.99% variable APR that applies after the promotion in the same sentence group."
   }
 }
