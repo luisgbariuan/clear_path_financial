@@ -54,7 +54,7 @@ def _item(run, id_="ad1"):
 
 def test_clean_complete_ads_go_to_the_fast_lane_even_with_ai_flags():
     status, reason = route(_run(GOOD, [PROMO_OK, FOLLOW_ON], flags=["Pay 0%"]))
-    assert status is Status.FAST_LANE and "1 AI point worth a look" in reason
+    assert status is Status.FAST_LANE and "1 possible issue flagged by AI" in reason
 
 
 def test_ads_with_open_items_need_review():

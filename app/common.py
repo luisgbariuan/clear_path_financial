@@ -163,7 +163,7 @@ def show_ad(item: view.WorkItem) -> None:
             st.caption(section.role.value.replace("_", " ").upper())
             st.markdown(_highlight(section.text, spans.get(section.id, [])))
     used = {kind for marks in spans.values() for _, _, kind in marks}
-    legend = {"must": "must fix", "proof": "needs proof", "look": "worth a look"}
+    legend = {"must": "problem to fix", "proof": "question to answer", "look": "possible issue (AI)"}
     if used:
         st.caption(" · ".join(f":{HIGHLIGHT[k]}-background[{legend[k]}]" for k in legend if k in used))
 
@@ -213,90 +213,78 @@ Mark = Callable[[str, "view.Decision | None"], None]
 
 def summary(run: ReviewRun | None) -> str:
     if run is None:
-        return "Not checked yet"
+        return "not checked yet"
     if run.review is None:
-        return "Check incomplete"
+        return "check incomplete"
     g = view.group(run.review)
-    must = len(g.rule_findings) + len(g.ai_findings)
-    parts = [f"{must} must fix", f"{len(g.needs_evidence)} need proof", f"{len(g.flags)} worth a look"]
-    return " · ".join(parts)
+    problems, questions, possible = len(g.rule_findings) + len(g.ai_findings), len(g.needs_evidence), len(g.flags)
+    if not (problems or questions):
+        return "nothing found" + (f" · {possible} possible (AI)" if possible else "")
+    parts = [f"{problems} to fix" if problems else "", f"{questions} question{'s' * (questions != 1)}" if questions else "",
+             f"{possible} possible (AI)" if possible else ""]
+    return " · ".join(p for p in parts if p)
 
 
 def show_results(item: view.WorkItem, *, mark: Mark | None, key: str, after_problems: Callable | None = None) -> None:
     """Results in plain language. `mark` (reviewers only) records confirm/dismiss.
-    `after_problems` draws something right after the "Must fix" list (the suggested fix)."""
+    `after_problems` draws something right after the problems (the "Fix it for me" button)."""
     run = item.latest
     if run is None:
         st.info("Not checked yet.")
         return
     for problem in run.problems:
         st.error(problem)
-    status = [f"Version {len(item.runs)}"]
-    if run.review and run.review.offer_label:
-        status.append(f"checked against {run.review.offer_label}")
-    if run.cached:
-        status.append("cached result")
-    st.caption(" · ".join(status))
     if run.review is None:
         return
 
+    g = view.group(run.review)
+    problems = g.rule_findings + g.ai_findings
+    if problems:
+        st.error(f"**{len(problems)} problem{'s' * (len(problems) != 1)} to fix**", icon="🔴")
+    elif g.needs_evidence:
+        st.warning("**No problems found, but there are questions to answer**", icon="🟠")
+    else:
+        st.success("**Nothing found on the checks that ran**", icon="✅")
     if len(item.runs) > 1 and item.runs[-2].review:
         diff = view.changes(item.runs[-2].review, run.review)
-        st.success(f"Since the last version: {len(diff.cleared)} fixed, {len(diff.still_open)} still open, "
-                   f"{len(diff.new)} new.")
+        st.caption(f"Compared with the previous version: {len(diff.cleared)} fixed, "
+                   f"{len(diff.still_open)} still open, {len(diff.new)} new.")
 
-    g = view.group(run.review)
     also = view.also_noted(run.asset, run.review)
-    must = g.rule_findings + g.ai_findings
-    st.subheader(f"Must fix ({len(must)})")
-    if not must:
-        st.caption("Nothing on the checks that ran.")
-    for r in must:
+    for r in problems:
         _result_card(r, item, mark, key, also.get(view.result_key(r), []))
     if after_problems:
         after_problems()
     if g.needs_evidence:
-        st.subheader(f"Needs proof or info ({len(g.needs_evidence)})")
-        for r in g.needs_evidence:
-            _result_card(r, item, mark, key, [])
+        with st.expander(f"🟠 Questions to answer ({len(g.needs_evidence)})", expanded=not problems):
+            for r in g.needs_evidence:
+                _result_card(r, item, mark, key, [])
     if g.flags:
-        st.subheader(f"Worth a look ({len(g.flags)})")
-        st.caption("AI concerns whose evidence didn't fully check out. A reviewer decides.")
-        for f in g.flags:
-            _flag_card(f, item, mark, key)
-    with st.expander(f"Checks passed ({len(g.no_issue)})"):
-        for r in g.no_issue:
-            st.markdown(f"- {md(r.message)}" + (f" — “{md(r.quote)}”" if r.quote else ""))
-    _coverage(run)
+        with st.expander(f"🔵 Possible issues, flagged by AI but not confirmed ({len(g.flags)})"):
+            for f in g.flags:
+                _flag_card(f, item, mark, key)
+    _checked(run, g.no_issue)
 
 
-def _why(r) -> str:
-    rule = reference().policies.rule(r.rule_id)
-    parts = [f"Rule: {rule.title} ({r.rule_id})"]
-    if r.expected:
-        parts.append(f"Offer says: {r.expected}")
-    return " · ".join(parts)
-
-
-def _decision_controls(key: str, item: view.WorkItem, mark: Mark | None, prefix: str, *, opt_in: bool = False) -> None:
-    decision = item.decisions.get(key)
-    if mark is None:  # submitters see results but don't decide
+def _decision_controls(row, key: str, item: view.WorkItem, mark: Mark | None, prefix: str, *,
+                       opt_in: bool = False) -> None:
+    """Reviewer buttons, drawn into `row`. Submitters (mark=None) get none."""
+    if mark is None:
         return
+    decision = item.decisions.get(key)
     if decision:
-        label = ("✔ Added to the change request" if opt_in else "✔ Confirmed") if decision.status == "confirmed" \
+        label = ("✔ In your message" if opt_in else "✔ Confirmed") if decision.status == "confirmed" \
             else f"✖ Dismissed: {decision.reason}"
-        c1, c2 = st.columns([5, 1])
-        c1.caption(label)
-        if c2.button("Undo", key=f"{prefix}-undo-{key}"):
+        row.caption(label)
+        if row.button("Undo", key=f"{prefix}-undo-{key}", width="content"):
             mark(key, None)
             st.rerun()
         return
     if opt_in:
-        if st.button("Add to the change request", key=f"{prefix}-add-{key}"):
+        if row.button("Add to my message", key=f"{prefix}-add-{key}", width="content"):
             mark(key, view.Decision(status="confirmed"))
             st.rerun()
         return
-    row = st.container(horizontal=True)
     if row.button("✔ Confirm", key=f"{prefix}-confirm-{key}", width="content"):
         mark(key, view.Decision(status="confirmed"))
         st.rerun()
@@ -309,23 +297,27 @@ def _decision_controls(key: str, item: view.WorkItem, mark: Mark | None, prefix:
 
 def _result_card(r, item: view.WorkItem, mark: Mark | None, prefix: str, also: list) -> None:
     with st.container(border=True):
-        if r.outcome is Outcome.NEEDS_EVIDENCE:
-            st.markdown(f"**{REQUEST_LABELS[r.request_type]}:** {md(r.message)}")
-        else:
-            st.markdown(f"**{md(r.message)}**")
+        lead = f"{REQUEST_LABELS[r.request_type]}: " if r.outcome is Outcome.NEEDS_EVIDENCE else ""
+        message = re.sub(r" \(checked: [^)]*\)", "", r.message)  # internal detail, not for readers
+        st.markdown(f"**{md(lead + message)}**")
         if r.quote:
             st.markdown(f"> {md(r.quote)}")
-        if r.tier == 2:
-            st.caption("Found by AI · the evidence it cites was checked against the offer")
         if r.suggestion:
             st.markdown(f"💡 {md(r.suggestion)}")
-        st.caption(_why(r))
-        _decision_controls(view.result_key(r), item, mark, prefix)
-        if also:
-            with st.expander(f"AI also noted ({len(also)}) on these words"):
-                for f in also:
-                    st.markdown(f"- {md(f.problem)}" + (f"  \n  💡 {md(f.suggestion)}" if f.suggestion else ""))
-                    _decision_controls(view.also_noted_key(f), item, mark, prefix, opt_in=True)
+        row = st.container(horizontal=True)
+        with row.popover("Why?", width="content"):
+            rule = reference().policies.rule(r.rule_id)
+            st.markdown(f"**Rule:** {md(rule.title)} ({r.rule_id})")
+            if r.expected:
+                st.markdown(f"**The offer says:** {md(r.expected)}")
+            if r.tier == 2:
+                st.caption("Found by AI. The offer facts it cites were checked by the tool.")
+            for f in also:
+                st.markdown(f"**AI also noted:** {md(f.problem)}")
+                if mark is not None:
+                    _decision_controls(st.container(horizontal=True), view.also_noted_key(f), item, mark, prefix,
+                                       opt_in=True)
+        _decision_controls(row, view.result_key(r), item, mark, prefix)
 
 
 def _flag_card(f, item: view.WorkItem, mark: Mark | None, prefix: str) -> None:
@@ -334,22 +326,21 @@ def _flag_card(f, item: view.WorkItem, mark: Mark | None, prefix: str) -> None:
         st.markdown(f"> {md(f.quote)}")
         if f.suggestion:
             st.markdown(f"💡 {md(f.suggestion)}")
-        st.caption("Not verified: " + " ".join(f.unverified))
-        _decision_controls(view.flag_key(f), item, mark, prefix, opt_in=True)
+        row = st.container(horizontal=True)
+        with row.popover("Why unconfirmed?", width="content"):
+            st.markdown(md(" ".join(f.unverified)))
+        _decision_controls(row, view.flag_key(f), item, mark, prefix, opt_in=True)
 
 
-def _coverage(run: ReviewRun) -> None:
+def _checked(run: ReviewRun, passed: list) -> None:
     cov = view.coverage(run, reference())
-    ran = len(cov.checked)
-    with st.expander(f"What this check covered ({ran} rule{'s' * (ran != 1)} applied · see what it can't check)"):
-        st.markdown(f"**Offer:** {cov.offer or 'not determined'}")
-        for c in cov.checked:
-            st.markdown(f"- ✓ {md(c.title)}")
-        if cov.not_triggered:
-            st.markdown("**Nothing to check for**")
-            for t in cov.not_triggered:
-                st.markdown(f"- {md(t.split(': ', 1)[-1])}")
-        st.markdown(f"**AI review of the whole ad:** {md(cov.open_review)}")
+    with st.expander("What was checked"):
+        st.markdown(f"**Checked against:** {cov.offer or 'no offer (the version couldn’t be determined)'}")
+        if passed:
+            st.markdown("**Passed**")
+            for r in passed:
+                st.markdown(f"- ✓ {md(r.message)}")
+        st.markdown(f"**AI read of the whole ad:** {md(cov.open_review)}")
         if cov.this_asset:
             st.markdown("**Limits for this ad**")
             for t in cov.this_asset:
@@ -369,7 +360,7 @@ def suggest_fix(item: view.WorkItem, key: str, *, action_label: str, on_use: Cal
         return
     draft = item.rewrite
     if draft is None:
-        if st.button("✍️ Suggest a fix", key=f"{key}-draft",
+        if st.button("✨ Fix it for me", key=f"{key}-draft",
                      help="AI rewrites the paragraphs with problems using only offer facts. The draft is "
                           "checked like any ad, and only a draft that passes is shown."):
             with counted_use("Drafting a fix and checking it…"):
@@ -379,7 +370,7 @@ def suggest_fix(item: view.WorkItem, key: str, *, action_label: str, on_use: Cal
     with st.container(border=True):
         if draft.status == "passed":
             attempt = draft.passed
-            st.markdown("**✍️ Suggested fix** · passed the same check as any ad")
+            st.markdown("**✨ Suggested fix** · it passed the same check as any ad")
             for before in item.asset.sections:
                 after = attempt.draft.section(before.id)
                 if after is None:
@@ -387,7 +378,7 @@ def suggest_fix(item: view.WorkItem, key: str, *, action_label: str, on_use: Cal
                 elif after.text != before.text:
                     st.markdown(f"{md(after.text)}")
             for f in attempt.run.review.advisory:
-                st.caption(f"Worth a look: “{f.quote}”: {f.problem}")
+                st.caption(f"Possible issue (AI): “{f.quote}”: {f.problem}")
             c1, c2 = st.columns(2)
             if c1.button(action_label, type="primary", key=f"{key}-use"):
                 on_use(attempt)

@@ -43,9 +43,9 @@ class Status(StrEnum):
 
 
 STATUS_LABELS = {
-    Status.FAST_LANE: "⚡ Fast lane",
-    Status.NEEDS_REVIEW: "📥 Needs review",
-    Status.CHANGES_REQUESTED: "✏️ Changes requested",
+    Status.FAST_LANE: "⚡ Ready to approve",
+    Status.NEEDS_REVIEW: "📥 Needs a full review",
+    Status.CHANGES_REQUESTED: "✏️ Sent back for changes",
     Status.APPROVED: "✅ Approved",
 }
 Role = Literal["submitter", "reviewer", "system"]
@@ -70,10 +70,10 @@ def route(run: ReviewRun) -> tuple[Status, str]:
     findings = len(run.review.by_outcome(Outcome.FINDING))
     evidence = len(run.review.by_outcome(Outcome.NEEDS_EVIDENCE))
     if findings or evidence:
-        return Status.NEEDS_REVIEW, f"{_n(findings, 'problem')} to fix, {_n(evidence, 'request')} for proof or info."
+        return Status.NEEDS_REVIEW, f"{_n(findings, 'problem')} to fix, {_n(evidence, 'question')} to answer."
     flags = len(run.review.advisory)
-    return Status.FAST_LANE, "Complete review, nothing open." + (
-        f" {_n(flags, 'AI point')} worth a look." if flags else "")
+    return Status.FAST_LANE, "Nothing found on the checks." + (
+        f" {_n(flags, 'possible issue')} flagged by AI." if flags else "")
 
 
 def _n(count: int, word: str) -> str:
