@@ -3,6 +3,7 @@
 streamlit_app.py only draws. Everything it decides lives here:
   - WorkItem: one ad in the reviewer's session, with its revisions and decisions
   - group(): results by tier, the order the screen shows them
+  - also_noted(): AI points on the same words as a rule finding (never hidden)
   - revision_request(): one message for the submitter, honoring confirm/dismiss
   - changes(): what cleared, stayed open, or appeared since the last revision
   - coverage(): what was checked, what wasn't, and why: never "compliant"
@@ -19,6 +20,7 @@ import yaml
 from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, Review
 from clearpath.ingest import Document
+from clearpath.judge import overlaps
 from clearpath.models import Asset, CheckResult, Completeness, Fidelity, Flag, Model, Offer, Outcome
 from clearpath.pipeline import AssetDefaults, ReviewRun
 
@@ -78,6 +80,10 @@ def flag_key(f: Flag) -> str:
     return f"t3|{f.section_id}|{f.quote}"
 
 
+def also_noted_key(f: Flag) -> str:
+    return f"also|{f.section_id}|{f.quote}|{f.problem}"
+
+
 def _issue_key(r: CheckResult) -> tuple:
     """Identifies an issue ACROSS revisions. The quote is left out because the
     submitter edits it; the section id stays put when sections are edited."""
@@ -106,6 +112,24 @@ def group(review: Review) -> Groups:
     )
 
 
+def also_noted(asset: Asset, review: Review) -> dict[str, list[Flag]]:
+    """The AI's points on the same words as a rule finding, by that finding's key.
+
+    The merge drops them as duplicates, since a rule already found a problem
+    there. But the AI may have spotted a DIFFERENT problem on those words (e.g.
+    an undisclosed transfer fee next to a missing follow-on APR), so the screen
+    shows them under the finding instead of hiding them. Each point is shown
+    once, under the first rule finding it overlaps.
+    """
+    findings = [r for r in review.results if r.tier == 1 and r.outcome is Outcome.FINDING]
+    out: dict[str, list[Flag]] = {}
+    for f in review.duplicates:
+        first = next((r for r in findings if overlaps(asset, f, r)), None)
+        if first is not None:
+            out.setdefault(result_key(first), []).append(f)
+    return out
+
+
 # -- the revision request ------------------------------------------------------------------
 
 
@@ -113,7 +137,7 @@ def revision_request(review: Review, decisions: dict[str, Decision]) -> str:
     """One message for the submitter.
 
     Findings and evidence requests are included unless the reviewer dismissed
-    them. AI flags are included only if the reviewer confirmed them.
+    them. AI flags and "also noted" points only if the reviewer confirmed them.
     """
     lines = []
     for r in review.results:
@@ -124,8 +148,9 @@ def revision_request(review: Review, decisions: dict[str, Decision]) -> str:
             continue
         tag = "Required change" if r.outcome is Outcome.FINDING else "Information needed"
         lines.append((r.quote, tag, r.suggestion))
-    for f in review.advisory:
-        decision = decisions.get(flag_key(f))
+    added = [(f, flag_key(f)) for f in review.advisory] + [(f, also_noted_key(f)) for f in review.duplicates]
+    for f, key in added:  # AI flags and "also noted" points: only if the reviewer confirmed them
+        decision = decisions.get(key)
         if decision and decision.status == "confirmed":
             lines.append((f.quote, "Required change", f.suggestion or f"Revise: {f.problem}"))
     if not lines:

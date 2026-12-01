@@ -257,10 +257,10 @@ def combine(review: Review, judgment: JudgmentResult, asset: Asset, policies: Po
     tier1_cleared = review.by_outcome(Outcome.NO_ISSUE)
     kept, duplicates = [], []
     for flag in judgment.flags:
-        if any(_overlap(asset, flag, r) for r in tier1_findings):
+        if any(overlaps(asset, flag, r) for r in tier1_findings):
             duplicates.append(flag)
             continue
-        cleared = [r for r in tier1_cleared if _overlap(asset, flag, r)]
+        cleared = [r for r in tier1_cleared if overlaps(asset, flag, r)]
         if flag.tier == 2 and cleared:
             # A rule already checked these words and found no issue (e.g. an
             # understated "as low as" rate). The AI may disagree, but only as a
@@ -273,7 +273,7 @@ def combine(review: Review, judgment: JudgmentResult, asset: Asset, policies: Po
 
     superseded = [r for r in review.results
                   if r.outcome is Outcome.NEEDS_EVIDENCE and r.request_type in _RESOLVABLE
-                  and any(_overlap(asset, f, r) for f in tier2)]
+                  and any(overlaps(asset, f, r) for f in tier2)]
     rest = [r for r in review.results if r not in superseded]
     results = ([r for r in rest if r.outcome is Outcome.FINDING]
                + [_as_result(f, policies, review.offer_label) for f in tier2]
@@ -292,7 +292,8 @@ def _span(asset: Asset, section_id: str | None, quote: str | None) -> tuple[str,
     return (section.id, start, start + len(quote)) if start >= 0 else None
 
 
-def _overlap(asset: Asset, flag: Flag, result: CheckResult) -> bool:
+def overlaps(asset: Asset, flag: Flag, result: CheckResult) -> bool:
+    """True if the flag's quote and the result's quote share words in the same section."""
     a = _span(asset, flag.section_id, flag.quote)
     b = _span(asset, result.section_id, result.quote)
     return bool(a and b and a[0] == b[0] and a[1] < b[2] and b[1] < a[2])

@@ -143,9 +143,12 @@ evidence. Code checks every piece of it:
    - AI flags for your judgment;
    - "no issue" results, collapsed.
 
-   **Confirm** or **Dismiss** each one; a dismissal needs a reason.
+   **Confirm** or **Dismiss** each one; a dismissal needs a reason. If the
+   AI raised a point on the same words as a rule finding, it appears under
+   that finding as "AI also noted on these words" (never hidden), and you
+   can add it to the request.
 4. Copy the **revision request**. It includes findings and evidence requests
-   you didn't dismiss, plus AI flags you confirmed.
+   you didn't dismiss, plus AI flags and "also noted" points you added.
 5. Edit the ad's paragraphs, their roles, or its offer and date, then
    **Re-review as revision N**. The screen shows what cleared, what's still
    open, and what's new.

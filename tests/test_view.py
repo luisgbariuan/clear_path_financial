@@ -105,3 +105,24 @@ def test_preset_loads_the_brief_demo_pre_sectioned():
     item = view.load_preset(SAMPLES / "card-demo.yaml")
     assert item.asset.sections[0].text == ORIGINAL and item.defaults.channel.value == "affiliate"
     assert item.status == "not reviewed" and item.doc is None
+
+
+FEE = Flag(tier=2, quote="pay 0% intro APR", section_id="headline", match="exact",
+           problem="\"Pay 0%\" suggests transfers are free; there's a 3% fee.",
+           suggestion="0% intro APR for 12 months on balance transfers (3% balance transfer fee applies).")
+
+
+def test_ai_points_on_a_rule_finding_s_words_are_shown_not_hidden():
+    run = _run(_asset(ORIGINAL), [PROMO_BT])
+    rv = run.review.model_copy(update={"duplicates": [FEE]})
+    # the fee point overlaps the follow-on finding's words ("pay 0% intro APR for 12 months"),
+    # not the scope finding's; it is shown once, under that finding
+    follow_on = next(r for r in rv.results if r.aspect == "follow_on_terms")
+    assert view.also_noted(run.asset, rv) == {view.result_key(follow_on): [FEE]}
+
+
+def test_also_noted_points_join_the_request_only_when_added():
+    rv = _run(_asset(ORIGINAL), [PROMO_BT]).review.model_copy(update={"duplicates": [FEE]})
+    assert "3% balance transfer fee" not in view.revision_request(rv, {})
+    added = {view.also_noted_key(FEE): view.Decision(status="confirmed")}
+    assert "3% balance transfer fee applies" in view.revision_request(rv, added)

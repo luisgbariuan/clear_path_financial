@@ -293,6 +293,19 @@ with left:
 # -- right: the results --------------------------------------------------------------------------
 
 
+def add_to_request_control(key: str) -> None:
+    """For "also noted" points: opt in to the revision request (nothing to dismiss)."""
+    if item.decisions.get(key):
+        c1, c2 = st.columns([4, 1])
+        c1.caption("✔ Added to the revision request")
+        if c2.button("Undo", key=f"{k}-undo-{key}"):
+            item.decisions.pop(key)
+            st.rerun()
+    elif st.button("Add to request", key=f"{k}-add-{key}"):
+        item.decisions[key] = view.Decision(status="confirmed")
+        st.rerun()
+
+
 def decision_controls(key: str) -> None:
     decision = item.decisions.get(key)
     if decision:
@@ -326,6 +339,15 @@ def result_card(r, label: str) -> None:
         if r.suggestion:
             st.markdown(f"*Suggested:* {md(r.suggestion)}")
         decision_controls(view.result_key(r))
+        for f in also_noted.get(view.result_key(r), []):
+            with st.container(border=True):
+                verified = "evidence verified" if f.tier == 2 else "not verified"
+                st.markdown(f"**AI also noted on these words** ({verified}): {md(f.problem)}")
+                if f.facts:
+                    st.caption("Cites " + "; ".join(f"{x.path} = {x.actual if x.ok else x.cited}" for x in f.facts))
+                if f.suggestion:
+                    st.markdown(f"*Suggested:* {md(f.suggestion)}")
+                add_to_request_control(view.also_noted_key(f))
 
 
 def flag_card(f) -> None:
@@ -363,6 +385,7 @@ with right:
             st.caption(f"✓ cleared: {r.rule_id} · {r.aspect}")
 
     g = view.group(run.review)
+    also_noted = view.also_noted(run.asset, run.review)
     findings = g.rule_findings + g.ai_findings
     st.markdown(f"#### 🔴 Findings ({len(findings)})")
     for r in g.rule_findings:
@@ -382,7 +405,8 @@ with right:
             st.markdown(f"- `{r.rule_id}` · {r.aspect}: {md(r.message)}" + (f" — “{md(r.quote)}”" if r.quote else ""))
 
     st.markdown("#### 📋 Revision request")
-    st.caption("Findings and evidence requests unless dismissed, plus AI flags you confirmed. Copy and send.")
+    st.caption("Findings and evidence requests unless dismissed, plus AI flags and \"also noted\" points you "
+               "added. Copy and send.")
     st.code(view.revision_request(run.review, item.decisions), language=None, wrap_lines=True)
 
     cov = view.coverage(run, reference())

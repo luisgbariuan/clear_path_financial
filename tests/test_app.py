@@ -111,6 +111,18 @@ def test_changing_the_campaign_date_checks_the_next_offer_version():
     assert "AI judgment · evidence verified" in _markdown(at)
 
 
+def test_ai_points_on_a_rule_finding_s_words_are_shown_and_can_join_the_request():
+    """Offer v2 step: the AI's 3% transfer-fee point overlaps the follow-on finding's words."""
+    at = _open_sample(_unlocked(), "Brief demo: affiliate card headline (pre-sectioned)")
+    at.date_input(key="card-demo-r1-date").set_value("2027-02-01")
+    _button(at, "card-demo-r1-rereview").click().run()
+    assert "AI also noted on these words" in _markdown(at) and "3% fee" in _markdown(at)
+    assert "3% balance transfer fee" not in at.code[0].value
+    add = next(b for b in at.button if b.key.startswith("card-demo-r2-add-also|") and "3% fee" in b.key)
+    add.click().run()
+    assert "3% balance transfer fee" in at.code[0].value
+
+
 def test_dismissed_findings_leave_the_revision_request():
     at = _open_sample(_unlocked(), "Brief demo: affiliate card headline (pre-sectioned)")
     assert at.code[0].value.count("Required change") == 2
