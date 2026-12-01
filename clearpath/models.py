@@ -51,6 +51,13 @@ class Completeness(StrEnum):
     EXCERPT = "excerpt"  # only part of it; can't prove something is missing
 
 
+class Fidelity(StrEnum):
+    """How an asset's text was obtained from its file."""
+
+    EXACT = "exact"  # read by code from the file's own text (quotes are checked against the real text)
+    TRANSCRIBED = "transcribed"  # typed out by a model from an image or scanned page
+
+
 class SectionRole(StrEnum):
     HEADLINE = "headline"
     SUBHEAD = "subhead"
@@ -189,6 +196,8 @@ class Asset(Model):
     offer_id: str
     campaign_date: date
     sections: list[Section] = Field(min_length=1)
+    fidelity: Fidelity = Fidelity.EXACT
+    source: str | None = None  # the file it came from, e.g. "campaign.eml / offer.pdf"
 
     @model_validator(mode="after")
     def _unique_section_ids(self) -> Asset:

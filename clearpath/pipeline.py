@@ -2,6 +2,7 @@
 
 The steps stay independently callable (the brief asks for this so the UI and
 the evaluation share one path):
+    ingest(files)          -> documents       (clearpath.ingest)
     segment(text)          -> sections        (clearpath.segment)
     extract(asset)         -> verified claims (clearpath.extract)
     review(asset, claims)  -> tier 1 results  (clearpath.checks)
@@ -14,16 +15,20 @@ the same time.
 
 from __future__ import annotations
 
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
+from pydantic import ValidationError
+
 from clearpath.catalog import resolve_offer
 from clearpath.checks import ReferenceData, Review, review
 from clearpath.extract import ExtractionResult, extract
+from clearpath.ingest import Document
 from clearpath.judge import JudgmentResult, combine, judge
 from clearpath.llm import LLM
-from clearpath.models import Asset, Channel, Completeness, Model, Offer
+from clearpath.models import Asset, Channel, Completeness, Fidelity, Model, Offer
 from clearpath.segment import segment
 
 
@@ -34,6 +39,7 @@ class ReviewRun(Model):
     review: Review | None = None
     complete: bool  # False: some evidence couldn't be verified or a step failed
     problems: list[str] = []
+    notes: list[str] = []  # from the file converter: what it couldn't read, unverified layout hints
     segmentation_fallback: bool = False
     cached: bool = False  # any step was served from a recording instead of a live call
     seconds: float = 0.0
@@ -61,14 +67,16 @@ def review_asset(asset: Asset, llm: LLM, ref: ReferenceData) -> ReviewRun:
 
 
 def review_text(text: str, *, asset_id: str, title: str, channel: Channel, completeness: Completeness,
-                offer_id: str, campaign_date: date, llm: LLM, ref: ReferenceData) -> ReviewRun:
+                offer_id: str, campaign_date: date, llm: LLM, ref: ReferenceData,
+                fidelity: Fidelity = Fidelity.EXACT, source: str | None = None) -> ReviewRun:
     """Review pasted copy: segment it into sections first, then review the asset."""
     started = time.perf_counter()
     seg = segment(text, llm)
     if not seg.sections:
         return ReviewRun(complete=False, problems=seg.problems)
     asset = Asset(asset_id=asset_id, title=title, channel=channel, completeness=completeness,
-                  offer_id=offer_id, campaign_date=campaign_date, sections=seg.sections)
+                  offer_id=offer_id, campaign_date=campaign_date, sections=seg.sections,
+                  fidelity=fidelity, source=source)
     run = review_asset(asset, llm, ref)
     return run.model_copy(update={
         "problems": seg.problems + run.problems,
@@ -76,3 +84,37 @@ def review_text(text: str, *, asset_id: str, title: str, channel: Channel, compl
         "cached": run.cached or bool(seg.meta and seg.meta.cached),
         "seconds": round(time.perf_counter() - started, 2),
     })
+
+
+class AssetDefaults(Model):
+    """What the reviewer sets once per upload. Spreadsheet columns can override it per row."""
+
+    channel: Channel
+    completeness: Completeness
+    offer_id: str
+    campaign_date: date
+
+
+def review_document(doc: Document, defaults: AssetDefaults, llm: LLM, ref: ReferenceData) -> ReviewRun:
+    """Review one ingested document (a file, an attachment, or a spreadsheet row)."""
+    meta = {k: v for k, v in doc.overrides.items() if k in AssetDefaults.model_fields}
+    for key in ("channel", "completeness"):  # "Landing page" -> "landing_page"
+        if key in meta:
+            meta[key] = re.sub(r"[\s\-]+", "_", meta[key].strip().lower())
+    if "offer_id" in meta:
+        meta["offer_id"] = meta["offer_id"].strip().upper()
+    try:
+        merged = AssetDefaults.model_validate(defaults.model_dump() | meta)
+    except ValidationError as e:
+        bad = ", ".join(f"{err['loc'][0]} = {meta.get(err['loc'][0])!r}" for err in e.errors())
+        return ReviewRun(complete=False, problems=[f"{doc.name}: invalid metadata ({bad})."])
+    notes = list(doc.notes) + [f"Layout hint (model-observed, unverified): {n}" for n in doc.visual_notes]
+    run = review_text(
+        doc.text, asset_id=doc.overrides.get("asset_id") or _slug(doc.name),
+        title=doc.overrides.get("title") or doc.name, **merged.model_dump(), llm=llm, ref=ref,
+        fidelity=doc.fidelity, source=doc.name)
+    return run.model_copy(update={"notes": notes})
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "asset"

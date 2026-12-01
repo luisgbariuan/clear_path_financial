@@ -29,7 +29,8 @@ import yaml
 from clearpath.checks import load_reference_data
 from clearpath.llm import LLM, Mode
 from clearpath.models import Asset, Outcome
-from clearpath.pipeline import review_asset, review_text
+from clearpath.ingest import ingest
+from clearpath.pipeline import AssetDefaults, review_asset, review_document, review_text
 
 HERE = Path(__file__).parent
 RECORDINGS = HERE / "recordings"
@@ -96,3 +97,41 @@ def test_pasted_copy_is_segmented_then_reviewed(llm, ref, scenario):
                       campaign_date=DEFAULTS["campaign_date"], llm=llm, ref=ref)
     assert not run.segmentation_fallback, run.problems
     _check(run, scenario["expect"], scenario.get("tier2", []))
+
+
+# -- Stage 4: sample files, from upload to review ---------------------------------------
+# The same card ad in every format: the follow-on APR is only in a footnote
+# (tier 1 finding), and the headline implies transfers get 0% (tier 2).
+
+SAMPLES = HERE.parent / "samples"
+SAMPLE_DEFAULTS = AssetDefaults(channel="affiliate", completeness="complete", offer_id="CARD-MAIN",
+                                campaign_date=DEFAULTS["campaign_date"])
+FOOTNOTE_FINDING = [["REG-PROMO-DISCLOSURE", "follow_on_terms", "finding", None]]
+SAMPLE_CASES = [
+    # file, document within it, fidelity, expected tier 1, expected tier 2 quote words
+    ("ad.txt", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    ("ad.md", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    # Here extraction typed the headline as "balance transfers are available", which tier 1
+    # confirmed (no issue), so the AI's "implies 0% on transfers" stays a tier 3 flag.
+    ("ad.html", 0, "exact", FOOTNOTE_FINDING, []),
+    ("ad.docx", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    ("ad.pptx", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    ("ad.pdf", 0, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    ("ad-scanned.pdf", 0, "transcribed", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    ("ad.png", 0, "transcribed", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+    # The subject "Your 0% intro APR is waiting" implies the reader is already approved.
+    ("campaign.eml", 0, "exact", [["CP-APPROVAL-LANGUAGE", "approval", "finding", None]], ["2% cash back"]),
+    ("campaign.eml", 1, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
+]
+
+
+@pytest.mark.parametrize(("file", "index", "fidelity", "expect", "tier2"), SAMPLE_CASES,
+                         ids=[f"{c[0]}[{c[1]}]" for c in SAMPLE_CASES])
+def test_sample_files_from_upload_to_review(llm, ref, file, index, fidelity, expect, tier2):
+    intake = ingest([(file, (SAMPLES / file).read_bytes())], llm)
+    assert not intake.problems, intake.problems
+    doc = intake.documents[index]
+    run = review_document(doc, SAMPLE_DEFAULTS, llm, ref)
+    assert run.asset.fidelity.value == fidelity and run.asset.source == doc.name
+    assert not run.segmentation_fallback, run.problems
+    _check(run, expect, tier2)

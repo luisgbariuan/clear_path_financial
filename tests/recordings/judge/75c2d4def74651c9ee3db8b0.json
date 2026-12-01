@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.85,
+    "input_tokens": 2359,
+    "output_tokens": 956,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Move your existing card debt to ClearPath",
+        "section_id": "s1",
+        "problem": "Next to a 0% offer, the headline suggests that debt moved to ClearPath gets 0% APR. Balance transfers actually carry the regular 19.99%\u201327.99% APR and a 3% fee, and the 0% promo covers purchases only.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          },
+          {
+            "path": "balance_transfer_fee_pct",
+            "value": "3"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION",
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Make clear that the 0% intro APR applies to purchases only. If balance transfers are promoted, state that they carry a 19.99%\u201327.99% variable APR and a 3% balance transfer fee."
+      },
+      {
+        "quote": "0% intro APR on new purchases for 12 months.*",
+        "section_id": "s2",
+        "problem": "The APR that applies after the promotional rate ends appears only in a footnote. Policy requires it in the same paragraph as the first listing of the promotional rate, and a footnote never counts.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "Pay 0% intro APR on new purchases for 12 months; after that, a 19.99%\u201327.99% variable purchase APR applies."
+      }
+    ]
+  }
+}

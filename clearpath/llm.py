@@ -40,6 +40,7 @@ STEPS: dict[str, StepConfig] = {
     "extract": StepConfig("claude-opus-5-5", "medium"),  # the hard part: implied claims, scope
     "repair": StepConfig("claude-haiku-5-5", "low"),  # re-copy one quote verbatim
     "judge": StepConfig("claude-opus-5-5", "medium"),  # open review: judgment over the whole ad
+    "transcribe": StepConfig("claude-opus-5-5", "low"),  # type out the text in an image or scanned page
 }
 # Models that support server-side refusal fallbacks: if the model declines,
 # the API retries the same request on a fallback model inside the same call.
@@ -96,7 +97,7 @@ class LLM:
 
     # -- recordings ---------------------------------------------------------
 
-    def _key(self, step: str, system: str, user: str, output_model: type[BaseModel]) -> str:
+    def _key(self, step: str, system: str, user: str | list[dict], output_model: type[BaseModel]) -> str:
         cfg = STEPS[step]
         payload = json.dumps(
             {"model": cfg.model, "effort": cfg.effort, "system": system, "user": user,
@@ -124,7 +125,8 @@ class LLM:
 
     # -- the call -----------------------------------------------------------
 
-    def call(self, step: str, system: str, user: str, output_model: type[T]) -> tuple[T, CallMeta]:
+    def call(self, step: str, system: str, user: str | list[dict], output_model: type[T]) -> tuple[T, CallMeta]:
+        """`user` is the prompt text, or a list of content blocks (text, image, PDF document)."""
         path = self._path(step, self._key(step, system, user, output_model))
         if self.mode in (Mode.REPLAY, Mode.RECORD):
             recorded = self._load(path, output_model)
@@ -143,7 +145,7 @@ class LLM:
             self._save(path, output, meta)
         return output, meta
 
-    def _live(self, step: str, system: str, user: str, output_model: type[T]) -> tuple[T, CallMeta]:
+    def _live(self, step: str, system: str, user: str | list[dict], output_model: type[T]) -> tuple[T, CallMeta]:
         cfg = STEPS[step]
         kwargs = dict(
             model=cfg.model, max_tokens=16000, system=system,
