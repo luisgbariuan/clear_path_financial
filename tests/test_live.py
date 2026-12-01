@@ -29,6 +29,8 @@ import yaml
 from clearpath.checks import load_reference_data
 from clearpath.llm import LLM, Mode
 from clearpath.models import Asset, Outcome
+from clearpath.rewrite import rewrite
+from clearpath import view
 from clearpath.ingest import ingest
 from clearpath.pipeline import AssetDefaults, document_defaults, review_asset, review_document, review_text
 
@@ -161,3 +163,51 @@ def test_spreadsheet_rows_from_upload_to_review(llm, ref):
         merged = document_defaults(doc, SAMPLE_DEFAULTS)
         doc = doc.model_copy(update={"overrides": {k: v for k, v in doc.overrides.items() if k in ("asset_id", "title")}})
         _check(review_document(doc, merged, llm, ref), SHEET_EXPECT[doc.overrides["asset_id"]])
+
+
+# -- Stage 5b: verified rewrites ------------------------------------------------------------
+# Every ad with findings among the samples. The brief's demo must pass; for the
+# rest the test pins the invariants (a passing draft re-reviews clean; a failed
+# one falls back to the template) and the recorded outcome, which feeds the eval.
+
+def _sheet_row(llm, asset_id):
+    intake = ingest([("variations.xlsx", (SAMPLES / "variations.xlsx").read_bytes())], llm)
+    doc = next(d for d in intake.documents if d.overrides["asset_id"] == asset_id)
+    merged = document_defaults(doc, SAMPLE_DEFAULTS)
+    doc = doc.model_copy(update={"overrides": {k: v for k, v in doc.overrides.items() if k in ("asset_id", "title")}})
+    return lambda llm, ref: review_document(doc, merged, llm, ref)
+
+
+def _sample_doc(file, index=0):
+    def run(llm, ref):
+        doc = ingest([(file, (SAMPLES / file).read_bytes())], llm).documents[index]
+        return review_document(doc, SAMPLE_DEFAULTS, llm, ref)
+    return run
+
+
+REWRITE_CASES = {
+    "brief demo": lambda llm, ref: review_asset(view.load_preset(SAMPLES / "card-demo.yaml").asset, llm, ref),
+    "ad.txt (footnoted follow-on APR)": _sample_doc("ad.txt"),
+    "campaign.eml (approval subject, cash back)": _sample_doc("campaign.eml"),
+    "row aff-02 (transfer promo)": "aff-02",
+    "row soc-01 (no follow-on APR)": "soc-01",
+    "row em-02 (5.99%, no fees)": "em-02",
+    "row lp-02 (already approved)": "lp-02",
+}
+REWRITE_EXPECT = {"brief demo": "passed"}
+
+
+@pytest.mark.parametrize("case", list(REWRITE_CASES))
+def test_rewrites_pass_re_review_or_fall_back(llm, ref, case):
+    make = REWRITE_CASES[case]
+    make = _sheet_row(llm, make) if isinstance(make, str) else make
+    run = make(llm, ref)
+    assert run.complete and run.review.by_outcome(Outcome.FINDING)
+    result = rewrite(run, {}, llm, ref)
+    if case in REWRITE_EXPECT:
+        assert result.status == REWRITE_EXPECT[case], [a.failures for a in result.attempts]
+    if result.status == "passed":
+        rerun = result.passed.run
+        assert rerun.complete and not rerun.review.by_outcome(Outcome.FINDING)
+    else:
+        assert result.status == "fallback" and result.template and all(a.failures for a in result.attempts)

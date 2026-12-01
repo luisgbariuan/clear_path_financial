@@ -42,6 +42,7 @@ STEPS: dict[str, StepConfig] = {
     "repair": StepConfig("claude-haiku-5-5", "low"),  # re-copy one quote verbatim
     "judge": StepConfig("claude-opus-5-5", "medium"),  # open review: judgment over the whole ad
     "transcribe": StepConfig("claude-opus-5-5", "low"),  # type out the text in an image or scanned page
+    "rewrite": StepConfig("claude-opus-5-5", "medium"),  # draft fixed wording for the flagged paragraphs
 }
 # Models that support server-side refusal fallbacks: if the model declines,
 # the API retries the same request on a fallback model inside the same call.

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import threading
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -20,7 +21,8 @@ from clearpath.checks import load_reference_data
 from clearpath.ingest import IMAGE_TYPES, Document, ingest
 from clearpath.llm import LLM, Mode
 from clearpath.models import Asset, Channel, Completeness, Fidelity, RequestType, SectionRole
-from clearpath.pipeline import AssetDefaults, document_defaults, document_notes, review_asset, review_document
+from clearpath.pipeline import AssetDefaults, document_defaults, review_asset, review_document
+from clearpath.rewrite import rewrite, targets
 
 ROOT = Path(__file__).parent
 SAMPLES = ROOT / "samples"
@@ -86,13 +88,26 @@ def md(text: str) -> str:
 # -- running a review -----------------------------------------------------------------------
 
 
-def run_review(item: view.WorkItem, asset: Asset | None = None, defaults: AssetDefaults | None = None) -> None:
-    """Review the item's document (first time) or its edited asset (a new revision)."""
-    client, ref = llm(), reference()
+@contextmanager
+def counted_use(message: str):
+    """Run model work under the usage caps; count it only if it made a live call."""
+    client = llm()
     used = st.session_state.get("live_reviews", 0)
     client.live_allowed = used < SESSION_LIMIT and live_reviews_today() < DAILY_LIMIT
     before = client.live_calls
-    with st.spinner(f"Reviewing {item.name}…"):
+    with st.spinner(message):
+        yield
+    if client.live_calls > before:
+        st.session_state.live_reviews = used + 1
+        with shared()["lock"]:
+            today = date.today().isoformat()
+            shared()["daily"][today] = shared()["daily"].get(today, 0) + 1
+
+
+def run_review(item: view.WorkItem, asset: Asset | None = None, defaults: AssetDefaults | None = None) -> None:
+    """Review the item's document (first time) or its edited asset (a new revision)."""
+    client, ref = llm(), reference()
+    with counted_use(f"Reviewing {item.name}…"):
         if asset is not None:
             run = review_asset(asset, client, ref)
             run = run.model_copy(update={"notes": item.runs[0].notes if item.runs else []})
@@ -102,13 +117,13 @@ def run_review(item: view.WorkItem, asset: Asset | None = None, defaults: AssetD
             run = review_document(doc, defaults or item.defaults, client, ref)
         else:
             run = review_asset(item.asset, client, ref)
-    if client.live_calls > before:  # count only reviews that cost a live call
-        st.session_state.live_reviews = used + 1
-        with shared()["lock"]:
-            today = date.today().isoformat()
-            shared()["daily"][today] = shared()["daily"].get(today, 0) + 1
+    add_revision(item, run)
+
+
+def add_revision(item: view.WorkItem, run) -> None:
     item.runs.append(run)
     item.decisions = {}
+    item.rewrite = None
     if run.asset is not None:
         item.asset = run.asset
         item.defaults = AssetDefaults(channel=run.asset.channel, completeness=run.asset.completeness,
@@ -300,9 +315,11 @@ def add_to_request_control(key: str) -> None:
         c1.caption("✔ Added to the revision request")
         if c2.button("Undo", key=f"{k}-undo-{key}"):
             item.decisions.pop(key)
+            item.rewrite = None  # drafted for the old decisions
             st.rerun()
     elif st.button("Add to request", key=f"{k}-add-{key}"):
         item.decisions[key] = view.Decision(status="confirmed")
+        item.rewrite = None
         st.rerun()
 
 
@@ -314,16 +331,19 @@ def decision_controls(key: str) -> None:
         c1.caption(label)
         if c2.button("Undo", key=f"{k}-undo-{key}"):
             item.decisions.pop(key)
+            item.rewrite = None  # drafted for the old decisions
             st.rerun()
         return
     c1, c2, c3 = st.columns([1, 3, 1])
     if c1.button("Confirm", key=f"{k}-confirm-{key}"):
         item.decisions[key] = view.Decision(status="confirmed")
+        item.rewrite = None
         st.rerun()
     reason = c2.text_input("Reason to dismiss", key=f"{k}-reason-{key}", label_visibility="collapsed",
                            placeholder="Reason to dismiss")
     if c3.button("Dismiss", key=f"{k}-dismiss-{key}", disabled=not reason.strip()):
         item.decisions[key] = view.Decision(status="dismissed", reason=reason.strip())
+        item.rewrite = None
         st.rerun()
 
 
@@ -408,6 +428,54 @@ with right:
     st.caption("Findings and evidence requests unless dismissed, plus AI flags and \"also noted\" points you "
                "added. Copy and send.")
     st.code(view.revision_request(run.review, item.decisions), language=None, wrap_lines=True)
+
+    st.markdown("#### ✍️ Suggested rewrite")
+    draft = item.rewrite
+    if draft is None:
+        if not targets(run, item.decisions):
+            st.caption("No open findings to rewrite.")
+        else:
+            st.caption("The AI drafts new wording for the paragraphs with findings (not dismissed), using only "
+                       "offer facts. The draft then goes through the same review as any ad, and only a draft "
+                       "that passes is offered.")
+            if st.button("Draft a rewrite", key=f"{k}-draft"):
+                with counted_use("Drafting and re-reviewing a rewrite…"):
+                    item.rewrite = rewrite(run, item.decisions, llm(), reference())
+                st.rerun()
+    elif draft.status == "passed":
+        attempt = draft.passed
+        tries = "on the first try" if len(draft.attempts) == 1 else "after one retry"
+        st.success(f"AI draft · passed re-review {tries} ({draft.seconds:.0f} s). You decide whether to use it.")
+        st.markdown(md(attempt.summary))
+        for before, after in zip(item.asset.sections, attempt.draft.sections):
+            if before.text != after.text:
+                c1, c2 = st.columns(2)
+                c1.caption(f"Now · {before.id}")
+                c1.markdown(f"> {md(before.text)}")
+                c2.caption(f"Draft · {after.id}")
+                c2.markdown(f"> {md(after.text)}")
+        flags = attempt.run.review.advisory
+        st.caption(f"Re-review of the draft: no findings, no new evidence requests, {len(flags)} AI "
+                   f"flag{'s' * (len(flags) != 1)} for your judgment.")
+        for f in flags:
+            st.caption(f"🔵 “{f.quote}”: {f.problem}")
+        b1, b2 = st.columns(2)
+        if b1.button(f"Apply as revision {rev + 1}", type="primary", key=f"{k}-apply"):
+            add_revision(item, attempt.run)  # already reviewed: no second review needed
+            st.rerun()
+        if b2.button("Discard draft", key=f"{k}-discard"):
+            item.rewrite = None
+            st.rerun()
+    else:
+        st.warning("The automatic rewrite didn't pass re-review (two tries). Use the template fixes below, "
+                   "or edit the ad by hand.")
+        for n, attempt in enumerate(draft.attempts, 1):
+            for failure in attempt.failures:
+                st.caption(f"Try {n}: {failure}")
+        st.code(draft.template, language=None, wrap_lines=True)
+        if st.button("Discard", key=f"{k}-discard"):
+            item.rewrite = None
+            st.rerun()
 
     cov = view.coverage(run, reference())
     with st.expander("🧭 Coverage: what was and wasn't checked", expanded=True):

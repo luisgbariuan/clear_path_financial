@@ -224,8 +224,13 @@ def _guarded(suggestion: str | None, sheet: dict[str, str]) -> str | None:
     """Keep an AI-written fix only if every number in it is on the offer sheet."""
     if not suggestion:
         return None
-    allowed = {n for value in sheet.values() for n in numbers(value)}
-    return suggestion if all(_num_in(n, allowed) for n in numbers(suggestion)) else None
+    return None if unknown_numbers(suggestion, sheet.values()) else suggestion
+
+
+def unknown_numbers(text: str, sources) -> list[str]:
+    """Numbers in `text` that appear in none of `sources` ("19.99%" matches "19.99")."""
+    allowed = {n for source in sources for n in numbers(source)}
+    return [n for n in numbers(text) if not _num_in(n, allowed)]
 
 
 def _num_in(n: str, allowed: set[str]) -> bool:
