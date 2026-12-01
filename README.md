@@ -260,30 +260,6 @@ single-prompt baseline (`clearpath/baseline.py`) on the same ads.
   the evaluation is recorded. Identical requests replay offline, and the app
   serves them as cached results.
 
-## Limitations
-
-- **The rules ask about true sentences they have no fact for.** "The fee is
-  deducted from your loan" is on the offer sheet, but no rule compares it, so
-  the tool asks for proof. On long pages these questions add up and keep
-  accurate pages out of one-click approval.
-- **AI findings about what an ad leaves out are judgment calls.** Code checks
-  that the cited offer facts are real, not that the conclusion follows. Two
-  such findings in the evaluation are on claims the labels call true ("No
-  application fee", "Only a soft credit check"). A reviewer can dismiss them
-  with a reason.
-- **Results move between runs** on borderline points (4 of 24 ads). An ad
-  can be a question on one check and a problem on the next.
-- **Long pages are slow.** One- and two-sentence ads take 6 to 9 seconds;
-  1,000-character pages take 11 to 27. A batch is checked four ads at a time.
-- **The guards read figures, not wording.** "Pre-approved" or "no fees" has
-  no number, so the unread-figure check can't notice if the model skips it.
-- **Hidden text is detected from inline styles only**, not from a stylesheet.
-- **Not covered:** visual prominence, triggering-term disclosures, fair
-  lending, state rules, what a partner publishes after approval (see
-  `docs/sources.md`).
-- **The evaluation is small and synthetic**, and reviewer time has not been
-  measured (see Evaluation).
-
 ## Using the app
 
 Sign in with the shared password. The home page explains the tool in two
