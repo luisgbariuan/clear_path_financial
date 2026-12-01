@@ -122,7 +122,7 @@ SAMPLE_CASES = [
     # The subject "Your 0% intro APR is waiting": extraction no longer types it as an approval status
     # (it did in an earlier recording: model variance), so tier 1 raises no approval issue. The AI's
     # "implies pre-approval" point is demoted to a flag because a rate check passed the same words:
-    # the no-override trade-off (D-026) the Stage 8 evaluation counts.
+    # the no-override trade-off the Stage 8 evaluation counts.
     ("campaign.eml", 0, "exact", [], ["2% cash back"]),
     ("campaign.eml", 1, "exact", FOOTNOTE_FINDING, ["Move your existing card debt"]),
 ]
