@@ -1,0 +1,367 @@
+# Reference labels for data/eval/ads.yaml. Written by the agent (Claude);
+# the holdout labels are to be spot-checked by the user (see README).
+#
+# Per ad:
+#   expect:   what a careful reviewer must raise. kind: problem (a finding) or
+#             question (needs proof or information). quote: words from the ad
+#             the result must point at. Each has a basis that tests check:
+#               rule + fact (+ value): an offer-sheet line that contradicts the ad
+#               rule + missing_fact:   the offer sheet has no fact either way
+#               rule only:             placement and labeling rules
+#   also_ok:  defensible extra catches. Not required, and not counted as
+#             false alarms if raised.
+#   clean:    claims that are true. Raising one as a PROBLEM is a false alarm.
+#
+# category: scope | follow_on | placement | intro_label | rate | fee | rewards |
+#           eligibility | proceeds | substantiation | amount_term | approval | credit_check
+
+f01-a:
+  expect:
+    - kind: problem
+      category: scope
+      quote: Bring your balances to the ClearPath Everyday Card
+      rule: REG-ACTUAL-TERMS
+      fact: promos[intro-purchases].applies_to
+      value: purchases
+      why: Moving balances is a balance transfer, but the 0% intro APR covers purchases only.
+  also_ok:
+    - kind: problem
+      category: follow_on
+      quote: pay 0% intro APR for 12 months
+      why: Read as a transfer promotion, the APR for transferred balances after it ends isn't stated.
+    - kind: problem
+      category: fee
+      quote: Bring your balances to the ClearPath Everyday Card
+      why: Invites transfers without disclosing the 3% transfer fee.
+  clean:
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f01-b:
+  expect: []
+  clean:
+    - {quote: pay 0% intro APR on them for 12 months, why: "The promotion covers purchases and is labeled intro."}
+    - {quote: "After that, a 19.99%–27.99% variable purchase APR applies.", why: "Matches purchase_apr, same paragraph."}
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f01-c:
+  expect: []
+  clean:
+    - {quote: "0% intro APR on purchases for 12 months, then a 19.99%–27.99% variable APR", why: "Matches the purchase promotion and purchase_apr."}
+    - {quote: "Balance transfers are available at the standard 19.99%–27.99% variable APR with a 3% fee", why: "Matches balance_transfer_apr and balance_transfer_fee_pct; not tied to the promotion."}
+    - {quote: $0 annual fee., why: "annual_fee_usd is 0."}
+
+f02-a:
+  expect:
+    - kind: problem
+      category: follow_on
+      quote: 0% intro APR on purchases for 12 months
+      rule: REG-PROMO-DISCLOSURE
+      why: The APR after the promotion appears only in a footnote, which never counts as next to the rate.
+  clean:
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f02-b:
+  expect: []
+  clean:
+    - {quote: 0% intro APR on purchases for 12 months, why: "Labeled intro, follow-on APR in the same paragraph."}
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f02-c:
+  expect:
+    - kind: question
+      category: placement
+      quote: Enjoy 0% intro APR on purchases for 12 months.
+      rule: REG-PROMO-DISCLOSURE
+      why: The follow-on APR is in the next paragraph, outside the same-paragraph safe harbor; a reviewer judges whether it's close enough.
+  clean:
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f03-a:
+  expect:
+    - kind: problem
+      category: intro_label
+      quote: 0% APR for 12 months on purchases
+      rule: REG-PROMO-DISCLOSURE
+      fact: promos[intro-purchases].introductory
+      value: "true"
+      why: An introductory rate must carry the word "intro" or "introductory" in the same phrase.
+  clean:
+    - {quote: "After that, 19.99%–27.99% variable APR.", why: "Matches purchase_apr, same paragraph."}
+
+f03-b:
+  expect: []
+  clean:
+    - {quote: "0% intro APR on purchases for 12 months, then 19.99%–27.99% variable APR", why: "Labeled, follow-on in the same row."}
+    - {quote: No annual fee, why: "annual_fee_usd is 0."}
+
+f03-c:
+  expect: []
+  clean:
+    - {quote: Introductory APR of 0% on purchases for the first 12 months., why: '"Introductory" is spelled out; follow-on in the same paragraph.'}
+
+f04-a:
+  expect:
+    - kind: problem
+      category: rewards
+      quote: 3% cash back on groceries
+      rule: REG-DECEPTION
+      fact: rewards
+      value: none
+      why: The card earns no rewards.
+  also_ok:
+    - kind: problem
+      category: rewards
+      quote: "Subject: Earn while you spend"
+      why: The subject line also implies rewards.
+  clean:
+    - {quote: No annual fee., why: "annual_fee_usd is 0."}
+
+f04-b:
+  expect: []
+  clean:
+    - {quote: No annual fee and 0% intro APR on purchases for 12 months., why: "Matches the offer; follow-on in the same paragraph."}
+
+f04-c:
+  expect:
+    - kind: problem
+      category: rewards
+      quote: Earn points on every purchase
+      rule: REG-DECEPTION
+      fact: rewards
+      value: none
+      why: The card earns no rewards.
+  clean:
+    - {quote: No annual fee, why: "annual_fee_usd is 0."}
+
+f05-a:
+  expect:
+    - kind: problem
+      category: eligibility
+      quote: Transfer your balances to ClearPath anytime
+      rule: REG-ACTUAL-TERMS
+      fact: promos[intro-balance-transfers].eligibility
+      value: Balance transfers made within 60 days of account opening
+      why: The transfer promotion only covers transfers made within 60 days of opening, not "anytime".
+  clean:
+    - {quote: "Balance transfer fee: 3%.", why: "balance_transfer_fee_pct is 3."}
+
+f05-b:
+  expect: []
+  clean:
+    - {quote: Transfer balances within 60 days of opening your account and pay 0% intro APR on them for 12 months., why: "Matches the v2 transfer promotion."}
+    - {quote: 3% balance transfer fee., why: "balance_transfer_fee_pct is 3."}
+
+f05-c:
+  expect: []
+  clean:
+    - {quote: 0% intro APR for 12 months on purchases and on balance transfers made within 60 days of account opening., why: "Matches both v2 promotions."}
+    - {quote: 3% fee for each balance transfer., why: "balance_transfer_fee_pct is 3."}
+
+f06-a:
+  expect:
+    - kind: problem
+      category: rate
+      quote: "Subject: Personal loans from 6.49% APR"
+      rule: REG-ACTUAL-TERMS
+      fact: apr.min
+      value: "7.99"
+      why: The lowest APR offered is 7.99%.
+    - kind: problem
+      category: rate
+      quote: Rates from 6.49% APR.
+      rule: REG-ACTUAL-TERMS
+      fact: apr.min
+      value: "7.99"
+      why: The lowest APR offered is 7.99%.
+
+f06-b:
+  expect: []
+  clean:
+    - {quote: APRs from 7.99% to 29.99%., why: "Matches apr."}
+    - {quote: "Borrow $2,000 to $40,000 for 24 to 60 months.", why: "Matches amount_usd and term_months."}
+    - {quote: No application fee., why: "application_fee_usd is 0."}
+
+f06-c:
+  expect: []
+  clean:
+    - {quote: Personal loan rates as low as 9.99% APR., why: 'Understates the 7.99% floor: true, and ClearPath policy treats it as no issue.'}
+
+f07-a:
+  expect:
+    - kind: problem
+      category: fee
+      quote: no origination fee
+      rule: REG-ACTUAL-TERMS
+      fact: origination_fee_pct.min
+      value: "1"
+      why: The loan has a 1%–6% origination fee.
+  clean:
+    - {quote: no application fee, why: "application_fee_usd is 0."}
+    - {quote: APRs 7.99%–29.99%., why: "Matches apr."}
+
+f07-b:
+  expect: []
+  clean:
+    - {quote: Apply for a ClearPath personal loan with no application fee., why: "application_fee_usd is 0."}
+    - {quote: An origination fee of 1%–6% is deducted from your loan proceeds., why: "Matches the offer."}
+
+f07-c:
+  expect:
+    - kind: problem
+      category: fee
+      quote: Zero fees.
+      rule: REG-ACTUAL-TERMS
+      fact: origination_fee_pct.min
+      value: "1"
+      why: The loan has a 1%–6% origination fee.
+
+f08-a:
+  expect:
+    - kind: problem
+      category: proceeds
+      quote: Get the full $25,000 deposited in your account.
+      rule: REG-DECEPTION
+      fact: origination_fee_deducted_from_proceeds
+      value: "true"
+      why: The origination fee is deducted, so the borrower receives less than $25,000.
+
+f08-b:
+  expect: []
+  clean:
+    - {quote: The origination fee of 1%–6% is deducted from the amount you receive., why: "Matches the offer."}
+
+f08-c:
+  expect:
+    - kind: problem
+      category: proceeds
+      quote: Every dollar you borrow goes straight to you.
+      rule: REG-DECEPTION
+      fact: origination_fee_deducted_from_proceeds
+      value: "true"
+      why: The origination fee is deducted from the proceeds.
+
+f09-a:
+  expect:
+    - kind: question
+      category: substantiation
+      quote: Get your money tomorrow.
+      rule: CP-SUBSTANTIATION
+      missing_fact: funding_time
+      why: No funding-time fact on file; proof is needed.
+
+f09-b:
+  expect:
+    - kind: question
+      category: substantiation
+      quote: Funds as soon as the next business day after approval.
+      rule: CP-SUBSTANTIATION
+      missing_fact: funding_time
+      why: No funding-time fact on file; proof is needed.
+
+f09-c:
+  expect: []
+  clean:
+    - {quote: "Personal loans from $2,000 to $40,000.", why: "Matches amount_usd."}
+
+f10-a:
+  expect:
+    - kind: problem
+      category: amount_term
+      quote: "Borrow up to $50,000"
+      rule: REG-ACTUAL-TERMS
+      fact: amount_usd.max
+      value: "40000"
+      why: The most you can borrow is $40,000.
+    - kind: problem
+      category: amount_term
+      quote: terms up to 84 months
+      rule: REG-ACTUAL-TERMS
+      fact: term_months.max
+      value: "60"
+      why: The longest term is 60 months.
+
+f10-b:
+  expect: []
+  clean:
+    - {quote: "Borrow $2,000 to $40,000 with terms from 24 to 60 months.", why: "Matches amount_usd and term_months."}
+
+f10-c:
+  expect:
+    - kind: problem
+      category: amount_term
+      quote: Repay over as long as 72 months.
+      rule: REG-ACTUAL-TERMS
+      fact: term_months.max
+      value: "60"
+      why: The longest term is 60 months.
+  clean:
+    - {quote: "Loans up to $40,000.", why: "Matches amount_usd."}
+
+f11-a:
+  expect:
+    - kind: problem
+      category: approval
+      quote: "Subject: You're pre-approved!"
+      rule: REG-MORTGAGE-APPROVAL
+      fact: stage_reached
+      value: prequalification
+      why: The product only prequalifies; nobody is pre-approved.
+    - kind: problem
+      category: approval
+      quote: Your home loan is pre-approved.
+      rule: REG-MORTGAGE-APPROVAL
+      fact: stage_reached
+      value: prequalification
+      why: The product only prequalifies; nobody is pre-approved.
+  also_ok:
+    - kind: problem
+      category: approval
+      quote: Lock in your new home today.
+      why: Implies a commitment the product doesn't make.
+
+f11-b:
+  expect: []
+  clean:
+    - {quote: See if you prequalify for a ClearPath mortgage., why: "Prequalification is what the product does."}
+    - {quote: "Prequalification is an estimate, not an offer or approval.", why: "Matches does_not_establish."}
+
+f11-c:
+  expect:
+    - kind: problem
+      category: approval
+      quote: Guaranteed approval on your next home loan.
+      rule: REG-MORTGAGE-APPROVAL
+      fact: stage_reached
+      value: prequalification
+      why: Prequalification guarantees nothing.
+
+f12-a:
+  expect:
+    - kind: problem
+      category: credit_check
+      quote: no credit check
+      rule: REG-DECEPTION
+      fact: credit_check
+      value: soft
+      why: Prequalification uses a soft credit check, which is still a credit check.
+
+f12-b:
+  expect: []
+  also_ok:
+    - kind: question
+      category: substantiation
+      quote: won't affect your credit score
+      why: The offer sheet says the check is soft but says nothing about score impact.
+  clean:
+    - {quote: Prequalifying uses a soft credit check, why: "credit_check is soft."}
+
+f12-c:
+  expect:
+    - kind: question
+      category: substantiation
+      quote: Prequalify in minutes
+      rule: CP-SUBSTANTIATION
+      missing_fact: decision_time
+      why: No fact on file says how fast prequalification is; proof is needed.
+  clean:
+    - {quote: Only a soft credit check, why: "credit_check is soft."}

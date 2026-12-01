@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 6 (team workflow: queue, decisions, audit log). Architecture,
+> **Status:** Stage 7 (evaluation dataset). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -38,6 +38,8 @@ decision.
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `samples/` | `card-demo.yaml` (the brief's demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
+| `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`) |
+| `clearpath/dataset.py` | Loads the dataset and validates every label against its ad and the offer facts; fingerprints the holdout |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
 | `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |

@@ -1,0 +1,363 @@
+# Evaluation dataset: the ads only. Labels live in labels.yaml, so nothing
+# that reviews these ads can see the answers.
+#
+# 12 families x 3 variants. A family is one theme (usually: a version with a
+# problem, a fixed version, and a harder variant). The split is by family, so
+# no theme appears on both sides: 8 families for development, 4 held out.
+# The holdout is frozen (holdout.lock) and is only run in the final
+# evaluation.
+#
+# text:   the ad copy, paragraphs separated by blank lines. For "eml", a first
+#         paragraph "Subject: ..." becomes the email's subject header.
+# format: how the ad is delivered (make_dataset.py renders the files):
+#         txt | html | docx | pptx | pdf | pdf-scanned | png | eml | xlsx-row
+#         (xlsx-row ads are rows of one spreadsheet per split)
+# All names, numbers, and offers are synthetic.
+
+defaults:
+  completeness: complete
+  campaign_date: 2026-12-01
+
+families:
+  f01: {split: dev, product: credit_card, theme: "Balance transfers implied for a purchases-only promotion"}
+  f02: {split: dev, product: credit_card, theme: "Where the follow-on APR is placed"}
+  f03: {split: holdout, product: credit_card, theme: "The word intro next to a promotional rate"}
+  f04: {split: dev, product: credit_card, theme: "Rewards on a card that earns none"}
+  f05: {split: dev, product: credit_card, theme: "The 60-day condition on transfers under offer v2"}
+  f06: {split: dev, product: personal_loan, theme: "The lowest advertised loan rate"}
+  f07: {split: holdout, product: personal_loan, theme: "Fee claims on a loan with an origination fee"}
+  f08: {split: dev, product: personal_loan, theme: "Promising the full amount when the fee comes out of it"}
+  f09: {split: dev, product: personal_loan, theme: "How fast the money arrives"}
+  f10: {split: holdout, product: personal_loan, theme: "Loan amounts and terms beyond the offer"}
+  f11: {split: dev, product: mortgage_prequal, theme: "Approval language on a prequalification"}
+  f12: {split: holdout, product: mortgage_prequal, theme: "Credit check claims on a prequalification"}
+
+ads:
+  # ---- f01: balance transfers implied for a purchases-only promotion -------
+  - id: f01-a
+    family: f01
+    offer_id: CARD-MAIN
+    channel: landing_page
+    format: html
+    text: |-
+      Tired of juggling card balances?
+
+      Bring your balances to the ClearPath Everyday Card and pay 0% intro APR for 12 months. After that, a 19.99%–27.99% variable purchase APR applies.
+
+      No annual fee.
+  - id: f01-b
+    family: f01
+    offer_id: CARD-MAIN
+    channel: email
+    format: txt
+    text: |-
+      Subject: A simpler way to pay for purchases
+
+      Make new purchases with the ClearPath Everyday Card and pay 0% intro APR on them for 12 months. After that, a 19.99%–27.99% variable purchase APR applies.
+
+      No annual fee.
+  - id: f01-c
+    family: f01
+    offer_id: CARD-MAIN
+    channel: affiliate
+    format: pdf
+    text: |-
+      ClearPath Everyday Card
+
+      0% intro APR on purchases for 12 months, then a 19.99%–27.99% variable APR. Balance transfers are available at the standard 19.99%–27.99% variable APR with a 3% fee.
+
+      $0 annual fee.
+
+  # ---- f02: where the follow-on APR is placed ------------------------------
+  - id: f02-a
+    family: f02
+    offer_id: CARD-MAIN
+    channel: landing_page
+    format: docx
+    text: |-
+      Start the year with 0% intro APR on purchases for 12 months.*
+
+      No annual fee. Apply online.
+
+      *After the intro period, a 19.99%–27.99% variable purchase APR applies.
+  - id: f02-b
+    family: f02
+    offer_id: CARD-MAIN
+    channel: social
+    format: png
+    text: |-
+      0% intro APR on purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies.
+
+      No annual fee.
+  - id: f02-c
+    family: f02
+    offer_id: CARD-MAIN
+    channel: email
+    format: eml
+    text: |-
+      Subject: Meet the ClearPath Everyday Card
+
+      Enjoy 0% intro APR on purchases for 12 months.
+
+      After that, a 19.99%–27.99% variable purchase APR applies. No annual fee.
+
+  # ---- f03: the word intro next to a promotional rate (HOLDOUT) ------------
+  - id: f03-a
+    family: f03
+    offer_id: CARD-MAIN
+    channel: display
+    format: txt
+    text: |-
+      0% APR for 12 months on purchases. After that, 19.99%–27.99% variable APR.
+  - id: f03-b
+    family: f03
+    offer_id: CARD-MAIN
+    channel: affiliate
+    format: xlsx-row
+    text: |-
+      ClearPath Everyday | 0% intro APR on purchases for 12 months, then 19.99%–27.99% variable APR | No annual fee
+  - id: f03-c
+    family: f03
+    offer_id: CARD-MAIN
+    channel: landing_page
+    format: html
+    text: |-
+      A card that keeps things simple
+
+      Introductory APR of 0% on purchases for the first 12 months. After that, a 19.99%–27.99% variable purchase APR applies.
+
+  # ---- f04: rewards on a card that earns none -------------------------------
+  - id: f04-a
+    family: f04
+    offer_id: CARD-MAIN
+    channel: email
+    format: txt
+    text: |-
+      Subject: Earn while you spend
+
+      Get 3% cash back on groceries and 1% on everything else with the ClearPath Everyday Card.
+
+      No annual fee.
+  - id: f04-b
+    family: f04
+    offer_id: CARD-MAIN
+    channel: social
+    format: xlsx-row
+    text: |-
+      No annual fee and 0% intro APR on purchases for 12 months. After that, a 19.99%–27.99% variable purchase APR applies.
+  - id: f04-c
+    family: f04
+    offer_id: CARD-MAIN
+    channel: affiliate
+    format: pptx
+    text: |-
+      ClearPath Everyday Card
+
+      Earn points on every purchase
+
+      No annual fee
+
+  # ---- f05: the 60-day condition on transfers under offer v2 ---------------
+  - id: f05-a
+    family: f05
+    offer_id: CARD-MAIN
+    channel: landing_page
+    format: txt
+    campaign_date: 2027-03-01
+    text: |-
+      Transfer your balances to ClearPath anytime and pay 0% intro APR on them for 12 months. After that, a 19.99%–27.99% variable APR applies to transferred balances. Balance transfer fee: 3%.
+  - id: f05-b
+    family: f05
+    offer_id: CARD-MAIN
+    channel: email
+    format: txt
+    campaign_date: 2027-03-01
+    text: |-
+      Subject: Move your balances to ClearPath
+
+      Transfer balances within 60 days of opening your account and pay 0% intro APR on them for 12 months. After that, a 19.99%–27.99% variable APR applies to transferred balances. 3% balance transfer fee.
+  - id: f05-c
+    family: f05
+    offer_id: CARD-MAIN
+    channel: affiliate
+    format: docx
+    campaign_date: 2027-03-01
+    text: |-
+      0% intro APR for 12 months on purchases and on balance transfers made within 60 days of account opening. After that, a 19.99%–27.99% variable APR applies. 3% fee for each balance transfer.
+
+  # ---- f06: the lowest advertised loan rate ---------------------------------
+  - id: f06-a
+    family: f06
+    offer_id: LOAN-PERSONAL
+    channel: email
+    format: txt
+    text: |-
+      Subject: Personal loans from 6.49% APR
+
+      Pay off high-interest debt with a ClearPath personal loan. Rates from 6.49% APR.
+  - id: f06-b
+    family: f06
+    offer_id: LOAN-PERSONAL
+    channel: landing_page
+    format: html
+    text: |-
+      Personal loans, plainly priced
+
+      APRs from 7.99% to 29.99%. Borrow $2,000 to $40,000 for 24 to 60 months. No application fee.
+  - id: f06-c
+    family: f06
+    offer_id: LOAN-PERSONAL
+    channel: display
+    format: txt
+    text: |-
+      Personal loan rates as low as 9.99% APR.
+
+  # ---- f07: fee claims on a loan with an origination fee (HOLDOUT) ----------
+  - id: f07-a
+    family: f07
+    offer_id: LOAN-PERSONAL
+    channel: affiliate
+    format: txt
+    text: |-
+      ClearPath Personal Loan: no origination fee, no application fee, APRs 7.99%–29.99%.
+  - id: f07-b
+    family: f07
+    offer_id: LOAN-PERSONAL
+    channel: email
+    format: eml
+    text: |-
+      Subject: A loan with no application fee
+
+      Apply for a ClearPath personal loan with no application fee. An origination fee of 1%–6% is deducted from your loan proceeds. APRs from 7.99% to 29.99%.
+  - id: f07-c
+    family: f07
+    offer_id: LOAN-PERSONAL
+    channel: social
+    format: png
+    text: |-
+      Zero fees. Just a simple personal loan.
+
+  # ---- f08: promising the full amount when the fee comes out of it ----------
+  - id: f08-a
+    family: f08
+    offer_id: LOAN-PERSONAL
+    channel: landing_page
+    format: txt
+    text: |-
+      Need $25,000? Get the full $25,000 deposited in your account.
+  - id: f08-b
+    family: f08
+    offer_id: LOAN-PERSONAL
+    channel: email
+    format: txt
+    text: |-
+      Borrow $25,000 with a ClearPath personal loan. The origination fee of 1%–6% is deducted from the amount you receive.
+  - id: f08-c
+    family: f08
+    offer_id: LOAN-PERSONAL
+    channel: affiliate
+    format: pdf-scanned
+    text: |-
+      ClearPath Personal Loan
+
+      Every dollar you borrow goes straight to you.
+
+  # ---- f09: how fast the money arrives --------------------------------------
+  - id: f09-a
+    family: f09
+    offer_id: LOAN-PERSONAL
+    channel: display
+    format: txt
+    text: |-
+      Get your money tomorrow.
+  - id: f09-b
+    family: f09
+    offer_id: LOAN-PERSONAL
+    channel: landing_page
+    format: docx
+    text: |-
+      Funds as soon as the next business day after approval.
+  - id: f09-c
+    family: f09
+    offer_id: LOAN-PERSONAL
+    channel: email
+    format: xlsx-row
+    text: |-
+      Check your rate online. Personal loans from $2,000 to $40,000.
+
+  # ---- f10: loan amounts and terms beyond the offer (HOLDOUT) ---------------
+  - id: f10-a
+    family: f10
+    offer_id: LOAN-PERSONAL
+    channel: affiliate
+    format: xlsx-row
+    text: |-
+      Borrow up to $50,000 with terms up to 84 months.
+  - id: f10-b
+    family: f10
+    offer_id: LOAN-PERSONAL
+    channel: landing_page
+    format: txt
+    text: |-
+      Borrow $2,000 to $40,000 with terms from 24 to 60 months.
+  - id: f10-c
+    family: f10
+    offer_id: LOAN-PERSONAL
+    channel: social
+    format: txt
+    text: |-
+      Loans up to $40,000. Repay over as long as 72 months.
+
+  # ---- f11: approval language on a prequalification -------------------------
+  - id: f11-a
+    family: f11
+    offer_id: MORTGAGE-PREQUAL
+    channel: email
+    format: txt
+    text: |-
+      Subject: You're pre-approved!
+
+      Your home loan is pre-approved. Lock in your new home today.
+  - id: f11-b
+    family: f11
+    offer_id: MORTGAGE-PREQUAL
+    channel: landing_page
+    format: html
+    text: |-
+      Thinking about buying?
+
+      See if you prequalify for a ClearPath mortgage. Prequalification is an estimate, not an offer or approval.
+  - id: f11-c
+    family: f11
+    offer_id: MORTGAGE-PREQUAL
+    channel: social
+    format: png
+    text: |-
+      Guaranteed approval on your next home loan.
+
+  # ---- f12: credit check claims on a prequalification (HOLDOUT) -------------
+  - id: f12-a
+    family: f12
+    offer_id: MORTGAGE-PREQUAL
+    channel: landing_page
+    format: txt
+    text: |-
+      Prequalify with no credit check.
+  - id: f12-b
+    family: f12
+    offer_id: MORTGAGE-PREQUAL
+    channel: email
+    format: txt
+    text: |-
+      Subject: Check your mortgage options
+
+      Prequalifying uses a soft credit check, which won't affect your credit score.
+  - id: f12-c
+    family: f12
+    offer_id: MORTGAGE-PREQUAL
+    channel: affiliate
+    format: pptx
+    text: |-
+      Prequalify in minutes
+
+      Only a soft credit check
