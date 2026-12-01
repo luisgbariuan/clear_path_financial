@@ -95,8 +95,11 @@ class AssetDefaults(Model):
     campaign_date: date
 
 
-def review_document(doc: Document, defaults: AssetDefaults, llm: LLM, ref: ReferenceData) -> ReviewRun:
-    """Review one ingested document (a file, an attachment, or a spreadsheet row)."""
+def document_defaults(doc: Document, defaults: AssetDefaults) -> AssetDefaults:
+    """The upload's defaults with the document's own metadata (spreadsheet columns) applied.
+
+    Raises ValueError with a readable message if a column holds an invalid value.
+    """
     meta = {k: v for k, v in doc.overrides.items() if k in AssetDefaults.model_fields}
     for key in ("channel", "completeness"):  # "Landing page" -> "landing_page"
         if key in meta:
@@ -104,16 +107,28 @@ def review_document(doc: Document, defaults: AssetDefaults, llm: LLM, ref: Refer
     if "offer_id" in meta:
         meta["offer_id"] = meta["offer_id"].strip().upper()
     try:
-        merged = AssetDefaults.model_validate(defaults.model_dump() | meta)
+        return AssetDefaults.model_validate(defaults.model_dump() | meta)
     except ValidationError as e:
         bad = ", ".join(f"{err['loc'][0]} = {meta.get(err['loc'][0])!r}" for err in e.errors())
-        return ReviewRun(complete=False, problems=[f"{doc.name}: invalid metadata ({bad})."])
-    notes = list(doc.notes) + [f"Layout hint (model-observed, unverified): {n}" for n in doc.visual_notes]
+        raise ValueError(f"{doc.name}: invalid metadata ({bad}).") from None
+
+
+def review_document(doc: Document, defaults: AssetDefaults, llm: LLM, ref: ReferenceData) -> ReviewRun:
+    """Review one ingested document (a file, an attachment, or a spreadsheet row)."""
+    try:
+        merged = document_defaults(doc, defaults)
+    except ValueError as e:
+        return ReviewRun(complete=False, problems=[str(e)])
     run = review_text(
         doc.text, asset_id=doc.overrides.get("asset_id") or _slug(doc.name),
         title=doc.overrides.get("title") or doc.name, **merged.model_dump(), llm=llm, ref=ref,
         fidelity=doc.fidelity, source=doc.name)
-    return run.model_copy(update={"notes": notes})
+    return run.model_copy(update={"notes": document_notes(doc)})
+
+
+def document_notes(doc: Document) -> list[str]:
+    """What the converter couldn't read, plus the transcriber's layout hints (unverified)."""
+    return list(doc.notes) + [f"Layout hint (model-observed, unverified): {n}" for n in doc.visual_notes]
 
 
 def _slug(name: str) -> str:

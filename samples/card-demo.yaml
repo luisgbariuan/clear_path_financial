@@ -1,0 +1,23 @@
+# The brief's card demo, pre-sectioned (no segmentation): an affiliate page
+# headline that offers 0% intro APR on "existing card debt" (balance
+# transfers), while the approved promotion covers purchases only.
+#
+# Demo sequence on the review screen:
+#   1. Review as-is: scope finding + missing follow-on APR finding.
+#   2. Edit the headline to "Pay 0% intro APR on new purchases for 12 months."
+#      and re-review: the scope finding clears; follow-on still missing.
+#   3. Append "After that, a 19.99%–27.99% variable purchase APR applies."
+#      in the same paragraph and re-review: both clear.
+#   4. (Alternative) keep the original copy and change the campaign date to
+#      2027-02-01: offer v2 covers transfers, so the scope finding clears.
+name: "Brief demo: affiliate card headline"
+asset_id: card-demo
+title: Affiliate card headline
+channel: affiliate
+completeness: complete
+offer_id: CARD-MAIN
+campaign_date: 2026-12-01
+sections:
+  - id: headline
+    role: headline
+    text: "Move your existing card debt to ClearPath and pay 0% intro APR for 12 months."

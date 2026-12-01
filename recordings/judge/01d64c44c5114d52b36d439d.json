@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 9.34,
+    "input_tokens": 2276,
+    "output_tokens": 756,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Transfer your balance and pay 0% intro APR for 12 months.",
+        "section_id": "s1",
+        "problem": "A consumer would believe balance transfers get a 0% intro APR for 12 months. The promo covers only purchases. Balance transfers carry a 19.99%\u201327.99% APR from the start.",
+        "offer_facts": [
+          {
+            "path": "promos[intro-purchases].applies_to",
+            "value": "purchases"
+          },
+          {
+            "path": "balance_transfer_apr.min",
+            "value": "19.99"
+          },
+          {
+            "path": "balance_transfer_apr.max",
+            "value": "27.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Pay 0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR."
+      },
+      {
+        "quote": "0% intro APR for 12 months",
+        "section_id": "s1",
+        "problem": "The promotional rate appears without the APR that applies after the 12-month intro period ends. Consumers cannot see what rate they will pay afterward.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for 12 months, then a 19.99%\u201327.99% variable APR."
+      }
+    ]
+  }
+}

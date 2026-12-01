@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 4 (file ingestion: any common format, batch intake). Architecture,
+> **Status:** Stage 5a (the review screen). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -17,7 +17,8 @@ decision.
 
 | Path | What it holds |
 |---|---|
-| `streamlit_app.py` | App entry point (password-gated) |
+| `streamlit_app.py` | The review screen (password-gated). It only draws; the logic is in `clearpath/` |
+| `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
 | `clearpath/catalog.py` | Loads the YAML data; picks the offer version in effect on a campaign date |
 | `clearpath/checks.py` | `review()` and the three deterministic checks: A value, B scope, C companion disclosure |
@@ -32,11 +33,11 @@ decision.
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
-| `samples/` | Sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
+| `samples/` | `card-demo.yaml` (the brief's demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `docs/sources.md` | For each rule: the provision, link, access date, and what is and isn't encoded |
 | `tests/scenarios.yaml` | Acceptance scenarios: asset + hand-written claims + expected results |
 | `tests/live_scenarios.yaml` | Unseen wording and pasted copy, reviewed with model extraction |
-| `tests/recordings/` | Recorded model responses, replayed by the tests (offline, free, deterministic) |
+| `recordings/` | Recorded model responses: replayed by the tests (offline, free, deterministic) and served by the app as cached results for identical requests |
 | `tests/` | Pytest suite |
 
 ## How a review works
@@ -130,6 +131,52 @@ evidence. Code checks every piece of it:
   opinion. If the open review fails, the review is marked incomplete.
 - AI-written fixes are kept only if every number in them is on the offer sheet.
 
+## Using the app
+
+1. Sign in with the shared password.
+2. **Open a sample**, **upload files**, or **paste copy**. One ad is reviewed
+   straight away. A batch (several files, a spreadsheet, an email with
+   attachments) lists its ads in the sidebar, with **Review all**.
+3. Read the results, grouped by tier:
+   - findings: rule findings first, then AI findings with verified evidence;
+   - requests for evidence;
+   - AI flags for your judgment;
+   - "no issue" results, collapsed.
+
+   **Confirm** or **Dismiss** each one; a dismissal needs a reason. If the
+   AI raised a point on the same words as a rule finding, it appears under
+   that finding as "AI also noted on these words" (never hidden), and you
+   can add it to the request.
+4. Copy the **revision request**. It includes findings and evidence requests
+   you didn't dismiss, plus AI flags and "also noted" points you added.
+5. Edit the ad's paragraphs, their roles, or its offer and date, then
+   **Re-review as revision N**. The screen shows what cleared, what's still
+   open, and what's new.
+6. The **coverage panel** lists:
+   - which rules ran;
+   - which rules had nothing to check;
+   - whether the AI open review ran;
+   - this ad's limits (transcribed text, excerpt, unread parts);
+   - what the tool never checks.
+
+**The brief's demo** ("Brief demo: affiliate card headline"):
+
+| Step | Change | Result |
+|---|---|---|
+| Original | — | Scope finding + missing follow-on APR |
+| Revision 2 | Headline → "Pay 0% intro APR on new purchases for 12 months." | Scope clears |
+| Revision 3 | Append "After that, a 19.99%–27.99% variable purchase APR applies." | Both clear |
+| Alternative | Keep the copy, set the campaign date to 2027-02-01 | Checked against offer v2: the scope finding clears. The AI then notes that v2 covers only transfers made within 60 days of opening |
+
+**Cache and limits:**
+- An identical request reuses a recorded or earlier answer, labeled "cached
+  result". The samples and the demo sequence open instantly and cost nothing.
+- Any edit makes a live call.
+- Live reviews are capped at 25 per browser session and 300 per day. Past a
+  cap, cached results still work.
+- Everything (ads, decisions, counts) is in memory and resets when the app
+  restarts. The audit log arrives in Stage 6.
+
 ## Local setup
 
 Requires Python 3.12.
@@ -141,7 +188,7 @@ pip install -r requirements-dev.txt
 
 cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # then edit values
 streamlit run streamlit_app.py
-pytest                                   # offline: model calls replay from tests/recordings
+pytest                                   # offline: model calls replay from recordings/
 CLEARPATH_RECORD=1 pytest tests/test_live.py   # record new model requests against the live API (needs ANTHROPIC_API_KEY)
 ```
 

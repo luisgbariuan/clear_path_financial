@@ -86,6 +86,14 @@ def test_policy_list_has_four_regulatory_and_two_internal_rules(policies):
     assert kinds.count(RuleKind.INTERNAL) == 2
 
 
+def test_never_checked_list_matches_the_sources_doc(policies):
+    doc = (ROOT / "docs" / "sources.md").read_text(encoding="utf-8")
+    out_of_scope = doc[doc.index("## Deliberately out of scope"):]
+    for item in policies.not_checked:
+        assert f"- {item.area}" in out_of_scope, f"{item.area!r} missing from docs/sources.md"
+    assert out_of_scope.count("\n- ") == len(policies.not_checked)
+
+
 def test_judgment_only_rule_never_receives_claims(policies):
     deception = policies.rule("REG-DECEPTION")
     assert deception.judgment_only and deception.trigger_claim_types == []

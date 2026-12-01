@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.78,
+    "input_tokens": 2274,
+    "output_tokens": 505,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Pay 0% intro APR on new purchases for 12 months.",
+        "section_id": "headline",
+        "problem": "The ad lists the 0% intro APR but does not say which APR applies once the promotion ends. Consumers are not told that a variable 19.99%\u201327.99% APR follows, and this complete ad has no other paragraph that discloses it.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "Pay 0% intro APR on purchases made in the first 12 months after account opening. After that, a variable APR of 19.99%\u201327.99% applies."
+      }
+    ]
+  }
+}

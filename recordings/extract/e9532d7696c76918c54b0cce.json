@@ -1,0 +1,51 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 3.3,
+    "input_tokens": 3096,
+    "output_tokens": 205,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "funding_time",
+        "description": "The ad promises the consumer will receive loan funds by the next day.",
+        "value": {
+          "min": "1",
+          "max": "1",
+          "unit": "days",
+          "qualifier": "up_to"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Get funded by tomorrow.",
+        "section_id": "s1",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "approval_odds",
+        "description": "The ad implies that approval is assured or highly likely, since it presents funding as a certainty without qualification.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": true,
+        "quote": "Get funded by tomorrow.",
+        "section_id": "s1",
+        "scope_quote": null
+      }
+    ]
+  }
+}

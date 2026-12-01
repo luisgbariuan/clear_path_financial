@@ -1,0 +1,260 @@
+"""What the review screen shows, as plain functions (tested without Streamlit).
+
+streamlit_app.py only draws. Everything it decides lives here:
+  - WorkItem: one ad in the reviewer's session, with its revisions and decisions
+  - group(): results by tier, the order the screen shows them
+  - also_noted(): AI points on the same words as a rule finding (never hidden)
+  - revision_request(): one message for the submitter, honoring confirm/dismiss
+  - changes(): what cleared, stayed open, or appeared since the last revision
+  - coverage(): what was checked, what wasn't, and why: never "compliant"
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
+
+import yaml
+
+from clearpath.catalog import resolve_offer
+from clearpath.checks import ReferenceData, Review
+from clearpath.ingest import Document
+from clearpath.judge import overlaps
+from clearpath.models import Asset, CheckResult, Completeness, Fidelity, Flag, Model, Offer, Outcome
+from clearpath.pipeline import AssetDefaults, ReviewRun
+
+# -- session state --------------------------------------------------------------------
+
+
+class Decision(Model):
+    status: Literal["confirmed", "dismissed"]
+    reason: str = ""  # required to dismiss
+
+
+@dataclass
+class WorkItem:
+    """One ad the reviewer is working on. Lives in session memory only."""
+
+    id: str
+    name: str
+    defaults: AssetDefaults
+    doc: Document | None = None  # what was uploaded or pasted (None for a pre-sectioned sample)
+    asset: Asset | None = None  # the current sections + metadata; set by the first review
+    runs: list[ReviewRun] = field(default_factory=list)  # one per revision
+    decisions: dict[str, Decision] = field(default_factory=dict)  # by result key, for the latest revision
+
+    @property
+    def latest(self) -> ReviewRun | None:
+        return self.runs[-1] if self.runs else None
+
+    @property
+    def status(self) -> str:
+        run = self.latest
+        if run is None:
+            return "not reviewed"
+        if not run.complete or run.review is None:
+            return "incomplete"
+        n = len(run.review.by_outcome(Outcome.FINDING))
+        return f"{n} finding{'s' * (n != 1)}" if n else "no findings"
+
+
+def load_preset(path: Path) -> WorkItem:
+    """A pre-sectioned sample (YAML): reviewed as-is, no segmentation."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    asset = Asset.model_validate({k: v for k, v in data.items() if k != "name"})
+    defaults = AssetDefaults(channel=asset.channel, completeness=asset.completeness,
+                             offer_id=asset.offer_id, campaign_date=asset.campaign_date)
+    return WorkItem(id=asset.asset_id, name=data.get("name", asset.title), defaults=defaults, asset=asset)
+
+
+# -- keys: what counts as "the same result" ------------------------------------------------
+
+
+def result_key(r: CheckResult) -> str:
+    """Identifies a result within one revision (for confirm/dismiss)."""
+    return f"t{r.tier}|{r.rule_id}|{r.aspect}|{r.section_id}|{r.quote}"
+
+
+def flag_key(f: Flag) -> str:
+    return f"t3|{f.section_id}|{f.quote}"
+
+
+def also_noted_key(f: Flag) -> str:
+    return f"also|{f.section_id}|{f.quote}|{f.problem}"
+
+
+def _issue_key(r: CheckResult) -> tuple:
+    """Identifies an issue ACROSS revisions. The quote is left out because the
+    submitter edits it; the section id stays put when sections are edited."""
+    return (r.tier, r.rule_id, r.aspect, r.section_id)
+
+
+# -- grouping ----------------------------------------------------------------------------
+
+
+class Groups(Model):
+    rule_findings: list[CheckResult] = []  # tier 1
+    ai_findings: list[CheckResult] = []  # tier 2: AI judgment, evidence verified
+    needs_evidence: list[CheckResult] = []
+    flags: list[Flag] = []  # tier 3: needs your judgment
+    no_issue: list[CheckResult] = []
+
+
+def group(review: Review) -> Groups:
+    findings = review.by_outcome(Outcome.FINDING)
+    return Groups(
+        rule_findings=[r for r in findings if r.tier == 1],
+        ai_findings=[r for r in findings if r.tier == 2],
+        needs_evidence=review.by_outcome(Outcome.NEEDS_EVIDENCE),
+        flags=list(review.advisory),
+        no_issue=review.by_outcome(Outcome.NO_ISSUE),
+    )
+
+
+def also_noted(asset: Asset, review: Review) -> dict[str, list[Flag]]:
+    """The AI's points on the same words as a rule finding, by that finding's key.
+
+    The merge drops them as duplicates, since a rule already found a problem
+    there. But the AI may have spotted a DIFFERENT problem on those words (e.g.
+    an undisclosed transfer fee next to a missing follow-on APR), so the screen
+    shows them under the finding instead of hiding them. Each point is shown
+    once, under the first rule finding it overlaps.
+    """
+    findings = [r for r in review.results if r.tier == 1 and r.outcome is Outcome.FINDING]
+    out: dict[str, list[Flag]] = {}
+    for f in review.duplicates:
+        first = next((r for r in findings if overlaps(asset, f, r)), None)
+        if first is not None:
+            out.setdefault(result_key(first), []).append(f)
+    return out
+
+
+# -- the revision request ------------------------------------------------------------------
+
+
+def revision_request(review: Review, decisions: dict[str, Decision]) -> str:
+    """One message for the submitter.
+
+    Findings and evidence requests are included unless the reviewer dismissed
+    them. AI flags and "also noted" points only if the reviewer confirmed them.
+    """
+    lines = []
+    for r in review.results:
+        if r.outcome is Outcome.NO_ISSUE or not r.suggestion:
+            continue
+        decision = decisions.get(result_key(r))
+        if decision and decision.status == "dismissed":
+            continue
+        tag = "Required change" if r.outcome is Outcome.FINDING else "Information needed"
+        lines.append((r.quote, tag, r.suggestion))
+    added = [(f, flag_key(f)) for f in review.advisory] + [(f, also_noted_key(f)) for f in review.duplicates]
+    for f, key in added:  # AI flags and "also noted" points: only if the reviewer confirmed them
+        decision = decisions.get(key)
+        if decision and decision.status == "confirmed":
+            lines.append((f.quote, "Required change", f.suggestion or f"Revise: {f.problem}"))
+    if not lines:
+        return "No changes requested on the checks that ran."
+    out = ["Please revise this asset before resubmitting:", ""]
+    out += [f'{i}. {tag}{f" ({chr(34)}{quote}{chr(34)})" if quote else ""}: {text}'
+            for i, (quote, tag, text) in enumerate(lines, 1)]
+    return "\n".join(out)
+
+
+# -- changes between revisions -------------------------------------------------------------
+
+
+class Changes(Model):
+    cleared: list[CheckResult] = []  # open last time, gone now
+    still_open: list[CheckResult] = []
+    new: list[CheckResult] = []
+
+
+def changes(previous: Review | None, current: Review) -> Changes | None:
+    if previous is None:
+        return None
+
+    def open_items(review: Review) -> dict[tuple, CheckResult]:
+        return {_issue_key(r): r for r in review.results if r.outcome is not Outcome.NO_ISSUE}
+
+    before, after = open_items(previous), open_items(current)
+    return Changes(
+        cleared=[r for k, r in before.items() if k not in after],
+        still_open=[r for k, r in after.items() if k in before],
+        new=[r for k, r in after.items() if k not in before],
+    )
+
+
+# -- coverage --------------------------------------------------------------------------------
+
+
+class RuleCoverage(Model):
+    rule_id: str
+    title: str
+    findings: int = 0
+    needs_evidence: int = 0
+    no_issue: int = 0
+
+
+class Coverage(Model):
+    offer: str | None  # "CARD-MAIN v1", or None if it couldn't be resolved
+    checked: list[RuleCoverage] = []  # rules that ran on at least one claim
+    not_triggered: list[str] = []  # rules for this product with nothing to check in this ad
+    open_review: str  # did the AI open review run?
+    this_asset: list[str] = []  # limits specific to this ad
+    never_checked: list[str] = []  # standing list from policies.yaml
+
+
+def coverage(run: ReviewRun, ref: ReferenceData) -> Coverage:
+    review, asset = run.review, run.asset
+    offer = resolve_offer(ref.catalog, asset.offer_id, asset.campaign_date) if asset else None
+    offer = offer if isinstance(offer, Offer) else None
+
+    by_rule: dict[str, RuleCoverage] = {}
+    for r in (review.results + review.superseded) if review else []:
+        if r.tier != 1:
+            continue
+        rule = ref.policies.rule(r.rule_id)
+        line = by_rule.setdefault(r.rule_id, RuleCoverage(rule_id=r.rule_id, title=rule.title))
+        counts = {Outcome.FINDING: "findings", Outcome.NEEDS_EVIDENCE: "needs_evidence", Outcome.NO_ISSUE: "no_issue"}
+        by_rule[r.rule_id] = line.model_copy(update={counts[r.outcome]: getattr(line, counts[r.outcome]) + 1})
+
+    not_triggered = [
+        f"{rule.rule_id}: {rule.title}" for rule in ref.policies.rules
+        if offer and offer.product in rule.applies_to_products and not rule.judgment_only
+        and rule.rule_id not in by_rule
+    ]
+
+    judgment = run.judgment
+    if judgment is None:
+        open_review = "Did not run."
+    elif not judgment.complete:
+        open_review = "Failed, so problems no rule describes were not looked for. The review is incomplete."
+    else:
+        verified = sum(r.tier == 2 for r in review.results) if review else 0
+        flags = len(review.advisory) if review else 0
+        open_review = (f"Ran: {verified} verified finding{'s' * (verified != 1)}, "
+                       f"{flags} flag{'s' * (flags != 1)} for your judgment.")
+
+    limits: list[str] = []
+    if not run.complete:
+        limits += [f"Incomplete: {p}" for p in run.problems]
+    if review and review.needs_info:
+        limits.append(f"The offer version couldn't be determined: {review.needs_info.message}")
+    if asset and asset.fidelity is Fidelity.TRANSCRIBED:
+        limits.append("The text was transcribed from an image by a model. Quotes were checked against the "
+                      "transcription, not the original pixels: compare them with the original.")
+    if asset and asset.completeness is Completeness.EXCERPT:
+        limits.append("This is an excerpt, so a missing disclosure can't be proven missing.")
+    if run.segmentation_fallback:
+        limits.append("Paragraphs were split on blank lines (the model's grouping was invalid). "
+                      "Check the paragraph roles before relying on placement results.")
+    limits += run.notes
+    if judgment and judgment.dropped:
+        limits.append(f"{len(judgment.dropped)} AI issue(s) were dropped because their quote isn't in the ad.")
+
+    return Coverage(
+        offer=offer.label if offer else None, checked=list(by_rule.values()), not_triggered=not_triggered,
+        open_review=open_review, this_asset=limits,
+        never_checked=[f"{n.area}: {n.why}" for n in ref.policies.not_checked],
+    )
