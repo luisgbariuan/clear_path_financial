@@ -15,7 +15,6 @@ from pydantic import ValidationError
 from clearpath import view
 from clearpath.auth import SESSION_KEY
 from clearpath.checks import load_reference_data
-from clearpath.demo import seed
 from clearpath.llm import LLM, Mode
 from clearpath.ingest import Document
 from clearpath.models import Asset, Channel, Completeness, Fidelity, Outcome, RequestType, SectionRole
@@ -24,7 +23,6 @@ from clearpath.rewrite import rewrite, targets
 from clearpath.workflow import Status, Workflow, route
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLES = ROOT / "samples"
 RECORDINGS = ROOT / "recordings"
 SESSION_LIMIT = 25  # live reviews per browser session
 DAILY_LIMIT = 300  # live reviews per day, across the app
@@ -78,12 +76,8 @@ def shared() -> dict:
 
 @st.cache_resource
 def store() -> Workflow:
-    """The team's shared queue, seeded with the sample ads (from cached reviews, at no cost)."""
-    workflow = Workflow(reference())
-    seeder = LLM(Mode.CACHED, recordings=RECORDINGS, memory=shared()["memory"])
-    seeder.live_allowed = False
-    seed(workflow, seeder, reference(), SAMPLES)
-    return workflow
+    """The team's shared queue and audit log, in memory. It starts empty."""
+    return Workflow(reference())
 
 
 def llm() -> LLM:
@@ -149,22 +143,22 @@ def about(offer_id: str, channel: Channel) -> str:
     return offer_id if channel is Channel.OTHER else f"{offer_id} · {channel_name(channel).lower()}"
 
 
-def restart_demo() -> None:
-    """Put the demo back to how it starts: the sample queue, an empty audit trail, no drafts.
+def start_over() -> None:
+    """Empty the app: every submission, the audit log, and this session's drafts.
 
-    The queue is shared, so this resets it for everyone. The sign-in and the count of paid checks are kept.
+    The queue is shared, so this clears it for everyone. The sign-in and the count of paid checks are kept.
     """
-    store.clear()  # the next store() call builds the queue again from the samples, at no cost
+    store.clear()  # the next store() call makes a new, empty queue
     for key in [k for k in st.session_state if k not in KEPT_ON_RESTART]:
         del st.session_state[key]
     st.session_state.go_to = "app/home.py"
-    st.session_state.restarted = True
+    st.session_state.started_over = True
 
 
-def restart_control(key: str) -> None:
-    st.caption("Clears the queue, the audit log, and your drafts, and puts the sample ads back. "
-               "The queue is shared, so this resets it for everyone.")
-    st.button("Restart the demo", icon=":material/restart_alt:", key=f"restart-{key}", on_click=restart_demo)
+def start_over_control(key: str) -> None:
+    st.caption("Removes every submission, the audit log, and your drafts. "
+               "The queue is shared, so this clears it for everyone.")
+    st.button("Start over", icon=":material/restart_alt:", key=f"restart-{key}", on_click=start_over)
 
 
 # -- page frame ------------------------------------------------------------------------------
@@ -185,7 +179,7 @@ def page_header(title: str, caption: str | None = None) -> None:
                 st.text_input("Your name (shown in the queue and the audit log)", key=f"{role}-name")
                 st.page_link("app/home.py", label="Switch between submitter and reviewer", icon=":material/swap_horiz:")
                 st.divider()
-                restart_control(role)
+                start_over_control(role)
     if caption:
         st.caption(caption)
 

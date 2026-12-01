@@ -17,8 +17,11 @@ clean ads are ready to approve in one click and every decision is logged.
 - **App:** https://clearpathfinancial-b2prxkvvwgowldvqfat69u.streamlit.app/
   (the password is shared separately). If the app has been asleep, the first
   visit takes about a minute to wake it.
-- **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on sample ads
-  (cached: instant and free).
+- **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on the demo
+  files below (cached: instant and free).
+- **The app starts empty.** Nothing is pre-loaded. Upload the demo files as a
+  submitter and press **Check and submit**: 20 ads are checked and routed to
+  the review queue in one step.
 - **Files to upload:** [`demo-uploads/`](demo-uploads/) has eight
   realistic files in the formats teams actually send: a full landing page, a
   promotional email with a Word terms sheet, a social banner, a two-page
@@ -260,18 +263,18 @@ nothing.
   If it were a bank, the same claims would be flagged under UDAAP with a
   different citation.
 - **Everything is synthetic:** the offer terms (`data/offers.yaml`), the two
-  internal ClearPath rules, the sample ads, and the evaluation set. The four
+  internal ClearPath rules, the demo files, and the evaluation set. The four
   regulatory rules are simplified from real law; `docs/sources.md` gives
   each provision, link, and access date, and lists what is deliberately out
   of scope (the app lists it too, on every review).
 - **The reviewer says which offer and date an ad is for.** The AI never
   guesses; a wrong offer would silently change every check. The channel is
   optional context.
-- **One shared demo.** Roles are self-declared and the queue, decisions, and
-  audit log live in memory, resetting when the app restarts. **Restart the
-  demo** (on the home page, and in the menu at the top right) does the same on
-  request: it puts the sample queue back and clears the audit log and your
-  drafts, for everyone. Production would use single sign-on and a database.
+- **One shared workspace, in memory.** Roles are self-declared. The queue,
+  decisions, and audit log start empty and are lost when the app restarts.
+  **Start over** (on the home page, and in the menu at the top right) empties
+  them on request, for everyone. Production would use single sign-on and a
+  database.
 
 ## Key design decisions
 
@@ -294,8 +297,8 @@ nothing.
   produced. A figure nobody read sends the ad to a person, named. This also
   covers an ad that tells the model to report nothing: ad text comes from
   outside parties, and it can't close the tags that wrap it in a prompt.
-- **Reproducible.** Every model answer used by the tests, the samples, and the
-  evaluation is recorded. Identical requests replay offline, and the app
+- **Reproducible.** Every model answer used by the tests, the demo files, and
+  the evaluation is recorded. Identical requests replay offline, and the app
   serves them as cached results.
 
 ## Limitations and next steps
@@ -347,15 +350,14 @@ review before the next began:
 ## Using the app
 
 Sign in with the shared password. The home page explains the tool in two
-sentences and asks which side you're on: **I'm submitting an ad** or **I'm
-reviewing ads**. Your name (top right) goes in the audit log, and you can
-switch sides from there.
+sentences, asks which side you're on (**I'm submitting an ad** or **I'm
+reviewing ads**), and lists the steps for each under **How to use it**. Your
+name (top right) goes in the audit log, and you can switch sides from there.
 
 **Submitter** (marketing or an affiliate partner)
-1. **Check an ad.** Paste copy, upload files, or pick a sample. Say which
-   offer and campaign date it's for (the channel is optional), and press
-   **Check**. You see the file you uploaded, and under it what compliance
-   will see:
+1. **Check an ad.** Upload files or paste copy. Say which offer and campaign
+   date it's for (the channel is optional), and press **Check**. You see the
+   file you uploaded, and under it what compliance will see:
    - one status line ("2 problems to fix" or "Nothing found");
    - the ad with the problem words highlighted;
    - each problem in one card: what's wrong, the words, and a fix, with
@@ -366,10 +368,15 @@ switch sides from there.
    underneath. Switch on **Edit** or press **Fix it for me**, then check
    again. Nothing is recorded until you **Submit for review**.
 
-   Several files, or a spreadsheet of variations, give a list of ads. **Check
-   all** checks them four at a time, each ad shows what was found, and
-   **Submit the N with nothing found** sends the clean ones in one click. Open
-   any other to fix it.
+   Several files, or a spreadsheet of variations, are checked together, four
+   at a time, and listed. Each ad shows what was found and where it will go
+   (ready to approve, or a full review). **Submit all** sends the list, and
+   **Submit only the N with nothing found** sends just the clean ones. Open
+   any other to fix it first.
+
+   **Check and submit** does it in one step: every ad is checked and sent to
+   compliance, already routed. Use it when you don't need to see the results
+   first.
 2. **My submissions.** Follow each ad. When compliance sends one back, their
    message is at the top. Fix it, check it, add a **reply** if they asked a
    question (for example, where the proof for a claim is), and **Resubmit**.
@@ -409,8 +416,8 @@ always get a full review instead:
 
 Either way, a person approves every ad.
 
-The queue starts with the sample ads already submitted (14 ads, 4 ready to
-approve), so there's something to review straight away.
+The queue starts empty. It fills as submitters send ads; the eight demo files
+give 20 ads, 6 of them ready to approve.
 
 **Verified rewrites.** A draft is offered only after it passes the same
 review as any ad.
@@ -430,7 +437,10 @@ review as any ad.
 Drafts ("Fix it for me") are on demand and never applied automatically. A
 submitter can **Use this version**; a reviewer can **Add to my message**.
 
-**The card demo** (I'm submitting an ad → Try a sample → "Card demo"; switch on Edit):
+**The brief's example ad.** Paste `Move your existing card debt to ClearPath
+and pay 0% intro APR for 12 months.` and switch on Edit. A pasted ad is
+checked live (about 10 seconds a step); `tests/test_example_ad.py` replays the
+same steps from recordings.
 
 | Step | Change | Result |
 |---|---|---|
@@ -441,12 +451,12 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
 
 **Cache and limits:**
 - An identical request reuses a recorded or earlier answer, labeled "cached
-  result". The samples and the demo sequence open instantly and cost nothing.
+  result". The demo files open instantly and cost nothing.
 - Any edit makes a live call.
 - Live reviews are capped at 25 per browser session and 300 per day. Past a
   cap, cached results still work.
 - Everything (the queue, decisions, the audit log, counts) is in memory and
-  resets when the app restarts, or when anyone presses **Restart the demo**.
+  is lost when the app restarts, or when anyone presses **Start over**.
   Anyone with the password sees the same queue.
   Roles are self-declared, and one person can submit and approve the same ad;
   production would use the company's single sign-on, a database, and separate
@@ -460,7 +470,6 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
 | `.streamlit/config.toml` | The app's look: colors, type, spacing |
 | `app/` | One file per page (`check.py`, `mine.py`, `queue.py`, `audit.py`) plus shared drawing helpers (`common.py`). Pages only draw; the logic is in `clearpath/` |
 | `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit with a reply / approve, the append-only audit log and its CSV, queue statistics |
-| `clearpath/demo.py` | Seeds the shared queue with the sample ads at startup (from cached reviews, no cost) |
 | `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
 | `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
@@ -478,7 +487,7 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
 | `demo-uploads/` | Eight realistic demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` generates them) |
-| `samples/` | `card-demo.yaml` (the card demo ad, pre-sectioned) and sample uploads: the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
+| `samples/` | Test fixtures, not shown in the app: `card-demo.yaml` (the brief's example ad, pre-sectioned) and the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`); `hard/` holds the 16-ad hard set |
 | `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |
 | `clearpath/evaluate.py` | Scores the tool and the baseline against the labels; `python -m clearpath.evaluate` reproduces `data/eval/results/` offline, and `--stability N` reruns the development ads live |
@@ -518,7 +527,7 @@ go in version control.
 | Name | Purpose |
 |---|---|
 | `APP_PASSWORD` | Shared password that gates the whole app. If it's unset, the app stays locked. |
-| `ANTHROPIC_API_KEY` | Server-side key for the model steps. Without it, only cached results (the samples) work. |
+| `ANTHROPIC_API_KEY` | Server-side key for the model steps. Without it, only cached results (the demo files) work. |
 
 ## Deploy (Streamlit Community Cloud)
 

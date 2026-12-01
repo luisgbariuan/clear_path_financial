@@ -15,10 +15,10 @@ import pytest
 
 from clearpath import view
 from clearpath.checks import load_reference_data
-from clearpath.demo import SAMPLE_DEFAULTS
 from clearpath.ingest import ingest
 from clearpath.llm import LLM, Mode
 from clearpath.models import Outcome
+from clearpath.pipeline import FORM_DEFAULTS
 from clearpath.rewrite import rewrite
 from clearpath.workflow import Status, route
 
@@ -75,7 +75,7 @@ def _items(llm):
     for path in sorted(p for p in PACK.iterdir() if p.suffix not in (".py", ".md", ".zip")):
         intake = ingest([(path.name, path.read_bytes())], llm)
         assert not intake.problems, intake.problems
-        new, problems = view.items_from_documents(intake.documents, SAMPLE_DEFAULTS)
+        new, problems = view.items_from_documents(intake.documents, FORM_DEFAULTS)
         assert not problems
         items += new
     return items
@@ -90,7 +90,7 @@ def test_demo_upload(llm, name):
     ref = load_reference_data()
     item = next(i for i in _items(llm) if i.name == name)
     # a single upload is checked with the form's settings; a batch with each row's own
-    defaults = SAMPLE_DEFAULTS if not item.doc.overrides else None
+    defaults = FORM_DEFAULTS if not item.doc.overrides else None
     run = view.first_review(item, llm, ref, defaults)
     assert run.complete, run.problems
     findings = {f"{r.rule_id}/{r.aspect}" for r in run.review.results if r.outcome is Outcome.FINDING and r.tier == 1}

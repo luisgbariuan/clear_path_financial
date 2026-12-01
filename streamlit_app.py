@@ -16,8 +16,8 @@ st.set_page_config(page_title="ClearPath Compliance Review", page_icon=":materia
 chrome()
 require_password()
 
-st.session_state.setdefault("Submitter-name", "Demo marketer")
-st.session_state.setdefault("Reviewer-name", "Demo reviewer")
+st.session_state.setdefault("Submitter-name", "Marketing team")
+st.session_state.setdefault("Reviewer-name", "Compliance team")
 role = st.session_state.get("role")
 st.session_state.name = st.session_state.get(f"{role}-name", "")
 

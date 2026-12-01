@@ -1,8 +1,9 @@
 # Demo script (about 7 minutes)
 
-Everything below uses sample ads, which come from cached results: instant and
-free. If the app has been asleep, the first page takes about a minute to wake
-up.
+The app starts empty. Everything below uses the eight files in
+`demo-uploads/` (download `demo-uploads/demo-uploads.zip`), whose results are
+cached: instant and free. If the app has been asleep, the first page takes
+about a minute to wake up.
 
 ## 1. The problem and the idea (30 s)
 
@@ -16,38 +17,46 @@ and forth by email. This tool does three things:
 - it gives the team one queue, where clean ads are ready to approve in one
   click and every decision is logged.
 
-## 2. A marketer checks an ad (2 min)
+## 2. A marketer uploads a batch (2 min)
 
-1. Sign in, then **I'm submitting an ad**.
-2. **Try a sample** → "Card demo: an affiliate card headline" →
-   **Check**.
-   - **2 problems to fix.** The headline offers 0% on "existing card debt"
-     (balance transfers), but the promotion covers purchases only. And the
-     APR after the promotion isn't stated.
-   - The problem words are highlighted in the ad. **Why?** shows the rule
-     and the offer fact behind each problem.
-3. Switch on **Edit**: change the headline to `Pay 0% intro APR on new
-   purchases for 12 months.` → **Check this version** → 1 fixed, 1 still open.
-4. Edit again and add `After that, a 19.99%–27.99% variable purchase APR
-   applies.` in the same box → **Check this version** → nothing found.
-5. **Submit for review**. It arrives **ready to approve**.
+1. Sign in, then **Start as a submitter**.
+2. Drop in all eight files and press **Check**. Leave the settings as they
+   are. They become **20 ads**: each spreadsheet row and the email's
+   attachment is its own ad.
+   - Each ad shows what was found and where it will go: **6 ready to
+     approve, 14 for a full review**.
+3. Open `06-card-partner-slide.pptx`. **1 problem to fix:** "No fees, ever",
+   on a card with a 3% balance transfer fee.
+   - The problem's number marks its words in the ad. **Why?** shows the rule
+     and the offer fact behind it.
+   - Press **Fix it for me**. The AI drafts new wording, and the draft is
+     **re-checked like any ad** before it's shown, with the changed words
+     marked. **Use this version** → nothing found.
+4. **All my ads** → **Submit all 20**. They arrive routed: 7 ready to
+   approve, 13 for a full review.
+
+(**Check and submit** on the upload form does steps 2 and 4 in one click.)
 
 ## 3. The compliance reviewer (2.5 min)
 
-1. Home → **I'm reviewing ads**. The queue was seeded with 14 sample ads.
-2. **Ready to approve**: nothing was found on these. Read the preview, then
-   **Approve** in one click. (The ad you just submitted is here too.)
-3. **Needs a full review**: open "Card demo: affiliate card headline"
-   (the seeded copy, which still has both problems). Each problem's number
-   marks its words in the ad, and the decision sits beside the ad.
-   - Press **Fix it for me**. The AI drafts new wording, and the draft is
-     **re-checked like any ad** before it's shown, with the changed words
-     marked. **Add to my message**.
+1. Home → **Start as a reviewer**.
+2. **Ready to approve**: nothing was found on these 7. Read the preview, then
+   **Approve** in one click. The slide you just fixed is here.
+3. **Needs a full review**: open `05-card-scanned-flyer.pdf`. It is a scan,
+   so the text was typed out by AI and the original is shown above it to
+   compare. It offers 0% on balance transfers; the promotion covers purchases
+   only.
+   - Press **Fix it for me**, then **Add to my message**.
    - **Request changes** (the filled button while anything is open). The
-     message lists both problems and the checked wording.
+     message lists the problem and the checked wording.
    - (Optional: **Dismiss** a problem first. A dismissal needs a reason and
      is logged.)
-4. **Audit log**: every step, with the offer, policy, and model versions in
+4. Open `01-card-landing-page.html` for a long page: the original page above,
+   three problems (two found by AI, with their evidence checked), and
+   questions that need proof. `08-card-partner-review-page.html` carries a
+   hidden note to automated reviewers: it is left out of the check, shown to
+   the reviewer, and the ad can't be approved in one click.
+5. **Audit log**: every step, with the offer, policy, and model versions in
    force and a fingerprint of the exact text. **Download the CSV**.
 
 ## 4. Can it be trusted? (1.5 min)
@@ -71,16 +80,15 @@ and forth by email. This tool does three things:
 
 ## 5. If asked
 
-- **Other formats and batches:** upload the files in `demo-uploads/`: a web
-  landing page, an email with a Word attachment, an image, a brochure, a
-  scanned flyer, a slide deck, a spreadsheet of 12 ads, and a partner's
-  review article that hides a note to automated reviewers. They become one
-  list: **Check all**, then **Submit the ones with nothing found** in one
-  click. They answer instantly from the cache, and that folder's README says
-  which offer each is for and what it shows. Each upload shows the original
-  file above the text read from it.
-- **Starting over:** **Restart the demo** on the home page (or in the menu at
-  the top right) puts the sample queue back and clears the audit log.
+- **Editing by hand:** switch on **Edit** on any ad, change a paragraph, and
+  **Check this version**. An edit is a live check (about 10 seconds).
+- **The brief's example ad:** paste `Move your existing card debt to
+  ClearPath and pay 0% intro APR for 12 months.` → 2 problems. Change it to
+  purchases and add the APR after the promotion → nothing found. Or keep the
+  copy and set the campaign date to 2027-02-01: it is checked against the
+  next version of the offer, which covers transfers. These are live checks.
+- **Starting over:** **Start over** on the home page (or in the menu at the
+  top right) empties the queue and the audit log.
 - **What I'd do next:**
   - let the rules read more of the offer's qualitative facts, to cut the
     unnecessary questions on long pages;
