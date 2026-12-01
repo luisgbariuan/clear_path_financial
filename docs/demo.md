@@ -1,6 +1,6 @@
 # Demo script (about 7 minutes)
 
-The app starts empty. Everything below uses the eight files in
+The app starts empty. Everything below uses the twelve files in
 `demo-uploads/` (download `demo-uploads/demo-uploads.zip`), whose results are
 cached: instant and free. If the app has been asleep, the first page takes
 about a minute to wake up.
@@ -20,11 +20,13 @@ and forth by email. This tool does three things:
 ## 2. A marketer uploads a batch (2 min)
 
 1. Sign in, then **Start as a submitter**.
-2. Drop in all eight files and press **Check**. Leave the settings as they
-   are. They become **20 ads**: each spreadsheet row and the email's
+2. Drop in all twelve files and press **Check**. Leave the settings as they
+   are. They become **24 ads**: each spreadsheet row and the email's
    attachment is its own ad.
-   - Each ad shows what was found and where it will go: **6 ready to
-     approve, 14 for a full review**.
+   - Each ad shows what was found and where it will go: **8 ready to
+     approve, 16 for a full review**.
+   - The loan and mortgage files name their offer in the file name, so they
+     are checked against the right offer in the same upload.
 3. Open `06-card-partner-slide.pptx`. **1 problem to fix:** "No fees, ever",
    on a card with a 3% balance transfer fee.
    - The problem's number marks its words in the ad. **Why?** shows the rule
@@ -32,15 +34,15 @@ and forth by email. This tool does three things:
    - Press **Fix it for me**. The AI drafts new wording, and the draft is
      **re-checked like any ad** before it's shown, with the changed words
      marked. **Use this version** → nothing found.
-4. **All my ads** → **Submit all 20**. They arrive routed: 7 ready to
-   approve, 13 for a full review.
+4. **All my ads** → **Submit all 24**. They arrive routed: 9 ready to
+   approve, 15 for a full review.
 
 (**Check and submit** on the upload form does steps 2 and 4 in one click.)
 
 ## 3. The compliance reviewer (2.5 min)
 
 1. Home → **Start as a reviewer**.
-2. **Ready to approve**: nothing was found on these 7. Read the preview, then
+2. **Ready to approve**: nothing was found on these 9. Read the preview, then
    **Approve** in one click. The slide you just fixed is here.
 3. **Needs a full review**: open `05-card-scanned-flyer.pdf`. It is a scan,
    so the text was typed out by AI and the original is shown above it to
@@ -80,6 +82,11 @@ and forth by email. This tool does three things:
 
 ## 5. If asked
 
+- **Loans and mortgages:** `09-loan-personal-landing-page.html` has a
+  headline that disagrees with its own rates table (no fees, $50,000, from
+  5.99%), and `11-mortgage-prequal-social-banner.png` says "You're approved"
+  for a prequalification. Their accurate twins, the loan email and the
+  mortgage flyer, arrive ready to approve.
 - **Editing by hand:** switch on **Edit** on any ad, change a paragraph, and
   **Check this version**. An edit is a live check (about 10 seconds).
 - **The brief's example ad:** paste `Move your existing card debt to

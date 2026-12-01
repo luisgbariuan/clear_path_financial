@@ -1,0 +1,144 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 8.54,
+    "input_tokens": 3934,
+    "output_tokens": 714,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "loan_amount",
+        "description": "Personal loans are available in amounts from $2,000 to $40,000.",
+        "value": {
+          "min": "2000",
+          "max": "40000",
+          "unit": "usd",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "Subject to credit approval."
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "Personal loans from $2,000 to $40,000",
+        "section_id": "s5",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "loan_term",
+        "description": "Loan terms range from 24 to 60 months.",
+        "value": {
+          "min": "24",
+          "max": "60",
+          "unit": "months",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Terms from 24 to 60 months.",
+        "section_id": "s6",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "ongoing_apr",
+        "description": "Loan APRs range from 7.99% to 29.99%.",
+        "value": {
+          "min": "7.99",
+          "max": "29.99",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "Subject to credit approval."
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "APRs from 7.99% to 29.99%.",
+        "section_id": "s6",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "fee",
+        "description": "An origination fee of 1% to 6% of the loan amount is deducted from the loan proceeds before disbursement.",
+        "value": {
+          "min": "1",
+          "max": "6",
+          "unit": "percent",
+          "qualifier": "range"
+        },
+        "duration": null,
+        "fee_kind": "origination",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Origination fee: 1% to 6% of the loan amount, deducted from your loan before you receive it",
+        "section_id": "s8",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c5",
+        "claim_type": "fee",
+        "description": "There is no application fee.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "application",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "Application fee: $0",
+        "section_id": "s8",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c6",
+        "claim_type": "fee",
+        "description": "There is no penalty for paying off the loan early.",
+        "value": {
+          "min": "0",
+          "max": "0",
+          "unit": "usd",
+          "qualifier": "exact"
+        },
+        "duration": null,
+        "fee_kind": "prepayment",
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "No prepayment penalty",
+        "section_id": "s8",
+        "scope_quote": null
+      }
+    ]
+  }
+}

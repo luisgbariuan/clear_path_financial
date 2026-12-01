@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 18.15,
+    "input_tokens": 3399,
+    "output_tokens": 1498,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "No fees.",
+        "section_id": "s8",
+        "problem": "Consumers would conclude the loan carries no fees at all. In fact, it charges an origination fee of 1% to 6%, which is deducted from the loan proceeds.",
+        "offer_facts": [
+          {
+            "path": "origination_fee_pct.min",
+            "value": "1"
+          },
+          {
+            "path": "origination_fee_pct.max",
+            "value": "6"
+          },
+          {
+            "path": "origination_fee_deducted_from_proceeds",
+            "value": "true"
+          }
+        ],
+        "rule_ids": [
+          "REG-DECEPTION"
+        ],
+        "suggestion": "No application fee. No prepayment penalty."
+      },
+      {
+        "quote": "$2,000 to $50,000",
+        "section_id": "s9",
+        "problem": "The body text says consumers can borrow up to $50,000. The offer's maximum loan amount is $40,000.",
+        "offer_facts": [
+          {
+            "path": "amount_usd.max",
+            "value": "40000"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Borrow $2,000 to $40,000"
+      },
+      {
+        "quote": "APRs from 5.99%",
+        "section_id": "s9",
+        "problem": "The body text says APRs start at 5.99%. The lowest APR available is 7.99%.",
+        "offer_facts": [
+          {
+            "path": "apr.min",
+            "value": "7.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "APRs from 7.99% to 29.99%"
+      },
+      {
+        "quote": "Borrow up to $50,000",
+        "section_id": "s12",
+        "problem": "This subhead promises loans up to $50,000, which exceeds the offer's $40,000 ceiling.",
+        "offer_facts": [
+          {
+            "path": "amount_usd.max",
+            "value": "40000"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Borrow up to $40,000"
+      },
+      {
+        "quote": "APRs from 5.99%",
+        "section_id": "s13",
+        "problem": "This standalone rate claim advertises a starting APR of 5.99%. That is below the offer's minimum APR of 7.99%.",
+        "offer_facts": [
+          {
+            "path": "apr.min",
+            "value": "7.99"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "APRs from 7.99%"
+      },
+      {
+        "quote": "Money as soon as the next business day",
+        "section_id": "s14",
+        "problem": "This funding-speed claim has no supporting fact in the offer catalog. Substantiation must be requested from the submitter before it can run.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}

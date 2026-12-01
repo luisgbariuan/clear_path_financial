@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "step": "transcribe",
+    "model": "claude-opus-5-5",
+    "seconds": 3.79,
+    "input_tokens": 2111,
+    "output_tokens": 198,
+    "cached": false
+  },
+  "output": {
+    "text": "ClearPath\n\nHOME LOANS\n\nYou're approved for\nyour new home\n\nLock in your rate in 3 minutes.\n\nGet started\n\nTerms apply. See details at clearpath.example/mortgage.\nDemo material for ClearPath Financial, a fictional company.",
+    "visual_notes": [
+      "The footer disclaimer (\"Terms apply...\") is in small, light-gray print at the bottom, much smaller than the headline.",
+      "Terms are referenced only by URL; no qualifying details appear near the \"You're approved\" headline."
+    ]
+  }
+}

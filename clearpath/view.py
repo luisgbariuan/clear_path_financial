@@ -101,12 +101,29 @@ def add_revision(item: WorkItem, run: ReviewRun) -> None:
                                       offer_id=run.asset.offer_id, campaign_date=run.asset.campaign_date)
 
 
-def items_from_documents(docs: list[Document], defaults: AssetDefaults) -> tuple[list[WorkItem], list[str]]:
-    """One WorkItem per document, with its spreadsheet columns merged into the defaults."""
+def offer_named_in(file_name: str, offer_ids) -> str | None:
+    """The offer a file says it is for: "09-loan-personal-page.html" names LOAN-PERSONAL.
+
+    The name must contain exactly one offer id, as whole words. Nothing is guessed from the ad itself.
+    """
+    def words(text: str) -> str:
+        return "-" + re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") + "-"
+
+    named = sorted({offer for offer in offer_ids if words(offer) in words(file_name)})
+    return named[0] if len(named) == 1 else None
+
+
+def items_from_documents(docs: list[Document], defaults: AssetDefaults,
+                         offer_ids=()) -> tuple[list[WorkItem], list[str]]:
+    """One WorkItem per document, with what the document says about itself merged into the defaults:
+    its spreadsheet columns, or an offer id in its file name (a column wins over the name)."""
     from clearpath.pipeline import document_defaults
 
     items, problems = [], []
     for doc in docs:
+        named = offer_named_in(doc.name, offer_ids)
+        if named and "offer_id" not in doc.overrides:
+            doc = doc.model_copy(update={"overrides": doc.overrides | {"offer_id": named}})
         try:
             doc_defaults = document_defaults(doc, defaults)
         except ValueError as e:

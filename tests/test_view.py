@@ -190,3 +190,28 @@ def test_a_pdf_is_drawn_one_picture_per_page():
     with pytest.raises(Exception):  # not a PDF: the caller falls back to a download
         view.pdf_page_images(b"not a pdf")
 
+
+def test_a_file_name_can_say_which_offer_the_ad_is_for():
+    offers = ["CARD-MAIN", "LOAN-PERSONAL", "MORTGAGE-PREQUAL"]
+    assert view.offer_named_in("09-loan-personal-landing-page.html", offers) == "LOAN-PERSONAL"
+    assert view.offer_named_in("Q1 Mortgage Prequal flyer.pdf", offers) == "MORTGAGE-PREQUAL"
+    assert view.offer_named_in("mail.eml / LOAN_PERSONAL terms.docx", offers) == "LOAN-PERSONAL"
+    assert view.offer_named_in("01-card-landing-page.html", offers) is None  # "card" alone is not an offer id
+    assert view.offer_named_in("postcard-main-street.pdf", offers) is None  # whole words only
+    assert view.offer_named_in("card-main-vs-loan-personal.pdf", offers) is None  # two offers: don't pick one
+
+
+def test_a_spreadsheet_column_wins_over_the_file_name():
+    from clearpath.ingest import Document
+    from clearpath.models import Fidelity
+    from clearpath.pipeline import FORM_DEFAULTS
+
+    def doc(**overrides):
+        return Document(name="loan-personal-tracker.xlsx row 2", format="xlsx", fidelity=Fidelity.EXACT, text="t",
+                        overrides=overrides)
+
+    offers = ["CARD-MAIN", "LOAN-PERSONAL"]
+    [named], _ = view.items_from_documents([doc()], FORM_DEFAULTS, offers)
+    [column], _ = view.items_from_documents([doc(offer_id="CARD-MAIN")], FORM_DEFAULTS, offers)
+    assert named.defaults.offer_id == "LOAN-PERSONAL" and column.defaults.offer_id == "CARD-MAIN"
+

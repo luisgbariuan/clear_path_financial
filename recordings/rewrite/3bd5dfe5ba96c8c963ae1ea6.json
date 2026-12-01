@@ -1,0 +1,23 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 6.64,
+    "input_tokens": 1630,
+    "output_tokens": 477,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s3",
+        "text": "See what you may qualify for on your new home"
+      },
+      {
+        "section_id": "s4",
+        "text": "See an estimated loan amount and interest rate range based on the information you provide. This is a prequalification, not a loan offer, approval, commitment to lend, or locked rate. Verification of income, employment, and assets, a property appraisal, title review, and a full credit review with a hard credit inquiry are still required."
+      }
+    ],
+    "summary": "Replaced the approval claim with prequalification language and the rate-lock promise with an estimated rate range that discloses it is not an offer, approval, or locked rate and still requires full underwriting including a hard credit inquiry; dropped the unsupported 3-minute timing claim."
+  }
+}

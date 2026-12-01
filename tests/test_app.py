@@ -20,7 +20,7 @@ from clearpath.workflow import Status
 ROOT = Path(__file__).resolve().parent.parent
 APP = str(ROOT / "streamlit_app.py")
 FILES = {p.name: p for folder in ("samples", "demo-uploads") for p in (ROOT / folder).iterdir()}
-PACK = sorted(n for n in FILES if n[:2].isdigit())  # the eight demo uploads: 20 ads, 6 with nothing found
+PACK = sorted(n for n in FILES if n[:2].isdigit())  # the twelve demo uploads: 24 ads, 8 with nothing found
 PAGE, BANNER, BROCHURE = "01-card-landing-page.html", "03-card-social-banner.png", "04-card-brochure.pdf"
 FLYER = "05-card-scanned-flyer.pdf"  # one problem: 0% on balance transfers
 SLIDE = "06-card-partner-slide.pptx"  # one problem ("No fees, ever"), and a recorded fix that passes
@@ -180,15 +180,19 @@ def test_several_files_at_once_become_one_list():
 
 
 def test_check_and_submit_routes_a_whole_upload_in_one_step():
-    """The eight demo files, dropped in together: 20 ads checked, submitted, and routed."""
+    """The twelve demo files, dropped in together: 24 ads checked, submitted, and routed."""
     at = _upload(_signed_in(), *PACK, submit=True)
-    assert at.success[0].value.startswith("Submitted 20 ads: 6 ready to approve, 14 for a full review")
+    assert at.success[0].value.startswith("Submitted 24 ads: 8 ready to approve, 16 for a full review")
     assert not _open_drafts(at) and any(b.key == "new-check" for b in at.button)  # nothing left to do here
     reviewer = _signed_in("Reviewer")
     labels = reviewer.segmented_control(key="queue-filter").options
-    assert labels[0].endswith("(6)") and labels[1].endswith("(14)")
+    assert labels[0].endswith("(8)") and labels[1].endswith("(16)")
     _show(reviewer, Status.FAST_LANE)
-    assert len([b for b in reviewer.button if b.key and b.key.startswith("approve-")]) == 6
+    assert len([b for b in reviewer.button if b.key and b.key.startswith("approve-")]) == 8
+    # Loan and mortgage files name their offer, so one upload can mix products.
+    _show(reviewer, Status.NEEDS_REVIEW)
+    facts = " ".join(c.value for c in reviewer.caption).replace("\\", "")
+    assert "LOAN-PERSONAL" in facts and "MORTGAGE-PREQUAL" in facts
 
 
 def test_adding_a_second_ad_shows_its_results():
@@ -342,16 +346,16 @@ def test_submit_request_changes_fix_resubmit_approve():
 
 def test_the_demo_script_runs_entirely_from_the_cache():
     """docs/demo.md, step by step, with no API key: any uncached step would fail here."""
-    marketer = _upload(_signed_in(), *PACK)  # 1. upload the eight files and check them
-    assert len(_open_drafts(marketer)) == 20
-    assert any("6 will arrive ready to approve and 14 will get a full review" in c.value for c in marketer.caption)
+    marketer = _upload(_signed_in(), *PACK)  # 1. upload the twelve files and check them
+    assert len(_open_drafts(marketer)) == 24
+    assert any("8 will arrive ready to approve and 16 will get a full review" in c.value for c in marketer.caption)
     _button(marketer, f"open-draft-{SLIDE_ID}").click().run()  # 2. fix one before sending it
     _button(marketer, f"draft-{SLIDE_ID}-v1-draft").click().run()
     _button(marketer, f"draft-{SLIDE_ID}-v1-use").click().run()
     assert "Nothing found" in marketer.success[0].value
     _button(marketer, "back-to-list").click().run()
     _button(marketer, "submit-all").click().run()  # 3. submit: every ad is routed
-    assert marketer.success[0].value.startswith("Submitted 20 ads: 7 ready to approve, 13 for a full review")
+    assert marketer.success[0].value.startswith("Submitted 24 ads: 9 ready to approve, 15 for a full review")
 
     reviewer = _signed_in("Reviewer")  # 4. approve a clean ad in one click
     _show(reviewer, Status.FAST_LANE)

@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "step": "extract",
+    "model": "claude-opus-5-5",
+    "seconds": 9.64,
+    "input_tokens": 3753,
+    "output_tokens": 731,
+    "cached": false
+  },
+  "output": {
+    "claims": [
+      {
+        "claim_id": "c1",
+        "claim_type": "approval_status",
+        "description": "The consumer can see what home loan they may qualify for, which is a prequalification stage.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "prequalification",
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See what you may qualify for on your new home",
+        "section_id": "s3",
+        "scope_quote": "This is a prequalification"
+      },
+      {
+        "claim_id": "c2",
+        "claim_type": "other",
+        "description": "The consumer will see an estimated loan amount and an interest rate range based on the information they provide.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [],
+        "negated": false,
+        "implied": false,
+        "quote": "See an estimated loan amount and interest rate range based on the information you provide.",
+        "section_id": "s4",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c3",
+        "claim_type": "approval_status",
+        "description": "The prequalification is not a loan offer, approval, commitment to lend, or locked rate.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": "approval",
+        "conditions": [],
+        "negated": true,
+        "implied": false,
+        "quote": "not a loan offer, approval, commitment to lend, or locked rate",
+        "section_id": "s4",
+        "scope_quote": null
+      },
+      {
+        "claim_id": "c4",
+        "claim_type": "credit_check",
+        "description": "A full credit review with a hard credit inquiry is still required, along with income, employment, and asset verification, appraisal, and title review.",
+        "value": null,
+        "duration": null,
+        "fee_kind": null,
+        "applies_to": [],
+        "stage": null,
+        "conditions": [
+          "Verification of income, employment, and assets, a property appraisal, title review"
+        ],
+        "negated": false,
+        "implied": false,
+        "quote": "a full credit review with a hard credit inquiry are still required",
+        "section_id": "s4",
+        "scope_quote": null
+      }
+    ]
+  }
+}

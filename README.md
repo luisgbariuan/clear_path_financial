@@ -20,16 +20,19 @@ clean ads are ready to approve in one click and every decision is logged.
 - **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on the demo
   files below (cached: instant and free).
 - **The app starts empty.** Nothing is pre-loaded. Upload the demo files as a
-  submitter and press **Check and submit**: 20 ads are checked and routed to
+  submitter and press **Check and submit**: 24 ads are checked and routed to
   the review queue in one step.
-- **Files to upload:** [`demo-uploads/`](demo-uploads/) has eight
-  realistic files in the formats teams actually send: a full landing page, a
-  promotional email with a Word terms sheet, a social banner, a two-page
-  brochure, a scanned flyer, a three-slide partner briefing, a campaign
-  tracker with 12 ads, and a partner's review article with a hidden note to
-  automated reviewers. Each file name says which product it is for, and the
-  README there gives the offer to pick and what each one shows. Download them
-  all as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
+- **Files to upload:** [`demo-uploads/`](demo-uploads/) has twelve
+  realistic files in the formats teams actually send. Eight are for the card:
+  a full landing page, a promotional email with a Word terms sheet, a social
+  banner, a two-page brochure, a scanned flyer, a three-slide partner
+  briefing, a partner's review article with a hidden note to automated
+  reviewers, and a campaign tracker with 12 ads across all three products.
+  Two are for the personal loan (a landing page, an email) and two for the
+  mortgage prequalification (a banner, a flyer). Each file name says which
+  product it is for, and the README there gives the offer and what each one
+  shows. Download them all as
+  [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
 - **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
 ## How it raises the team's throughput
@@ -106,6 +109,12 @@ copy.
 - **The reviewer sets the offer and date** once per upload. The AI never
   guesses which offer an ad is for. The channel is optional: it gives the AI
   reviewer context, and no rule depends on it today.
+- **A file can name its own offer.** If a file name contains exactly one
+  offer id as whole words (`09-loan-personal-landing-page.html` names
+  `LOAN-PERSONAL`), the file is checked against that offer, whatever the form
+  says. It works like a spreadsheet's offer column, which still wins over the
+  file name, and it lets one upload mix products. The form says so before the
+  check. Nothing is inferred from the ad's own words.
 - **The original file is shown above the text read from it.** Images are
   shown as they are. PDF pages are drawn as pictures. A web page or an email's
   HTML version is drawn in a frame of its own with scripts, links, forms, and
@@ -416,8 +425,8 @@ always get a full review instead:
 
 Either way, a person approves every ad.
 
-The queue starts empty. It fills as submitters send ads; the eight demo files
-give 20 ads, 6 of them ready to approve.
+The queue starts empty. It fills as submitters send ads; the twelve demo
+files give 24 ads, 8 of them ready to approve.
 
 **Verified rewrites.** A draft is offered only after it passes the same
 review as any ad.
@@ -486,7 +495,7 @@ same steps from recordings.
 | `data/offers.yaml` | Synthetic ClearPath offer facts, versioned by date |
 | `data/policies.yaml` | Policy list: 4 regulatory rules (simplified from real law; one, `REG-DECEPTION`, is cited only by the open review) and 2 internal ClearPath rules (synthetic), with each rule's scope/disclosure spec |
 | `data/claim_fields.yaml` | Which offer fact each kind of claim is compared against |
-| `demo-uploads/` | Eight realistic demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` generates them) |
+| `demo-uploads/` | Twelve realistic demo files to upload, in different formats, with a README of what each shows and a zip (`make_demo_uploads.py` generates them) |
 | `samples/` | Test fixtures, not shown in the app: `card-demo.yaml` (the brief's example ad, pre-sectioned) and the same card ad in every format, a marketing email with an attachment, and spreadsheets of ad variations (`make_samples.py` regenerates them) |
 | `data/eval/` | The evaluation dataset: 36 ads (12 families × 3, in 9 formats), reference labels kept separately, and the frozen holdout (see `data/eval/README.md`); `hard/` holds the 16-ad hard set |
 | `clearpath/baseline.py` | The single-prompt baseline: one AI call with the same inputs and no checks |

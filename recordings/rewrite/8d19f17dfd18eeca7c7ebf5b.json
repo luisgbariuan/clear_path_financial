@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 3.67,
+    "input_tokens": 2857,
+    "output_tokens": 213,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s8",
+        "text": "One loan. One payment. No application fee."
+      },
+      {
+        "section_id": "s9",
+        "text": "Borrow $2,000 to $40,000 with APRs from 7.99% to 29.99%."
+      },
+      {
+        "section_id": "s12",
+        "text": "Borrow up to $40,000"
+      },
+      {
+        "section_id": "s13",
+        "text": "APRs from 7.99% to 29.99%"
+      }
+    ],
+    "summary": "Replaced the false \"No fees\" claim with \"No application fee\" and corrected the loan amount maximum to $40,000 and the APR range to 7.99%\u201329.99% to match the offer sheet."
+  }
+}

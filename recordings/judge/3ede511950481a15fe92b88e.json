@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 14.42,
+    "input_tokens": 3412,
+    "output_tokens": 1119,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "Money as soon as the next business day",
+        "section_id": "s14",
+        "problem": "Consumers would expect funds by the next business day. The offer sheet has no funding-speed fact to support this, so substantiation must be requested from the submitter.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Trusted by more than 200,000 borrowers",
+        "section_id": "s15",
+        "problem": "This is a specific popularity claim that the offer sheet does not support. Substantiation for the borrower count must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "saved $2,300",
+        "section_id": "s38",
+        "problem": "The testimonial implies that consolidating with this loan produces substantial savings. No savings or performance data on file supports this result, so substantiation must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      },
+      {
+        "quote": "Checking your rate won't affect your credit score.",
+        "section_id": "s11",
+        "problem": "Consumers would believe that a rate check carries no credit-score impact. The offer sheet has no fact supporting this, so substantiation must be requested.",
+        "offer_facts": [],
+        "rule_ids": [
+          "CP-SUBSTANTIATION"
+        ],
+        "suggestion": null
+      }
+    ]
+  }
+}
