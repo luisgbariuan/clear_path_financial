@@ -1,8 +1,13 @@
 # Demo uploads
 
-Seven files to try the full pipeline on, in the formats marketing teams and
-affiliates actually send. All the ads are synthetic. Download them one by
-one, or all at once as [`demo-uploads.zip`](demo-uploads.zip).
+Seven files to try the full pipeline on, made to look like what marketing
+teams and affiliate partners actually send: a landing page, a promotional
+email with a Word attachment, a social media banner, a designed brochure, a
+scanned flyer, a partner slide, and a campaign tracker spreadsheet. Download
+them one by one, or all at once as [`demo-uploads.zip`](demo-uploads.zip).
+
+Everything is synthetic. ClearPath Financial is fictional, and
+`clearpath.example` can never be a real web address.
 
 ## How to use them
 
@@ -18,16 +23,21 @@ cost nothing. Editing an ad makes a live check.
 
 ## What to expect
 
-| File | Format | What it shows |
+| File | What it is | What the check finds |
 |---|---|---|
-| `01-landing-page.html` | Web page | **3 problems.** "Move your balances…" implies balance transfers get 0%, but the promotion covers purchases only. The APR that applies afterwards isn't properly stated: it's in a footnote. "Earn 2% cash back" is caught by the AI and checked against the offer, which has no rewards. **Fix it for me** falls back to suggested fixes: the honest rewrite needs a statement the rules can't verify, so it isn't offered. |
-| `02-email-with-attachment.eml` | Email + Word attachment | Becomes **two ads**. The email's subject, "You're pre-approved…", is approval language on a card that isn't pre-approved (**Fix it for me** rewrites it to "See if you prequalify…"). The attached terms summary is accurate and arrives **ready to approve**. |
-| `03-social-banner.png` | Image | **Read by AI** (labeled as transcribed). 3 problems: 15 months instead of 12, no "intro" next to the rate, no follow-on APR. A question: "Apply in minutes" needs proof. **Fix it for me** passes. |
-| `04-brochure.pdf` | PDF | Accurate. **Nothing found**, ready to approve. |
-| `05-scanned-flyer.pdf` | Scanned PDF (no text layer) | **Read by AI.** A 0% promotion on balance transfers, but the offer's promotion covers purchases only. |
-| `06-partner-slide.pptx` | PowerPoint | "No fees, ever", but balance transfers carry a 3% fee. **Fix it for me** changes it to "No annual fee". |
-| `07-campaign-variations.xlsx` | Spreadsheet, 8 rows | **8 ads at once**, across cards, loans, and mortgages, each row with its own offer: 3 accurate (ready to approve); an 18-month promotion with no follow-on APR; loan rates "from 5.99%" (the floor is 7.99%); "No fees" on a loan with an origination fee; "money the same day" (proof needed); "you're approved" on a mortgage prequalification. |
+| `01-landing-page.html` | Card landing page | **4 problems.** "Move your balances…" implies balance transfers get 0%, but the promotion covers purchases only. The APR after the promotion is only in a footnote. Two are caught by the AI and checked against the offer: "Earn 2% cash back" (the card has no rewards), and "Say goodbye to high-interest card debt" (transfers carry a 19.99%–27.99% APR and a 3% fee). Also one question: "Use it anywhere cards are accepted" needs proof. |
+| `02-email-with-attachment.eml` | Promotional email with a Word attachment | Becomes **two ads**. The email's subject, "You're pre-approved…", is approval language for a card nobody is pre-approved for. **Fix it for me** rewrites it to "See if you prequalify…". The attached key-terms sheet is accurate and arrives **ready to approve**. |
+| `03-social-banner.png` | Social media banner (image) | **Read by AI**, and labeled as transcribed. 3 problems: 15 months instead of 12, no "intro" next to the rate, and no APR for after the promotion. A question: "Apply in minutes" needs proof. **Fix it for me** passes. |
+| `04-brochure.pdf` | Designed one-page brochure | Accurate. **Nothing found**, ready to approve. |
+| `05-scanned-flyer.pdf` | Printed flyer, scanned (no text layer) | **Read by AI.** A 0% promotion on balance transfers, but the offer's promotion covers purchases only. **Fix it for me** passes. |
+| `06-partner-slide.pptx` | Partner briefing slide | "No fees, ever", but balance transfers carry a 3% fee. **Fix it for me** changes it to "No annual fee. 3% balance transfer fee applies." |
+| `07-campaign-variations.xlsx` | Campaign tracker, 8 ads | **8 ads at once**, across cards, loans, and mortgages, each row with its own offer: 3 accurate (ready to approve); an 18-month promotion with no follow-on APR; loan rates "from 5.99%" (the floor is 7.99%); "No fees" on a loan with an origination fee; "money the same day you apply" (proof needed); "you're approved" on a mortgage prequalification. |
+
+**About "Fix it for me":** on the landing page and the mortgage row, it shows
+suggested fixes instead of a rewrite. That's deliberate. A rewrite is offered
+only if it passes the same check as any ad, and the honest rewrite there would
+need a statement the rules can't verify.
 
 Then switch to **I'm reviewing ads** to see them in the queue (after pressing
-**Submit for review**), approve the ready ones in one click, and send the rest
+**Submit for review**). Approve the ready ones in one click, and send the rest
 back with the prefilled message.

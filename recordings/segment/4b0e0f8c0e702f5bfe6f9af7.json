@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "step": "segment",
+    "model": "claude-haiku-5-5",
+    "seconds": 4.19,
+    "input_tokens": 1059,
+    "output_tokens": 475,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "first_line": 1,
+        "last_line": 1,
+        "role": "headline"
+      },
+      {
+        "first_line": 2,
+        "last_line": 2,
+        "role": "subhead"
+      },
+      {
+        "first_line": 3,
+        "last_line": 3,
+        "role": "body"
+      },
+      {
+        "first_line": 4,
+        "last_line": 4,
+        "role": "table_row"
+      },
+      {
+        "first_line": 5,
+        "last_line": 5,
+        "role": "table_row"
+      },
+      {
+        "first_line": 6,
+        "last_line": 6,
+        "role": "table_row"
+      },
+      {
+        "first_line": 7,
+        "last_line": 7,
+        "role": "table_row"
+      },
+      {
+        "first_line": 8,
+        "last_line": 8,
+        "role": "table_row"
+      },
+      {
+        "first_line": 9,
+        "last_line": 9,
+        "role": "table_row"
+      },
+      {
+        "first_line": 10,
+        "last_line": 10,
+        "role": "footer"
+      }
+    ]
+  }
+}

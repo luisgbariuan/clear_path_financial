@@ -31,7 +31,7 @@ EXPECT = {
     "01-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/scope", "REG-PROMO-DISCLOSURE/follow_on_terms"},
                              "ai": ["2% cash back"]},
     "02-email-with-attachment.eml": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}},
-    "02-email-with-attachment.eml / terms-summary.docx": "ready",
+    "02-email-with-attachment.eml / key-terms.docx": "ready",
     "03-social-banner.png": {"rules": {"REG-PROMO-DISCLOSURE/intro_label"}},
     "04-brochure.pdf": "ready",
     "05-scanned-flyer.pdf": {"rules": {"REG-ACTUAL-TERMS/scope"}},

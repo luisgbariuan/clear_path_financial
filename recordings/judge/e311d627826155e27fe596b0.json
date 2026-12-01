@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 6.03,
+    "input_tokens": 2812,
+    "output_tokens": 631,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "2% cash back",
+        "section_id": "s10",
+        "problem": "Consumers would expect to earn 2% cash back on purchases, but the card offers no rewards.",
+        "offer_facts": [
+          {
+            "path": "rewards",
+            "value": "none"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS",
+          "REG-DECEPTION"
+        ],
+        "suggestion": "Remove the cash back claim. The card has no rewards program; consider highlighting the $0 annual fee instead."
+      },
+      {
+        "quote": "0% intro APR on purchases for the first 12 months",
+        "section_id": "s7",
+        "problem": "This subhead is the first listing of the promotional rate, but it does not say which APR applies after the promotion ends. That disclosure appears only in a separate body paragraph and in a footnote, and neither satisfies the same-paragraph requirement.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR on purchases for the first 12 months after account opening; after that, a 19.99%\u201327.99% variable purchase APR applies."
+      }
+    ]
+  }
+}

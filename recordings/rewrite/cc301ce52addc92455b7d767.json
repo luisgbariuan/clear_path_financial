@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "step": "rewrite",
+    "model": "claude-opus-5-5",
+    "seconds": 6.78,
+    "input_tokens": 2079,
+    "output_tokens": 658,
+    "cached": false
+  },
+  "output": {
+    "paragraphs": [
+      {
+        "section_id": "s3",
+        "text": "0% intro APR for 12 months on purchases made in the first 12 months after account opening. After that, a 19.99%\u201327.99% variable APR applies. Balance transfer APR: 19.99%\u201327.99% variable, with a 3% balance transfer fee."
+      }
+    ],
+    "summary": "Rewrote s3 so the 0% intro APR is tied only to purchases, and stated the balance transfer terms (19.99%\u201327.99% variable APR, 3% fee) separately from the promotion; the s2 headline evidence request is outside the paragraphs I was asked to change."
+  }
+}

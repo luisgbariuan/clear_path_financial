@@ -19,10 +19,11 @@ clean ads are ready to approve in one click and every decision is logged.
   visit takes about a minute to wake it.
 - **Demo script:** [`docs/demo.md`](docs/demo.md), 7 minutes on sample ads
   (cached: instant and free).
-- **Files to upload:** [`demo-uploads/`](demo-uploads/) has seven ads in the
-  formats teams actually send: a web page, an email with a Word attachment,
-  an image, a PDF, a scanned PDF, a PowerPoint slide, and a spreadsheet of 8
-  variations. The README there says what each one shows. Download them all
+- **Files to upload:** [`demo-uploads/`](demo-uploads/) has seven
+  realistic ads in the formats teams actually send: a landing page, a
+  promotional email with a Word attachment, a social banner, a designed
+  brochure, a scanned flyer, a partner slide, and a campaign tracker with 8
+  ads. The README there says what each one shows. Download them all
   as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
 - **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
