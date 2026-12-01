@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 5.02,
+    "input_tokens": 2282,
+    "output_tokens": 475,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "0% APR for 12 months on purchases",
+        "section_id": "s1",
+        "problem": "The 0% rate is an introductory promotion, but the ad never labels it 'intro' or 'introductory' in the same phrase. A consumer may not realize it is a temporary introductory rate.",
+        "offer_facts": [],
+        "rule_ids": [
+          "REG-PROMO-DISCLOSURE"
+        ],
+        "suggestion": "0% intro APR for 12 months on purchases. After that, 19.99%\u201327.99% variable APR."
+      }
+    ]
+  }
+}

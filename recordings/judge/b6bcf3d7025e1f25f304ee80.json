@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "step": "judge",
+    "model": "claude-opus-5-5",
+    "seconds": 3.98,
+    "input_tokens": 2012,
+    "output_tokens": 269,
+    "cached": false
+  },
+  "output": {
+    "issues": [
+      {
+        "quote": "up to $50,000",
+        "section_id": "s1",
+        "problem": "Consumers would believe they can borrow as much as $50,000, but the maximum loan amount is $40,000.",
+        "offer_facts": [
+          {
+            "path": "amount_usd.max",
+            "value": "40000"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "Borrow up to $40,000"
+      },
+      {
+        "quote": "terms up to 84 months",
+        "section_id": "s1",
+        "problem": "Consumers would believe repayment terms as long as 84 months are available, but the longest term is 60 months.",
+        "offer_facts": [
+          {
+            "path": "term_months.max",
+            "value": "60"
+          }
+        ],
+        "rule_ids": [
+          "REG-ACTUAL-TERMS"
+        ],
+        "suggestion": "terms up to 60 months"
+      }
+    ]
+  }
+}
