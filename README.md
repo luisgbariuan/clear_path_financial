@@ -5,7 +5,7 @@ campaign copy for personal loans, credit cards, and mortgage prequalification
 against approved offers and advertising rules. A human reviewer makes the final
 decision.
 
-> **Status:** Stage 5b (verified rewrites). Architecture,
+> **Status:** Stage 6 (team workflow: queue, decisions, audit log). Architecture,
 > assumptions, and results will be documented here as stages land.
 
 ## Links
@@ -17,7 +17,10 @@ decision.
 
 | Path | What it holds |
 |---|---|
-| `streamlit_app.py` | The review screen (password-gated). It only draws; the logic is in `clearpath/` |
+| `streamlit_app.py` | Entry point: password gate, role picker, page navigation |
+| `app/` | One file per page (`check.py`, `mine.py`, `queue.py`, `audit.py`) plus shared drawing helpers (`common.py`). Pages only draw; the logic is in `clearpath/` |
+| `clearpath/workflow.py` | The team workflow: routing (fast lane), submit / request changes / resubmit / approve, the append-only audit log and its CSV, queue statistics |
+| `clearpath/demo.py` | Seeds the shared queue with the sample ads at startup (from cached reviews, no cost) |
 | `clearpath/rewrite.py` | Verified rewrites: the AI drafts fixed wording for the paragraphs with findings, code checks its numbers, and the draft is re-reviewed; one retry, then template fixes |
 | `clearpath/view.py` | The screen's logic as plain functions: grouping by tier, the decision-aware revision request, changes between revisions, the coverage panel |
 | `clearpath/models.py` | Typed data contract: assets, offers, policy rules, extracted claims |
@@ -135,33 +138,45 @@ evidence. Code checks every piece of it:
 
 ## Using the app
 
-1. Sign in with the shared password.
-2. **Open a sample**, **upload files**, or **paste copy**. One ad is reviewed
-   straight away. A batch (several files, a spreadsheet, an email with
-   attachments) lists its ads in the sidebar, with **Review all**.
-3. Read the results, grouped by tier:
-   - findings: rule findings first, then AI findings with verified evidence;
-   - requests for evidence;
-   - AI flags for your judgment;
-   - "no issue" results, collapsed.
+Sign in with the shared password, then pick a role in the sidebar and type
+your name (it goes in the audit log).
 
-   **Confirm** or **Dismiss** each one; a dismissal needs a reason. If the
-   AI raised a point on the same words as a rule finding, it appears under
-   that finding as "AI also noted on these words" (never hidden), and you
-   can add it to the request.
-4. Copy the **revision request**. It includes findings and evidence requests
-   you didn't dismiss, plus AI flags and "also noted" points you added.
-5. Optionally **Draft a rewrite** (see below), and **Apply** it as the next
-   revision if you agree with it.
-6. Edit the ad's paragraphs, their roles, or its offer and date, then
-   **Re-review as revision N**. The screen shows what cleared, what's still
-   open, and what's new.
-7. The **coverage panel** lists:
-   - which rules ran;
-   - which rules had nothing to check;
-   - whether the AI open review ran;
-   - this ad's limits (transcribed text, excerpt, unread parts);
-   - what the tool never checks.
+**Submitter** (marketing or an affiliate partner)
+1. **Check an ad.** Paste copy, upload files, or pick a sample, say which
+   offer, channel, and campaign date it's for, and press **Check**. You see
+   exactly what compliance will see:
+   - the ad with problem words highlighted;
+   - **Must fix**, **Needs proof or info**, and **Worth a look** (AI,
+     unverified);
+   - what the check covered.
+
+   Edit the ad or use **Suggest a fix**, then check again. Nothing is
+   recorded until you **Submit for review**.
+2. **My submissions.** Follow each ad's status. When compliance asks for
+   changes, their message is at the top. Edit or use a suggested fix, check
+   it, and **Resubmit**.
+
+**Reviewer** (the compliance team)
+1. **Review queue.** Counts by status, median time to a decision, and the
+   share sent to the fast lane.
+   - **⚡ Fast lane:** complete checks with nothing open. Read the preview
+     and approve in one click, or open it for a full look.
+   - **📥 Needs review:** open the ad. **Confirm** or **Dismiss** each
+     result (a dismissal needs a reason), add AI points to your message, or
+     **Suggest a fix** to include checked wording.
+   - Then **Approve**, or **Request changes** with the message (prefilled
+     from the open items). Approving with open items needs a written reason.
+2. **Audit log.** Every submission, routing, and reviewer action, with the
+   offer, policy, and model versions in force. Download it as CSV.
+   Pre-checks aren't logged.
+
+**What goes to the fast lane:** a complete check with no findings and no
+requests for evidence. AI "worth a look" points don't block it. Transcribed
+ads, excerpts, and ads whose paragraphs were split automatically always get
+a full review. Either way, a person approves every ad.
+
+The queue starts with the sample ads already submitted (14 ads, 4 in the
+fast lane), so there's something to review straight away.
 
 **Verified rewrites.** A draft is offered only after it passes the same
 review as any ad.
@@ -178,16 +193,17 @@ review as any ad.
 4. Otherwise there's one retry, told what failed. If that fails too, you get
    the template fixes, labeled as such.
 
-Drafts are on demand and never applied automatically. On the recorded
+Drafts are on demand and never applied automatically. A submitter can
+**Use this version**; a reviewer can **Add to my message**. On the recorded
 samples, 7 of 7 drafts passed on the first try.
 
-**The brief's demo** ("Brief demo: affiliate card headline"):
+**The brief's demo** (Submitter → Check an ad → Try a sample → "The brief's demo"; edit with ✏️ Edit):
 
 | Step | Change | Result |
 |---|---|---|
 | Original | — | Scope finding + missing follow-on APR |
-| Revision 2 | Headline → "Pay 0% intro APR on new purchases for 12 months." | Scope clears |
-| Revision 3 | Append "After that, a 19.99%–27.99% variable purchase APR applies." | Both clear |
+| Version 2 | Headline → "Pay 0% intro APR on new purchases for 12 months." | Scope clears |
+| Version 3 | Append "After that, a 19.99%–27.99% variable purchase APR applies." | Both clear |
 | Alternative | Keep the copy, set the campaign date to 2027-02-01 | Checked against offer v2: the scope finding clears. The AI then notes that v2 covers only transfers made within 60 days of opening |
 
 **Cache and limits:**
@@ -196,8 +212,10 @@ samples, 7 of 7 drafts passed on the first try.
 - Any edit makes a live call.
 - Live reviews are capped at 25 per browser session and 300 per day. Past a
   cap, cached results still work.
-- Everything (ads, decisions, counts) is in memory and resets when the app
-  restarts. The audit log arrives in Stage 6.
+- Everything (the queue, decisions, the audit log, counts) is in memory and
+  resets when the app restarts. Anyone with the password sees the same queue.
+  Roles are self-declared; production would use the company's single sign-on
+  and a database.
 
 ## Local setup
 
