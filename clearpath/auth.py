@@ -11,7 +11,7 @@ import hmac
 import streamlit as st
 
 PASSWORD_SECRET = "APP_PASSWORD"
-_SESSION_KEY = "authenticated"
+SESSION_KEY = "authenticated"
 
 
 def check_password(candidate: str, expected: str | None) -> bool:
@@ -36,7 +36,7 @@ def read_secret(name: str) -> str | None:
 
 def require_password() -> None:
     """Render the login form and stop the script until the user is authenticated."""
-    if st.session_state.get(_SESSION_KEY):
+    if st.session_state.get(SESSION_KEY):
         return
 
     expected = read_secret(PASSWORD_SECRET)
@@ -54,7 +54,7 @@ def require_password() -> None:
 
     if submitted:
         if check_password(candidate, expected):
-            st.session_state[_SESSION_KEY] = True
+            st.session_state[SESSION_KEY] = True
             st.rerun()
         st.error("Incorrect password.")
     st.stop()

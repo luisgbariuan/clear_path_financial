@@ -77,7 +77,10 @@ and forth by email. This tool does three things:
   review article that hides a note to automated reviewers. They become one
   list: **Check all**, then **Submit the ones with nothing found** in one
   click. They answer instantly from the cache, and that folder's README says
-  what each one shows.
+  which offer each is for and what it shows. Each upload shows the original
+  file above the text read from it.
+- **Starting over:** **Restart the demo** on the home page (or in the menu at
+  the top right) puts the sample queue back and clears the audit log.
 - **What I'd do next:**
   - let the rules read more of the offer's qualitative facts, to cut the
     unnecessary questions on long pages;

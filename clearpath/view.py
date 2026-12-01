@@ -11,7 +11,10 @@ streamlit_app.py only draws. Everything it decides lives here:
 
 from __future__ import annotations
 
+import base64
+import io
 import re
+import threading
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -295,6 +298,52 @@ def word_diff(before: str, after: str) -> list[tuple[str, str]]:
         if j2 > j1:
             out.append(("added", " ".join(b[j1:j2])))
     return out
+
+
+# -- showing the uploaded file ----------------------------------------------------------------
+
+MAX_PAGE_PREVIEW_BYTES = 1_000_000  # larger pages are offered as a download instead
+_PDF_LOCK = threading.Lock()
+# Put in front of an uploaded web page before it is shown. The page is someone else's code, so it
+# may only draw itself: no scripts, nothing fetched from other sites, no forms, no working links.
+# It is drawn at 60% size, so a page made for a wide screen fits beside the results.
+_PAGE_GUARD = (
+    '<!doctype html><meta charset="utf-8">'
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; "
+    "img-src data:; font-src data:; form-action 'none'; base-uri 'none'\">"
+    "<style>html { zoom: 0.6; } a, button, input, select, textarea, form { pointer-events: none !important; }</style>")
+
+
+def file_name(doc: Document) -> str:
+    """The file a document came from: "mail.eml / terms.docx" -> "terms.docx", "ads.xlsx row 3" -> "ads.xlsx"."""
+    return re.sub(r" row \d+$", "", doc.name).rsplit(" / ", 1)[-1]
+
+
+def pdf_page_images(data: bytes, width: int = 900) -> list[bytes]:
+    """Each page of a PDF as a picture (JPEG), so it fits the column and looks the same in every browser."""
+    import pypdfium2 as pdfium
+
+    with _PDF_LOCK:  # PDFium must not be used from two threads at once
+        pdf = pdfium.PdfDocument(data)
+        try:
+            pages = []
+            for page in pdf:
+                image = page.render(scale=width / page.get_width()).to_pil().convert("RGB")
+                out = io.BytesIO()
+                image.save(out, "JPEG", quality=85)
+                pages.append(out.getvalue())
+            return pages
+        finally:
+            pdf.close()
+
+
+def page_preview_url(html: str) -> str:
+    """A data: address that shows an uploaded web page as a visitor sees it, shut off from the app.
+
+    Two guards: a data: address has an origin of its own, so the page can't reach the app around
+    it; and the policy in front of it turns off scripts and anything loaded from elsewhere.
+    """
+    return "data:text/html;charset=utf-8;base64," + base64.b64encode((_PAGE_GUARD + html).encode()).decode()
 
 
 # -- changes between revisions -------------------------------------------------------------

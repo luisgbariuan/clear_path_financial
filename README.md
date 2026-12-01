@@ -24,8 +24,9 @@ clean ads are ready to approve in one click and every decision is logged.
   promotional email with a Word terms sheet, a social banner, a two-page
   brochure, a scanned flyer, a three-slide partner briefing, a campaign
   tracker with 12 ads, and a partner's review article with a hidden note to
-  automated reviewers. The README there says what each one shows. Download
-  them all as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
+  automated reviewers. Each file name says which product it is for, and the
+  README there gives the offer to pick and what each one shows. Download them
+  all as [`demo-uploads.zip`](demo-uploads/demo-uploads.zip).
 - **Repository:** https://github.com/luisgbariuan/clear_path_financial
 
 ## How it raises the team's throughput
@@ -99,8 +100,17 @@ copy.
   override the upload's defaults). An `.eml` is the marketing email itself
   (subject + body), and each attachment is its own ad. Several files give one
   ad each; a PDF or a slide deck is one ad.
-- **The reviewer sets the offer, channel, and date** once per upload. The AI
-  never guesses which offer an ad is for.
+- **The reviewer sets the offer and date** once per upload. The AI never
+  guesses which offer an ad is for. The channel is optional: it gives the AI
+  reviewer context, and no rule depends on it today.
+- **The original file is shown above the text read from it.** Images are
+  shown as they are. PDF pages are drawn as pictures. A web page or an email's
+  HTML version is drawn in a frame of its own with scripts, links, forms, and
+  anything loaded from other sites turned off, so the page can't act on the
+  app or the reviewer's browser. Word, PowerPoint, and Excel files can't be
+  drawn in a browser, so they are offered as a download. The original is open
+  by default where you upload, and whenever the text was typed out by AI; in
+  the review queue it is one click away.
 - **What isn't read**, and is flagged: Word footnotes, pictures inside slides.
   Audio and video are refused with a message.
 - **Hidden text in a web page is left out and reported.** Text a visitor can't
@@ -254,11 +264,14 @@ nothing.
   regulatory rules are simplified from real law; `docs/sources.md` gives
   each provision, link, and access date, and lists what is deliberately out
   of scope (the app lists it too, on every review).
-- **The reviewer says which offer, channel, and date an ad is for.** The AI
-  never guesses; a wrong offer would silently change every check.
+- **The reviewer says which offer and date an ad is for.** The AI never
+  guesses; a wrong offer would silently change every check. The channel is
+  optional context.
 - **One shared demo.** Roles are self-declared and the queue, decisions, and
-  audit log live in memory, resetting when the app restarts. Production would
-  use single sign-on and a database.
+  audit log live in memory, resetting when the app restarts. **Restart the
+  demo** (on the home page, and in the menu at the top right) does the same on
+  request: it puts the sample queue back and clears the audit log and your
+  drafts, for everyone. Production would use single sign-on and a database.
 
 ## Key design decisions
 
@@ -340,8 +353,9 @@ switch sides from there.
 
 **Submitter** (marketing or an affiliate partner)
 1. **Check an ad.** Paste copy, upload files, or pick a sample. Say which
-   offer, channel, and campaign date it's for, and press **Check**. You see
-   what compliance will see:
+   offer and campaign date it's for (the channel is optional), and press
+   **Check**. You see the file you uploaded, and under it what compliance
+   will see:
    - one status line ("2 problems to fix" or "Nothing found");
    - the ad with the problem words highlighted;
    - each problem in one card: what's wrong, the words, and a fix, with
@@ -432,7 +446,8 @@ submitter can **Use this version**; a reviewer can **Add to my message**.
 - Live reviews are capped at 25 per browser session and 300 per day. Past a
   cap, cached results still work.
 - Everything (the queue, decisions, the audit log, counts) is in memory and
-  resets when the app restarts. Anyone with the password sees the same queue.
+  resets when the app restarts, or when anyone presses **Restart the demo**.
+  Anyone with the password sees the same queue.
   Roles are self-declared, and one person can submit and approve the same ad;
   production would use the company's single sign-on, a database, and separate
   submitters from approvers.

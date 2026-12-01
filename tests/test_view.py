@@ -148,3 +148,45 @@ def test_a_suggested_fix_shows_what_changed_word_by_word():
     assert view.word_diff("Move your debt and pay 0% for 12 months.", "Pay 0% on purchases for 12 months.") == [
         ("removed", "Move your debt and pay"), ("added", "Pay"), ("same", "0%"), ("added", "on purchases"),
         ("same", "for 12 months.")]
+
+
+def test_an_uploaded_web_page_is_shown_shut_off_from_the_app():
+    """The page is someone else's code: it gets its own origin (a data: address) and a policy in
+    front of everything it says, so scripts, remote content, forms, and links are off."""
+    import base64
+
+    page = "<html><head><script>parent.document.title = 'x'</script></head><body><p>0% APR</p></body></html>"
+    url = view.page_preview_url(page)
+    assert url.startswith("data:text/html;charset=utf-8;base64,")
+    shown = base64.b64decode(url.split(",", 1)[1]).decode()
+    policy, rest = shown.split(page)[0], shown[len(shown.split(page)[0]):]
+    assert rest == page  # the page itself is unchanged, and nothing of it comes before the policy
+    assert "Content-Security-Policy" in policy and "default-src 'none'" in policy and "script-src" not in policy
+    assert "form-action 'none'" in policy and "pointer-events: none" in policy
+
+
+def test_the_uploaded_file_is_named_without_its_row_or_its_email():
+    from clearpath.ingest import Document
+    from clearpath.models import Fidelity
+
+    def name(n):
+        return view.file_name(Document(name=n, format="x", fidelity=Fidelity.EXACT, text="t"))
+
+    assert name("offer.pdf") == "offer.pdf"
+    assert name("tracker.xlsx row 12") == "tracker.xlsx"
+    assert name("mail.eml / key-terms.docx") == "key-terms.docx"
+
+
+def test_a_pdf_is_drawn_one_picture_per_page():
+    import io
+
+    from PIL import Image
+
+    pack = Path(__file__).resolve().parent.parent / "demo-uploads"
+    pages = view.pdf_page_images((pack / "04-card-brochure.pdf").read_bytes(), width=600)
+    assert len(pages) == 2
+    first = Image.open(io.BytesIO(pages[0]))
+    assert first.format == "JPEG" and abs(first.width - 600) <= 1 and first.height > first.width  # a portrait page
+    with pytest.raises(Exception):  # not a PDF: the caller falls back to a download
+        view.pdf_page_images(b"not a pdf")
+

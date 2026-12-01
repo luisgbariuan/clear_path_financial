@@ -13,9 +13,11 @@ import streamlit as st
 from pydantic import ValidationError
 
 from clearpath import view
+from clearpath.auth import SESSION_KEY
 from clearpath.checks import load_reference_data
 from clearpath.demo import seed
 from clearpath.llm import LLM, Mode
+from clearpath.ingest import Document
 from clearpath.models import Asset, Channel, Completeness, Fidelity, Outcome, RequestType, SectionRole
 from clearpath.pipeline import AssetDefaults, ReviewRun
 from clearpath.rewrite import rewrite, targets
@@ -50,8 +52,14 @@ CSS = """
 [class*="st-key-card-"] { background: #ffffff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
 [class*="st-key-ad-"] { background: #ffffff; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05); }
 [class*="st-key-ad-"] p { font-size: 1.05rem; line-height: 1.7; }
+/* The host's toolbar buttons (GitHub, Fork) and the app menu (View source) aren't part of this tool. */
+[data-testid="stToolbarActions"], [data-testid="stMainMenu"], [data-testid="stAppDeployButton"] {
+  display: none !important;
+}
 </style>
 """
+PREVIEW_HEIGHT = 440  # of the original file shown above the ad text, in pixels
+KEPT_ON_RESTART = (SESSION_KEY, "llm", "live_reviews")  # the sign-in and the usage count survive a restart
 
 
 # -- shared resources ----------------------------------------------------------------------
@@ -131,6 +139,34 @@ def offer_name(offer_id: str) -> str:
     return next((o.name for o in reference().catalog.offers if o.offer_id == offer_id), offer_id)
 
 
+def channel_name(channel: Channel) -> str:
+    """The channel in words. It is optional: "other" also stands for "not given"."""
+    return "Other / not specified" if channel is Channel.OTHER else channel.value.replace("_", " ").capitalize()
+
+
+def about(offer_id: str, channel: Channel) -> str:
+    """What an ad is for, on one line: the offer, and the channel if one was given."""
+    return offer_id if channel is Channel.OTHER else f"{offer_id} · {channel_name(channel).lower()}"
+
+
+def restart_demo() -> None:
+    """Put the demo back to how it starts: the sample queue, an empty audit trail, no drafts.
+
+    The queue is shared, so this resets it for everyone. The sign-in and the count of paid checks are kept.
+    """
+    store.clear()  # the next store() call builds the queue again from the samples, at no cost
+    for key in [k for k in st.session_state if k not in KEPT_ON_RESTART]:
+        del st.session_state[key]
+    st.session_state.go_to = "app/home.py"
+    st.session_state.restarted = True
+
+
+def restart_control(key: str) -> None:
+    st.caption("Clears the queue, the audit log, and your drafts, and puts the sample ads back. "
+               "The queue is shared, so this resets it for everyone.")
+    st.button("Restart the demo", icon=":material/restart_alt:", key=f"restart-{key}", on_click=restart_demo)
+
+
 # -- page frame ------------------------------------------------------------------------------
 
 
@@ -148,6 +184,8 @@ def page_header(title: str, caption: str | None = None) -> None:
             with st.popover(f"{me()} · {role.lower()}", icon=":material/account_circle:", width="content"):
                 st.text_input("Your name (shown in the queue and the audit log)", key=f"{role}-name")
                 st.page_link("app/home.py", label="Switch between submitter and reviewer", icon=":material/swap_horiz:")
+                st.divider()
+                restart_control(role)
     if caption:
         st.caption(caption)
 
@@ -160,8 +198,10 @@ def details_inputs(defaults: AssetDefaults, key: str) -> AssetDefaults:
         offer_id=c1.selectbox("Offer", offers, index=offers.index(defaults.offer_id)
                               if defaults.offer_id in offers else 0, key=f"{key}-offer",
                               format_func=lambda o: f"{offer_name(o)} · {o}"),
-        channel=c2.selectbox("Channel", list(Channel), index=list(Channel).index(defaults.channel),
-                             format_func=lambda c: c.value.replace("_", " ").capitalize(), key=f"{key}-channel"),
+        channel=c2.selectbox("Channel (optional)", list(Channel), index=list(Channel).index(defaults.channel),
+                             format_func=channel_name, key=f"{key}-channel",
+                             help="Where the ad will run. It gives the AI reviewer context; no rule depends on it. "
+                                  "Choose “Other / not specified” if you don't know."),
         completeness=c3.selectbox("Supplied as", list(Completeness),
                                   index=list(Completeness).index(defaults.completeness),
                                   format_func=lambda c: {"complete": "Whole ad", "excerpt": "Excerpt"}[c.value],
@@ -271,17 +311,54 @@ def _highlight(text: str, marks: list[tuple[int, int, str, int]], line_break: st
     return "".join(out)
 
 
-def show_ad(item: view.WorkItem) -> None:
-    """The ad as a reader sees it, with the words each result points at marked and numbered."""
+@st.cache_data(max_entries=24, show_spinner=False)
+def pdf_pages(data: bytes) -> list[bytes]:
+    """A PDF's pages as pictures; empty if it can't be drawn (then the file is offered as a download)."""
+    try:
+        return view.pdf_page_images(data)
+    except Exception:  # an unusual PDF: the text was still read, only the picture is missing
+        return []
+
+
+def show_original(doc: Document | None, *, key: str, expanded: bool) -> None:
+    """The file as it was uploaded. Pictures, PDFs, and web pages are shown; other files are a download."""
+    if doc is None or doc.original is None:
+        return
+    kind, name = doc.media_type or "", view.file_name(doc)
+    page = kind == "text/html" and len(doc.original) <= view.MAX_PAGE_PREVIEW_BYTES
+    pages = pdf_pages(doc.original) if kind == "application/pdf" else []
+    if not (kind.startswith("image/") or pages or page):
+        st.download_button(f"Download the original: {md(name)}", doc.original, file_name=name, mime=kind or None,
+                           icon=":material/download:", key=f"{key}-original", on_click="ignore",
+                           help="This kind of file can't be shown in the browser.")
+        return
+    with st.expander(f"Original: {md(name)}", expanded=expanded, icon=":material/draft:"):
+        if kind.startswith("image/"):
+            st.image(doc.original)
+        elif pages:
+            with st.container(height=PREVIEW_HEIGHT, border=False):
+                for n, picture in enumerate(pages, 1):
+                    st.image(picture, width="stretch",
+                             caption=f"Page {n} of {len(pages)}" if len(pages) > 1 else None)
+        else:
+            st.iframe(view.page_preview_url(doc.original.decode()), height=PREVIEW_HEIGHT)
+            st.caption("As a visitor sees it. Scripts, links, and anything loaded from other sites are turned off.")
+
+
+def show_ad(item: view.WorkItem, original_open: bool = False) -> None:
+    """The uploaded file, then the ad's text with the words each result points at marked and numbered.
+
+    The original starts open when asked (`original_open`), and always when the text was typed out
+    from it by AI, since a person has to compare the two.
+    """
     run = item.latest
+    transcribed = item.asset is not None and item.asset.fidelity is Fidelity.TRANSCRIBED
+    if transcribed:
+        st.info("This text was typed out from an image by AI. Compare it with the original.", icon=":material/image:")
+    show_original(item.doc, key=f"original-{item.id}", expanded=original_open or transcribed)
     if item.asset is None:
         st.text(item.doc.text if item.doc else "")
         return
-    if item.asset.fidelity is Fidelity.TRANSCRIBED:
-        st.info("This text was typed out from an image by AI. Compare it with the original.", icon=":material/image:")
-        if item.doc and item.doc.original and (item.doc.media_type or "").startswith("image/"):
-            with st.expander("Original image", expanded=True):
-                st.image(item.doc.original)
     marks = _marks(run) if run else {}
     # Text typed out from an image keeps the picture's line wraps; they aren't the ad's own line breaks.
     line_break = " " if item.asset.fidelity is Fidelity.TRANSCRIBED else "  \n"

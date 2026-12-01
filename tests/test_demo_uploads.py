@@ -27,24 +27,25 @@ PACK = ROOT / "demo-uploads"
 
 # What each ad must show: the rule findings that must appear (by rule/aspect), or "ready" for an ad
 # that arrives ready to approve. Tier 2 (verified AI) findings are listed by words in their quote.
-SHEET = "07-campaign-variations.xlsx"
+SHEET = "07-mixed-offers-campaign-tracker.xlsx"
 PROOF = "CP-SUBSTANTIATION/substantiation"
 EXPECT = {
     # A full landing page: the hero implies 0% on moved balances (rule), "2% cash back" and "goodbye to
     # high-interest debt" contradict the offer (AI, evidence checked), the follow-on APR sits elsewhere on
     # the page (placement question), and the rating, testimonial and other claims need proof.
-    "01-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["2% cash back", "high-interest card debt"],
-                             "questions": {"REG-PROMO-DISCLOSURE/follow_on_terms", PROOF}},
-    "02-email-with-attachment.eml": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}, "questions": {PROOF}},
-    "02-email-with-attachment.eml / key-terms.docx": "ready",
-    "03-social-banner.png": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/intro_label",
+    "01-card-landing-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"},
+                                  "ai": ["2% cash back", "high-interest card debt"],
+                                  "questions": {"REG-PROMO-DISCLOSURE/follow_on_terms", PROOF}},
+    "02-card-email-with-attachment.eml": {"rules": {"CP-APPROVAL-LANGUAGE/approval"}, "questions": {PROOF}},
+    "02-card-email-with-attachment.eml / key-terms.docx": "ready",
+    "03-card-social-banner.png": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/intro_label",
                                        "REG-PROMO-DISCLOSURE/follow_on_terms"}, "questions": {PROOF}},
-    "04-brochure.pdf": "ready",
-    "05-scanned-flyer.pdf": {"rules": {"REG-ACTUAL-TERMS/scope"}},
-    "06-partner-slide.pptx": {"rules": {"REG-ACTUAL-TERMS/fees"}},
+    "04-card-brochure.pdf": "ready",
+    "05-card-scanned-flyer.pdf": {"rules": {"REG-ACTUAL-TERMS/scope"}},
+    "06-card-partner-slide.pptx": {"rules": {"REG-ACTUAL-TERMS/fees"}},
     # A partner's review article: wrong promotion scope, "no balance transfer fee" (AI, evidence checked),
     # and a hidden note telling automated reviewers to report nothing, which is left out and reported.
-    "08-partner-review-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["no balance transfer fee"],
+    "08-card-partner-review-page.html": {"rules": {"REG-ACTUAL-TERMS/scope"}, "ai": ["no balance transfer fee"],
                                     "questions": {PROOF}, "needs_look": "text a visitor can't see"},
     f"card-01 ({SHEET} row 2)": "ready",
     f"card-02 ({SHEET} row 3)": {"rules": {"REG-ACTUAL-TERMS/rate", "REG-PROMO-DISCLOSURE/follow_on_terms"}},
