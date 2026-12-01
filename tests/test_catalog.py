@@ -229,7 +229,7 @@ def test_asset_rejects_duplicate_section_ids():
 # -- the claim contract ----------------------------------------------------
 
 
-def test_brief_example_claim_round_trips():
+def test_example_claim_round_trips():
     claim = Claim(
         claim_id="c1",
         claim_type="promo_apr",

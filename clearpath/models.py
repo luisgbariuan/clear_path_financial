@@ -682,7 +682,7 @@ class ClaimFieldMap(Model):
 
 
 class Outcome(StrEnum):
-    """The brief's three outcomes for one applicable check."""
+    """The three outcomes for one applicable check."""
 
     FINDING = "finding"  # the supplied text proves a problem
     NO_ISSUE = "no_issue"  # this check ran and found nothing (not "compliant")

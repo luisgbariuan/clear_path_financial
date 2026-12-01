@@ -15,7 +15,7 @@ from clearpath.workflow import STATUS_LABELS
 
 UPLOAD_TYPES = ["txt", "md", "html", "htm", "eml", "docx", "pptx", "pdf", "csv", "xlsx", *[t[1:] for t in IMAGE_TYPES]]
 SAMPLES_LIST = {
-    "The brief's demo: an affiliate card headline": "card-demo.yaml",
+    "Card demo: an affiliate card headline": "card-demo.yaml",
     "Landing page (HTML)": "ad.html",
     "Word document": "ad.docx",
     "PowerPoint slide": "ad.pptx",

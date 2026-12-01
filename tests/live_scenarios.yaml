@@ -52,7 +52,7 @@ scenarios:
     expect: []
     tier2: ["full amount you borrow"]
 
-  # ---- Stage 5a: the brief's demo sequence, as the review screen sends it --
+  # ---- Stage 5a: the card demo sequence, as the review screen sends it ----
   # (samples/card-demo.yaml: affiliate, one headline section edited in place)
   - name: demo 1 original headline
     channel: affiliate
